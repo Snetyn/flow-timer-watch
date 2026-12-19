@@ -1,0 +1,36 @@
+"use strict";
+var NAME="flow-timer-offline-v1";
+var ROOT=new URL("./",self.location.href).href;
+var ICON=new URL("icon.png",ROOT).href;
+self.addEventListener("install",function(event){
+  event.waitUntil(caches.open(NAME).then(function(cache){
+    return cache.addAll([ROOT,ICON]);
+  }).then(function(){return self.skipWaiting();}));
+});
+self.addEventListener("activate",function(event){
+  event.waitUntil(caches.keys().then(function(names){
+    return Promise.all(names.filter(function(name){return name.indexOf("flow-timer-offline-")===0&&name!==NAME;}).map(function(name){return caches.delete(name);}));
+  }).then(function(){return self.clients.claim();}));
+});
+self.addEventListener("fetch",function(event){
+  var req=event.request,u=new URL(req.url);
+  if(req.method!=="GET"||u.origin!==self.location.origin)return;
+  var page=u.pathname===new URL(ROOT).pathname||u.pathname===new URL("index.html",ROOT).pathname;
+  if(page){
+    var work=caches.open(NAME).then(function(cache){
+      var fresh=fetch(req).then(function(response){
+        if(!response.ok)throw new Error("Page not available");
+        return cache.put(ROOT,response.clone()).then(function(){return response;},function(){return response;});
+      });
+      var timely=new Promise(function(resolve,reject){
+        var timeout=setTimeout(function(){reject(new Error("Network timeout"));},2500);
+        fresh.then(function(response){clearTimeout(timeout);resolve(response);},function(error){clearTimeout(timeout);reject(error);});
+      });
+      return timely.catch(function(){return cache.match(ROOT).then(function(cached){if(cached)return cached;return fresh;});});
+    });
+    event.respondWith(work);return;
+  }
+  if(u.href===ICON){
+    event.respondWith(caches.open(NAME).then(function(cache){return cache.match(ICON).then(function(response){return response||fetch(req);});}));
+  }
+});
