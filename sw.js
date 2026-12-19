@@ -2,9 +2,10 @@
 var NAME="flow-timer-offline-v1";
 var ROOT=new URL("./",self.location.href).href;
 var ICON=new URL("icon.png",ROOT).href;
+var CHECKLIST=new URL("checklist.html",ROOT).href;
 self.addEventListener("install",function(event){
   event.waitUntil(caches.open(NAME).then(function(cache){
-    return cache.addAll([ROOT,ICON]);
+    return cache.addAll([ROOT,ICON]).then(function(){return cache.add(CHECKLIST).catch(function(){});});
   }).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener("activate",function(event){
@@ -16,17 +17,19 @@ self.addEventListener("fetch",function(event){
   var req=event.request,u=new URL(req.url);
   if(req.method!=="GET"||u.origin!==self.location.origin)return;
   var page=u.pathname===new URL(ROOT).pathname||u.pathname===new URL("index.html",ROOT).pathname;
-  if(page){
+  var checklist=u.pathname===new URL(CHECKLIST).pathname;
+  if(page||checklist){
+    var canonical=checklist?CHECKLIST:ROOT;
     var work=caches.open(NAME).then(function(cache){
       var fresh=fetch(req).then(function(response){
         if(!response.ok)throw new Error("Page not available");
-        return cache.put(ROOT,response.clone()).then(function(){return response;},function(){return response;});
+        return cache.put(canonical,response.clone()).then(function(){return response;},function(){return response;});
       });
       var timely=new Promise(function(resolve,reject){
         var timeout=setTimeout(function(){reject(new Error("Network timeout"));},2500);
         fresh.then(function(response){clearTimeout(timeout);resolve(response);},function(error){clearTimeout(timeout);reject(error);});
       });
-      return timely.catch(function(){return cache.match(ROOT).then(function(cached){if(cached)return cached;return fresh;});});
+      return timely.catch(function(){return cache.match(canonical).then(function(cached){if(cached)return cached;return fresh;});});
     });
     event.respondWith(work);return;
   }
