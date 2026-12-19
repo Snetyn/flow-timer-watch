@@ -7,6 +7,366 @@
 <div class="controls"><button id="restart" aria-label="Restart session">↺</button><button id="toggle">Start</button><button id="skip" aria-label="Complete activity">✓</button></div><button id="pairBtn">Pair PC</button>
 <section id="sheet"><h2 id="sheetTitle"></h2><p id="sheetText"></p><div id="pairCode"></div><button id="accept">OK</button><button id="cancel">Close</button></section>
 </main><script>
+/* Generated from TimeSlice src/lib/session.ts and src/domain/sessionRun.ts; only compatibility syntax adapted. */
+(function(root){
+function fromEntries(entries){var o=Object.create(null);entries.forEach(function(e){o[e[0]]=e[1];});return o;}
+const getPlannedSeconds = (activity, totalSessionSeconds)=>{
+    if (activity.countUp) return 0;
+    if (activity.percentage && activity.percentage > 0) {
+        return Math.max(0, activity.percentage / 100 * totalSessionSeconds);
+    }
+    return Math.max(0, (activity.duration || 0) * 60);
+};
+const getElapsedSeconds = (activity, totalSessionSeconds)=>{
+    if (activity.isCompleted && Number.isFinite(activity.completedElapsedSeconds)) {
+        return Math.max(0, activity.completedElapsedSeconds || 0);
+    }
+    if (activity.countUp) return Math.max(0, activity.timeRemaining || 0);
+    const planned = getPlannedSeconds(activity, totalSessionSeconds);
+    const remaining = activity.timeRemaining;
+    if (!Number.isFinite(remaining)) return 0;
+    return Math.max(0, planned - (remaining || 0));
+};
+const buildProgressEntries = (activities, totalSessionSeconds)=>activities.map((activity)=>{
+        const plannedSeconds = getPlannedSeconds(activity, totalSessionSeconds);
+        const elapsedSeconds = getElapsedSeconds(activity, totalSessionSeconds);
+        return {
+            ...activity,
+            plannedSeconds,
+            elapsedSeconds,
+            visibleInPlan: plannedSeconds > 0
+        };
+    });
+const dynamicProgressEntries = (entries)=>entries.filter((entry)=>entry.elapsedSeconds > 0);
+const allocateSessionSeconds = (activities, totalSessionSeconds)=>{
+    const safeTotal = Math.max(0, Math.floor(totalSessionSeconds));
+    const countdown = activities.filter((activity)=>!activity.countUp);
+    const percentageTotal = countdown.reduce((sum, activity)=>sum + Math.max(0, Number(activity.percentage) || 0), 0);
+    if (!countdown.length || percentageTotal <= 0 || safeTotal <= 0) {
+        return fromEntries(activities.map((activity)=>[
+                activity.id,
+                0
+            ]));
+    }
+    const allocations = countdown.map((activity, index)=>{
+        const exact = Math.max(0, Number(activity.percentage) || 0) / percentageTotal * safeTotal;
+        const seconds = Math.floor(exact);
+        return {
+            id: activity.id,
+            index,
+            seconds,
+            fraction: exact - seconds
+        };
+    });
+    let remainder = safeTotal - allocations.reduce((sum, item)=>sum + item.seconds, 0);
+    allocations.slice().sort((left, right)=>right.fraction - left.fraction || left.index - right.index).forEach((item)=>{
+        if (remainder <= 0) return;
+        const target = allocations.find((entry)=>entry.id === item.id);
+        if (target) target.seconds += 1;
+        remainder -= 1;
+    });
+    return fromEntries([
+        ...activities.filter((activity)=>activity.countUp).map((activity)=>[
+                activity.id,
+                0
+            ]),
+        ...allocations.map((item)=>[
+                item.id,
+                item.seconds
+            ])
+    ]);
+};
+const drainFlowBreakActivities = (activities, seconds, preferredSourceId = null)=>{
+    const next = activities.map((activity)=>({
+            ...activity
+        }));
+    const drainedSecondsById = {};
+    let remaining = Math.max(0, Math.floor(seconds));
+    let sourceId = preferredSourceId;
+    const isEligible = (activity)=>Boolean(activity && !activity.isCompleted && !activity.countUp && !activity.priority && !activity.isRewardRest && !(activity.parentActivityId && (next.find((candidate)=>candidate.id === activity.parentActivityId)||{}).priority) && Number.isFinite(activity.timeRemaining) && (activity.timeRemaining || 0) > 0);
+    while(remaining > 0){
+        let source = next.find((activity)=>activity.id === sourceId);
+        if (!isEligible(source)) {
+            source = next.map((activity, index)=>({
+                    activity,
+                    index
+                })).filter(({ activity })=>isEligible(activity)).sort((left, right)=>right.index - left.index).map(function(x){return x.activity;})[0];
+            sourceId = (source||{}).id || null;
+        }
+        if (!source) break;
+        const drained = Math.min(remaining, Math.max(0, source.timeRemaining || 0));
+        source.timeRemaining = Math.max(0, (source.timeRemaining || 0) - drained);
+        drainedSecondsById[source.id] = (drainedSecondsById[source.id] || 0) + drained;
+        remaining -= drained;
+        if ((source.timeRemaining || 0) <= 0) sourceId = null;
+    }
+    return {
+        activities: next,
+        sourceId,
+        drainedSecondsById,
+        drainedSeconds: Math.max(0, Math.floor(seconds)) - remaining
+    };
+};
+const distributeEarlyCompletion = (activities, completedId, seconds, policy, targetId)=>{
+    const remaining = Math.max(0, Math.floor(seconds));
+    if (!remaining || policy === "vault") {
+        return {
+            activities,
+            vaultSeconds: remaining
+        };
+    }
+    const eligible = activities.filter((activity)=>activity.id !== completedId && !activity.isCompleted && !activity.countUp && Number.isFinite(activity.timeRemaining));
+    if (!eligible.length) return {
+        activities,
+        vaultSeconds: remaining
+    };
+    const target = policy === "target" ? eligible.find((item)=>item.id === targetId) : undefined;
+    const recipients = target ? [
+        target
+    ] : eligible;
+    const weights = recipients.map((item)=>Math.max(0, item.timeRemaining || 0));
+    const totalWeight = weights.reduce((sum, weight)=>sum + weight, 0);
+    let unassigned = remaining;
+    const additions = recipients.map((_, index)=>{
+        const raw = totalWeight > 0 ? Math.floor(remaining * weights[index] / totalWeight) : Math.floor(remaining / recipients.length);
+        unassigned -= raw;
+        return raw;
+    });
+    for(let index = 0; unassigned > 0; index = (index + 1) % additions.length){
+        additions[index] += 1;
+        unassigned -= 1;
+    }
+    const additionById = new Map(recipients.map((item, index)=>[
+            item.id,
+            additions[index]
+        ]));
+    return {
+        activities: activities.map((activity)=>additionById.has(activity.id) ? {
+                ...activity,
+                timeRemaining: Math.max(0, activity.timeRemaining || 0) + (additionById.get(activity.id) || 0)
+            } : activity),
+        vaultSeconds: 0
+    };
+};
+
+const safeSeconds = (value)=>Number.isFinite(value) ? Math.max(0, Math.floor(value || 0)) : 0;
+const plannedSeconds = (activity)=>activity.countUp ? 0 : safeSeconds(Number(activity.duration || 0) * 60);
+const ensureRemaining = (activity)=>({
+        ...activity,
+        timeRemaining: Number.isFinite(activity.timeRemaining) ? activity.timeRemaining : activity.countUp ? 0 : plannedSeconds(activity)
+    });
+const nextIncompleteIndex = (activities, afterIndex)=>{
+    for(let offset = 1; offset <= activities.length; offset += 1){
+        const index = (afterIndex + offset) % activities.length;
+        if (!(activities[index]||{}).isCompleted && !(activities[index]||{}).ownTimerCompleted && !(activities[index]||{}).manualOnly) return index;
+    }
+    return -1;
+};
+function advanceSessionRun({ activities: sourceActivities, currentActivityIndex, elapsedSeconds, overtimeMode, overtimeDrainStrategy = "proportional", flowBreakMode = "none", flowBreakRemainingSeconds = 0, vaultSeconds = 0, flowDrainSourceId = null, donorCursor = -1, earlyCompletionPolicy = "vault", earlyCompletionTargetId }) {
+    let activities = sourceActivities.map(ensureRemaining);
+    let cursor = Math.max(0, Math.min(Math.floor(currentActivityIndex || 0), activities.length - 1));
+    let remainingBatch = safeSeconds(elapsedSeconds);
+    let nextVault = safeSeconds(vaultSeconds);
+    let nextFlowSource = flowDrainSourceId;
+    let nextDonorCursor = Number.isFinite(donorCursor) ? Math.floor(donorCursor || -1) : -1;
+    const donatedSecondsById = {};
+    const receivedSecondsById = {};
+    const completedActivityIds = [];
+    const activitySlices = [];
+    let batchOffsetSeconds = 0;
+    const unfinishedChildren = (parentId)=>activities.filter((activity)=>activity.parentActivityId === parentId && !activity.isCompleted);
+    const protectedByParent = (activity)=>Boolean(activity.parentActivityId && (activities.find((candidate)=>candidate.id === activity.parentActivityId)||{}).priority);
+    const completeParentWhenFamilyDone = (child)=>{
+        if (!child.parentActivityId) return;
+        if (unfinishedChildren(child.parentActivityId).length > 0) return;
+        const parentIndex = activities.findIndex((activity)=>activity.id === child.parentActivityId);
+        const parent = activities[parentIndex];
+        if (!parent || parent.isCompleted) return;
+        const leftover = safeSeconds(parent.timeRemaining);
+        parent.isCompleted = true;
+        parent.ownTimerCompleted = true;
+        parent.timeRemaining = 0;
+        parent.completedElapsedSeconds = Math.max(safeSeconds(parent.completedElapsedSeconds), Math.max(0, plannedSeconds(parent) - leftover));
+        completedActivityIds.push(parent.id);
+        if (leftover <= 0) return;
+        const redistributed = distributeEarlyCompletion(activities, parent.id, leftover, earlyCompletionPolicy, earlyCompletionTargetId);
+        activities = redistributed.activities;
+        nextVault += redistributed.vaultSeconds;
+    };
+    const appendActivitySlice = (activityId, durationSeconds, kind)=>{
+        const duration = safeSeconds(durationSeconds);
+        if (duration <= 0) return;
+        const previous = activitySlices[activitySlices.length-1];
+        if ((previous||{}).activityId === activityId && previous.kind === kind && previous.offsetSeconds + previous.durationSeconds === batchOffsetSeconds) {
+            previous.durationSeconds += duration;
+        } else {
+            activitySlices.push({
+                activityId,
+                offsetSeconds: batchOffsetSeconds,
+                durationSeconds: duration,
+                kind
+            });
+        }
+        batchOffsetSeconds += duration;
+    };
+    const breakSeconds = Math.min(remainingBatch, safeSeconds(flowBreakRemainingSeconds));
+    if (flowBreakMode === "postpone") {
+        remainingBatch -= breakSeconds;
+        batchOffsetSeconds += breakSeconds;
+        nextFlowSource = null;
+    } else if (flowBreakMode === "drain" && breakSeconds > 0) {
+        const vaultDrain = Math.min(nextVault, breakSeconds);
+        nextVault -= vaultDrain;
+        const activityDrain = breakSeconds - vaultDrain;
+        if (activityDrain > 0) {
+            const drained = drainFlowBreakActivities(activities, activityDrain, nextFlowSource);
+            activities = drained.activities;
+            nextFlowSource = drained.sourceId;
+            Object.entries(drained.drainedSecondsById).forEach(([id, seconds])=>{
+                donatedSecondsById[id] = (donatedSecondsById[id] || 0) + seconds;
+            });
+        }
+        remainingBatch -= breakSeconds;
+        batchOffsetSeconds += breakSeconds;
+    } else {
+        nextFlowSource = null;
+    }
+    let safety = 0;
+    while(remainingBatch > 0 && activities.length > 0 && safety < 100_000){
+        safety += 1;
+        let current = activities[cursor];
+        if (!current || current.isCompleted || current.ownTimerCompleted) {
+            const next = nextIncompleteIndex(activities, cursor);
+            if (next < 0) break;
+            cursor = next;
+            current = activities[cursor];
+        }
+        if (current.countUp) {
+            current.timeRemaining = safeSeconds(current.timeRemaining) + remainingBatch;
+            appendActivitySlice(current.id, remainingBatch, "count-up");
+            remainingBatch = 0;
+            break;
+        }
+        if (current.timeRemaining > 0) {
+            const consumed = Math.min(remainingBatch, current.timeRemaining);
+            current.timeRemaining -= consumed;
+            remainingBatch -= consumed;
+            appendActivitySlice(current.id, consumed, "countdown");
+            if (remainingBatch === 0 && current.timeRemaining > 0) break;
+        }
+        if (unfinishedChildren(current.id).length > 0) {
+            current.timeRemaining = 0;
+            current.ownTimerCompleted = true;
+            current.completedElapsedSeconds = Math.max(safeSeconds(current.completedElapsedSeconds), plannedSeconds(current));
+            const next = nextIncompleteIndex(activities, cursor);
+            if (next < 0) {
+                remainingBatch = 0;
+                break;
+            }
+            cursor = next;
+            continue;
+        }
+        if (current.manualOnly) {
+            current.isCompleted = true;
+            current.timeRemaining = 0;
+            completedActivityIds.push(current.id);
+            const next = nextIncompleteIndex(activities, cursor);
+            if (next < 0) {
+                remainingBatch = 0;
+                break;
+            }
+            cursor = next;
+            continue;
+        }
+        if (overtimeMode === "postpone") {
+            current.timeRemaining -= remainingBatch;
+            appendActivitySlice(current.id, remainingBatch, "overtime");
+            remainingBatch = 0;
+            break;
+        }
+        if (overtimeMode === "drain") {
+            const donors = activities.map((activity, index)=>({
+                    activity,
+                    index
+                })).filter(({ activity, index })=>index !== cursor && !activity.isCompleted && !activity.countUp && !activity.priority && !protectedByParent(activity) && activity.timeRemaining > 0);
+            let fundedSeconds = 0;
+            if (overtimeDrainStrategy === "next" && donors.length > 0) {
+                const retainedDonor = donors.find(({ index })=>index === nextDonorCursor);
+                const donor = retainedDonor || donors.map((candidate)=>({
+                        ...candidate,
+                        distance: (candidate.index - cursor + activities.length) % activities.length
+                    })).filter(({ distance })=>distance > 0).sort((left, right)=>left.distance - right.distance || left.index - right.index)[0];
+                if (donor) {
+                    fundedSeconds = Math.min(remainingBatch, safeSeconds(donor.activity.timeRemaining));
+                    donor.activity.timeRemaining -= fundedSeconds;
+                    nextDonorCursor = donor.activity.timeRemaining > 0 ? donor.index : -1;
+                    donatedSecondsById[donor.activity.id] = (donatedSecondsById[donor.activity.id] || 0) + fundedSeconds;
+                }
+            } else if (overtimeDrainStrategy === "proportional" && donors.length > 0) {
+                const totalAvailable = donors.reduce((sum, donor)=>sum + safeSeconds(donor.activity.timeRemaining), 0);
+                fundedSeconds = Math.min(remainingBatch, totalAvailable);
+                const shares = donors.map((donor)=>{
+                    const exact = totalAvailable > 0 ? fundedSeconds * donor.activity.timeRemaining / totalAvailable : 0;
+                    return {
+                        ...donor,
+                        amount: Math.floor(exact),
+                        remainder: exact - Math.floor(exact)
+                    };
+                });
+                let unassigned = fundedSeconds - shares.reduce((sum, share)=>sum + share.amount, 0);
+                [
+                    ...shares
+                ].sort((left, right)=>right.remainder - left.remainder || left.index - right.index).forEach((share)=>{
+                    if (unassigned <= 0) return;
+                    share.amount += 1;
+                    unassigned -= 1;
+                });
+                shares.forEach((share)=>{
+                    if (share.amount <= 0) return;
+                    share.activity.timeRemaining -= share.amount;
+                    donatedSecondsById[share.activity.id] = (donatedSecondsById[share.activity.id] || 0) + share.amount;
+                });
+                nextDonorCursor = -1;
+            }
+            if (fundedSeconds > 0) {
+                receivedSecondsById[current.id] = (receivedSecondsById[current.id] || 0) + fundedSeconds;
+            }
+            const overtimeSeconds = overtimeDrainStrategy === "next" && fundedSeconds > 0 ? fundedSeconds : remainingBatch;
+            current.timeRemaining -= overtimeSeconds;
+            remainingBatch -= overtimeSeconds;
+            appendActivitySlice(current.id, overtimeSeconds, "overtime");
+            continue;
+        }
+        current.isCompleted = true;
+        current.timeRemaining = 0;
+        current.completedElapsedSeconds = Math.max(safeSeconds(current.completedElapsedSeconds), plannedSeconds(current));
+        completedActivityIds.push(current.id);
+        completeParentWhenFamilyDone(current);
+        const next = nextIncompleteIndex(activities, cursor);
+        if (next < 0) {
+            remainingBatch = 0;
+            break;
+        }
+        cursor = next;
+    }
+    return {
+        activities,
+        currentActivityIndex: cursor,
+        isComplete: activities.length > 0 && activities.every((activity)=>activity.isCompleted),
+        vaultSeconds: nextVault,
+        flowDrainSourceId: nextFlowSource,
+        donorCursor: nextDonorCursor,
+        donatedSecondsById,
+        receivedSecondsById,
+        completedActivityIds,
+        activitySlices,
+        excludedSeconds: breakSeconds
+    };
+}
+
+root.TimeSliceEngine={advanceSessionRun,allocateSessionSeconds,distributeEarlyCompletion,buildProgressEntries};
+})(typeof window!=="undefined"?window:globalThis);
+</script><script>
 (function(){"use strict";
 var TS_API="https://kpqwkrxntneysggrpdwv.supabase.co/rest/v1/rpc/",TS_PUBLIC="sb_publishable_bbGjSflkJlu_-oWvzsZNWQ_ctPGUdow";
 function tsKey(s){return String(s||"").replace(/[\s-]/g,"").toUpperCase();}
@@ -18,8 +378,21 @@ function tsRead(k,f){try{var v=localStorage.getItem(k);return v===null?f:JSON.pa
 function tsWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
 var KEY="timeslice-watch-session-v1",PAIR="timeslice-watch-pair-v1",COLORS=["#78d5aa","#82aaff","#f5c46e"],NS="http://www.w3.org/2000/svg",CIRC=2*Math.PI*137;
 function $(x){return document.getElementById(x);}function now(){return Date.now();}
+
+function isOriginal(s){return s&&s.engineVersion===1&&typeof s.handoffId==="string"&&/^[0-9a-f-]{36}$/i.test(s.handoffId);}
+function originalValid(s){return isOriginal(s)&&!!window.TimeSliceEngine&&s.activities.every(function(a){return typeof a.id==="string"&&a.id.length<=160&&a.id!=="__proto__"&&a.id!=="constructor"&&a.id!=="prototype"&&typeof a.plannedSeconds==="number"&&isFinite(a.plannedSeconds)&&a.plannedSeconds>=0&&a.plannedSeconds<=86400&&Math.floor(a.plannedSeconds)===a.plannedSeconds;})&&s.activities.every(function(a,i){return s.activities.findIndex(function(b){return b.id===a.id;})===i;});}
+function originalState(r){var s=r.session,items=s.activities.map(function(a){var b=JSON.parse(JSON.stringify(a));b.duration=b.plannedSeconds/60;b.timeRemaining=b.plannedSeconds;b.isCompleted=false;b.ownTimerCompleted=false;return b;});return {title:s.title.trim(),activities:items,plan:JSON.parse(JSON.stringify(items)),index:0,remaining:items[0].plannedSeconds*1000,endAt:0,running:false,complete:false,revision:r.revision,engineVersion:1,handoffId:s.handoffId,options:s.options||{},anchor:0,vaultSeconds:0,donorCursor:-1,actual:{},overtime:{},donated:{},received:{},started:false};}
+function addMap(target,source){Object.keys(source||{}).forEach(function(k){target[k]=(target[k]||0)+source[k];});}
+function countTrace(result){result.activitySlices.forEach(function(s){state.actual[s.activityId]=(state.actual[s.activityId]||0)+s.durationSeconds;if(s.kind==="overtime")state.overtime[s.activityId]=(state.overtime[s.activityId]||0)+s.durationSeconds;});addMap(state.donated,result.donatedSecondsById);addMap(state.received,result.receivedSecondsById);}
+function finishOriginal(t){state.running=false;state.complete=true;state.anchor=0;state.remaining=0;if(!state.result){var rows=state.plan.map(function(a){var planned=a.plannedSeconds,actual=state.actual[a.id]||0;return {id:a.id,name:a.name,color:a.color,parentActivityId:a.parentActivityId,planned:planned,actual:actual,delta:actual-planned,pct:planned?actual/planned*100:0,overtimeSeconds:state.overtime[a.id]||0,drainedSeconds:state.donated[a.id]||0,receivedOvertime:state.received[a.id]||0};});var totals={planned:0,actual:0,delta:0,pct:0,overtime:0,drained:0,received:0};rows.forEach(function(a){totals.planned+=a.planned;totals.actual+=a.actual;totals.overtime+=a.overtimeSeconds;totals.drained+=a.drainedSeconds;totals.received+=a.receivedOvertime;});totals.delta=totals.actual-totals.planned;totals.pct=totals.planned?totals.actual/totals.planned*100:0;state.result={completedAtMs:t,rows:rows,totals:totals};}persist();queueResult();}
+function queueResult(){if(!state.result||!key||!isOriginal(state))return true;var list=tsRead("timeslice-watch-outbox-v1",[]);if(list.some(function(x){return x.id===state.handoffId&&x.key===key;}))return true;if(state.resultSent)return true;list.push({id:state.handoffId,key:key,report:state.result});return tsWrite("timeslice-watch-outbox-v1",list);}
+var returning=false;
+function flushResults(){if(returning)return;queueResult();var list=tsRead("timeslice-watch-outbox-v1",[]);if(!list.length)return;var entry=list[0];returning=true;tsCall("return",{p_key:entry.key,p_handoff:entry.id,p_report:entry.report},function(e,r){returning=false;if(e||!r||!r.accepted){lastStatus=e||"Result not accepted";return;}if(state.handoffId===entry.id){state.resultSent=true;persist();}var latest=tsRead("timeslice-watch-outbox-v1",[]).filter(function(x){return x.id!==entry.id||x.key!==entry.key;});tsWrite("timeslice-watch-outbox-v1",latest);});}
+function reconcileOriginal(t){if(!window.TimeSliceEngine)return false;if(!state.running||state.complete)return false;var elapsed=Math.max(0,Math.floor((t-state.anchor)/1000));if(!elapsed)return false;var previousId=state.activities[state.index].id,oldAnchor=state.anchor,o=state.options||{};var result=window.TimeSliceEngine.advanceSessionRun({activities:state.activities,currentActivityIndex:state.index,elapsedSeconds:elapsed,overtimeMode:o.overtimeMode||"none",overtimeDrainStrategy:o.overtimeDrainStrategy||"proportional",earlyCompletionPolicy:o.earlyCompletionPolicy||"vault",earlyCompletionTargetId:o.earlyCompletionTargetId,vaultSeconds:state.vaultSeconds,donorCursor:state.donorCursor});countTrace(result);state.activities=result.activities;state.index=result.currentActivityIndex;state.vaultSeconds=result.vaultSeconds;state.donorCursor=result.donorCursor;state.anchor=oldAnchor+elapsed*1000;if(result.isComplete){var consumed=result.activitySlices.reduce(function(s,a){return s+a.durationSeconds;},0);finishOriginal(oldAnchor+consumed*1000);flash();return true;}state.remaining=state.activities[state.index].timeRemaining*1000;persist();if(previousId!==state.activities[state.index].id){flash();return true;}return false;}
+function completeOriginal(t){if(!window.TimeSliceEngine)return;reconcileOriginal(t);if(state.complete)return;var a=state.activities[state.index];if(state.activities.some(function(b){return b.parentActivityId===a.id&&!b.isCompleted;})){a.ownTimerCompleted=true;}else{a.isCompleted=true;}var leftover=a.countUp?0:Math.max(0,a.timeRemaining);a.completedElapsedSeconds=state.actual[a.id]||0;if(!a.countUp)a.timeRemaining=0;function redistribute(id,seconds){if(seconds<=0)return;var r=window.TimeSliceEngine.distributeEarlyCompletion(state.activities,id,seconds,state.options.earlyCompletionPolicy||"vault",state.options.earlyCompletionTargetId);state.activities=r.activities;state.vaultSeconds+=r.vaultSeconds;}redistribute(a.id,leftover);if(a.parentActivityId){var parent=state.activities.find(function(b){return b.id===a.parentActivityId;});if(parent&&!parent.isCompleted&&!state.activities.some(function(b){return b.parentActivityId===parent.id&&!b.isCompleted;})){var rest=Math.max(0,parent.timeRemaining);parent.isCompleted=true;parent.ownTimerCompleted=true;parent.timeRemaining=0;parent.completedElapsedSeconds=state.actual[parent.id]||0;redistribute(parent.id,rest);}}if(!a.parentActivityId&&a.isCompleted&&!state.activities.some(function(b){return b.parentActivityId===a.id;})){state.activities=state.activities.filter(function(b){return b.id!==a.id;}).concat(state.activities.filter(function(b){return b.id===a.id;}));}var next=state.activities.findIndex(function(b){return !b.isCompleted&&!b.ownTimerCompleted&&!b.manualOnly;});if(next<0){finishOriginal(t);return;}state.index=next;state.remaining=state.activities[next].timeRemaining*1000;state.anchor=t;persist();flash();}
+
 function initial(){return {title:"Focus session",activities:[{name:"Focus",minutes:20,color:COLORS[0]},{name:"Break",minutes:5,color:COLORS[1]},{name:"Next task",minutes:15,color:COLORS[2]}],index:0,remaining:1200000,endAt:0,running:false,complete:false,revision:0};}
-function read(){var s=tsRead(KEY,null);if(!s)return initial();s.title=typeof s.title==="string"?s.title:"Focus session";if(!tsValidSession(s)||typeof s.index!=="number"||s.index<0||s.index>=s.activities.length||Math.floor(s.index)!==s.index||typeof s.remaining!=="number"||!isFinite(s.remaining)||!isFinite(s.endAt))return initial();s.revision=typeof s.revision==="number"&&isFinite(s.revision)?s.revision:0;s.remaining=Math.max(0,Math.min(s.remaining,s.activities[s.index].minutes*60000));return s;}
+function read(){var s=tsRead(KEY,null);if(!s)return initial();s.title=typeof s.title==="string"?s.title:"Focus session";if(!tsValidSession(s)||typeof s.index!=="number"||s.index<0||s.index>=s.activities.length||Math.floor(s.index)!==s.index||typeof s.remaining!=="number"||!isFinite(s.remaining)||!isFinite(s.endAt))return initial();s.revision=typeof s.revision==="number"&&isFinite(s.revision)?s.revision:0;if(isOriginal(s)){if((window.TimeSliceEngine&&!originalValid(s))||!Array.isArray(s.plan)||!s.actual||!s.overtime||!s.donated||!s.received||!isFinite(s.anchor))return initial();return s;}s.remaining=Math.max(0,Math.min(s.remaining,s.activities[s.index].minutes*60000));return s;}
 var state=read(),key=tsRead(PAIR,""),pending=null,busy=false,connected=false,paired=false,lastStatus="",ackRevision=0,mode="",segments=[],prevList=null;
 if(!tsValidKey(key)){try{key=tsNewKey();if(!tsWrite(PAIR,key))key="";}catch(e){key="";}}
 function persist(){return tsWrite(KEY,state);}
@@ -27,22 +400,22 @@ function fit(){var w=document.documentElement.clientWidth,h=document.documentEle
 window.addEventListener("resize",fit);fit();
 function flash(){if(document.hidden)return;try{if(navigator.vibrate)navigator.vibrate([150,100,150]);}catch(e){}$("stage").classList.add("flash");setTimeout(function(){$("stage").classList.remove("flash");},250);}
 function advance(at){if(state.complete)return;if(state.index+1>=state.activities.length){state.complete=true;state.running=false;state.remaining=0;state.endAt=0;return;}state.index++;state.remaining=state.activities[state.index].minutes*60000;state.endAt=state.running?at+state.remaining:0;}
-function reconcile(t){var changed=false;while(state.running&&!state.complete&&t>=state.endAt){advance(state.endAt);changed=true;}if(changed){persist();flash();}return changed;}
-function remaining(t){return state.complete?0:state.running?Math.max(0,Math.min(state.activities[state.index].minutes*60000,state.endAt-t)):state.remaining;}
-function format(ms){var s=Math.ceil(ms/1000),m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
+function reconcile(t){if(isOriginal(state))return reconcileOriginal(t);var changed=false;while(state.running&&!state.complete&&t>=state.endAt){advance(state.endAt);changed=true;}if(changed){persist();flash();}return changed;}
+function remaining(t){if(isOriginal(state))return state.complete?0:state.activities[state.index].timeRemaining*1000;return state.complete?0:state.running?Math.max(0,Math.min(state.activities[state.index].minutes*60000,state.endAt-t)):state.remaining;}
+function format(ms){var minus=ms<0?"+":"";var s=Math.ceil(Math.abs(ms)/1000),m=Math.floor(s/60),r=s%60;return minus+(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
 function arc(cx,cy,r,start,end){var a=(start-90)*Math.PI/180,b=(end-90)*Math.PI/180;return "M "+(cx+r*Math.cos(a))+" "+(cy+r*Math.sin(a))+" A "+r+" "+r+" 0 "+(end-start>180?1:0)+" 1 "+(cx+r*Math.cos(b))+" "+(cy+r*Math.sin(b));}
 function path(d,color,opacity){var p=document.createElementNS(NS,"path");p.setAttribute("d",d);p.setAttribute("fill","none");p.setAttribute("stroke",color);p.setAttribute("stroke-width","12");p.setAttribute("stroke-linecap","butt");p.setAttribute("opacity",opacity);$("segments").appendChild(p);return p;}
-function buildSegments(){var group=$("segments");while(group.firstChild)group.removeChild(group.firstChild);segments=[];var total=state.activities.reduce(function(s,a){return s+a.minutes;},0),pos=0,gap=Math.min(3,30/state.activities.length);state.activities.forEach(function(a){var span=360*a.minutes/total,start=pos+Math.min(gap/2,span*.2),end=pos+span-Math.min(gap/2,span*.2);pos+=span;var track=path(arc(180,180,151,start,end),a.color,.28),fill=path(arc(180,180,151,start,end),a.color,1);segments.push({start:start,end:end,track:track,fill:fill});});prevList=state.activities;}
+function buildSegments(){var group=$("segments");while(group.firstChild)group.removeChild(group.firstChild);segments=[];var total=state.activities.reduce(function(s,a){return s+(isOriginal(state)?Math.max(1,a.plannedSeconds):a.minutes);},0),pos=0,gap=Math.min(3,30/state.activities.length);state.activities.forEach(function(a){var span=360*(isOriginal(state)?Math.max(1,a.plannedSeconds):a.minutes)/total,start=pos+Math.min(gap/2,span*.2),end=pos+span-Math.min(gap/2,span*.2);pos+=span;var track=path(arc(180,180,151,start,end),a.color,.28),fill=path(arc(180,180,151,start,end),a.color,1);segments.push({start:start,end:end,track:track,fill:fill});});prevList=state.activities.map(function(a){return a.id||a.name;}).join("|");}
 function updatePair(){var b=$("pairBtn");b.textContent=pending?"New session":paired?"PC linked":"Pair PC";b.className=pending?"pending":"";}
-function render(){var t=now();reconcile(t);var a=state.activities[state.index],r=remaining(t),p=state.complete?0:r/(a.minutes*60000);$("sessionTitle").textContent=state.complete?state.title:state.title+" · "+(state.index+1)+"/"+state.activities.length;$("activity").textContent=state.complete?"Session complete":a.name;$("time").textContent=format(r);$("time").style.fontSize=r>=100*60000?"45px":"57px";$("currentRing").setAttribute("stroke",a.color);$("currentRing").setAttribute("stroke-dasharray",CIRC);$("currentRing").setAttribute("stroke-dashoffset",CIRC*(1-p));$("currentRing").style.visibility=p===0?"hidden":"visible";$("next").textContent=state.complete?"All activities finished":state.index+1<state.activities.length?"Next · "+state.activities[state.index+1].name:"Final activity";$("toggle").textContent=state.complete?"Restart":state.running?"Pause":r===a.minutes*60000?"Start":"Resume";$("skip").disabled=state.complete;if(prevList!==state.activities)buildSegments();segments.forEach(function(s,i){var frac=state.complete||i<state.index?0:i===state.index?p:1;s.fill.style.visibility=frac<=0?"hidden":"visible";if(frac>0)s.fill.setAttribute("d",arc(180,180,151,s.end-(s.end-s.start)*frac,s.end));});updatePair();}
-function reset(){state.index=0;state.running=false;state.complete=false;state.endAt=0;state.remaining=state.activities[0].minutes*60000;persist();render();}
+function render(){var t=now();reconcile(t);var a=state.activities[state.index],r=remaining(t),p=state.complete?0:isOriginal(state)?(a.countUp?Math.min(1,Math.max(0,r/1800000)):Math.max(0,Math.min(1,r/Math.max(1000,a.plannedSeconds*1000)))):r/(a.minutes*60000);$("sessionTitle").textContent=state.complete?state.title:state.title+" · "+(state.index+1)+"/"+state.activities.length;$("activity").textContent=state.complete?"Session complete":a.name;$("time").textContent=format(r);$("time").style.fontSize=r>=100*60000?"45px":"57px";$("currentRing").setAttribute("stroke",a.color);$("currentRing").setAttribute("stroke-dasharray",CIRC);var ringFraction=isOriginal(state)&&!a.countUp&&state.options.progressType==="fill"&&!state.complete?1-p:p;$("currentRing").setAttribute("stroke-dashoffset",CIRC*(1-ringFraction));$("currentRing").style.visibility=ringFraction===0||(isOriginal(state)&&a.countUp)?"hidden":"visible";$("next").textContent=state.complete?(isOriginal(state)?(state.resultSent?"Result returned to PC":"Result saved · sync when online"):"All activities finished"):isOriginal(state)?"Vault · "+Math.floor(state.vaultSeconds/60)+"m "+(state.vaultSeconds%60)+"s"+(a.countUp?" · Count up":r<0?" · Overtime":""):state.index+1<state.activities.length?"Next · "+state.activities[state.index+1].name:"Final activity";$("toggle").textContent=state.complete?(isOriginal(state)?"Done":"Restart"):state.running?"Pause":isOriginal(state)?(state.started?"Resume":"Start"):r===a.minutes*60000?"Start":"Resume";$("skip").disabled=state.complete||(isOriginal(state)&&!window.TimeSliceEngine);$("restart").disabled=isOriginal(state);$("toggle").disabled=isOriginal(state)&&(state.complete||!window.TimeSliceEngine);if(prevList!==state.activities.map(function(a){return a.id||a.name;}).join("|"))buildSegments();segments.forEach(function(s,i){var item=state.activities[i],frac=isOriginal(state)?(state.complete||item.isCompleted||item.ownTimerCompleted?0:item.countUp?1:Math.max(0,Math.min(1,item.timeRemaining/Math.max(1,item.plannedSeconds)))):state.complete||i<state.index?0:i===state.index?p:1;s.fill.style.visibility=frac<=0?"hidden":"visible";if(frac>0)s.fill.setAttribute("d",arc(180,180,151,s.end-(s.end-s.start)*frac,s.end));});updatePair();}
+function reset(){if(isOriginal(state))return;state.index=0;state.running=false;state.complete=false;state.endAt=0;state.remaining=state.activities[0].minutes*60000;persist();render();}
 function show(m){mode=m;$("sheet").className="open";$("pairCode").className=m==="pair"?"":"hide";$("accept").className=m==="pair"?"hide":"";$("sheetTitle").textContent=m==="pair"?"Pair your PC":m==="new"?"New session received":"Restart session?";$("sheetText").textContent=m==="pair"?"Enter this code in the PC editor. "+(lastStatus||""):m==="new"?"Load "+pending.session.title+"? Replaces current progress.":"Current progress will be reset.";$("pairCode").textContent=key?key.match(/.{1,5}/g).join(" "):"Unavailable";$("accept").textContent=m==="new"?"Load":"Restart";}
 function close(){mode="";$("sheet").className="";}
-function loadRemote(r){state={title:r.session.title.trim(),activities:r.session.activities,index:0,remaining:r.session.activities[0].minutes*60000,endAt:0,running:false,complete:false,revision:r.revision};if(persist()){pending=null;ackRevision=r.revision;}render();}
-function sync(){if(busy||!key||document.hidden)return;busy=true;tsCall("get",{p_key:key},function(err,r){busy=false;connected=!err;lastStatus=err||"Connected.";if(!err&&r){paired=r.revision>0;if(typeof r.revision==="number"&&r.revision>state.revision&&tsValidSession(r.session)){reconcile(now());var untouched=state.index===0&&!state.running&&!state.complete&&state.remaining===state.activities[0].minutes*60000;if(untouched||state.complete){loadRemote(r);}else{pending=r;}}if(r.received_revision<state.revision)ackRevision=state.revision;if(ackRevision&&r.revision>=ackRevision){var v=ackRevision;tsCall("ack",{p_key:key,p_revision:v},function(e){if(!e&&ackRevision===v)ackRevision=0;});}}if(mode==="pair")$("sheetText").textContent="Enter this code in the PC editor. "+lastStatus;updatePair();});}
-$("toggle").onclick=function(){var t=now();reconcile(t);if(state.complete){reset();return;}if(state.running){state.remaining=remaining(t);state.running=false;state.endAt=0;}else{state.running=true;state.endAt=t+state.remaining;}persist();render();};
-$("skip").onclick=function(){var t=now();if(!reconcile(t)){advance(t);persist();flash();}render();};
-$("restart").onclick=function(){show("restart");};
+function loadRemote(r){if(!queueResult()){lastStatus="Cannot save prior result";return;}if(isOriginal(r.session)){if(!originalValid(r.session)){lastStatus="Original engine unavailable or invalid plan";return;}state=originalState(r);if(persist()){pending=null;ackRevision=r.revision;}render();return;}state={title:r.session.title.trim(),activities:r.session.activities,index:0,remaining:r.session.activities[0].minutes*60000,endAt:0,running:false,complete:false,revision:r.revision};if(persist()){pending=null;ackRevision=r.revision;}render();}
+function sync(){if(busy||!key||document.hidden)return;flushResults();busy=true;tsCall("get",{p_key:key},function(err,r){busy=false;connected=!err;lastStatus=err||"Connected.";if(!err&&r){paired=r.revision>0;if(typeof r.revision==="number"&&r.revision>state.revision&&tsValidSession(r.session)){if(isOriginal(r.session)&&state.handoffId===r.session.handoffId){state.revision=r.revision;persist();}else{reconcile(now());var untouched=isOriginal(state)?!state.started:state.index===0&&!state.running&&!state.complete&&state.remaining===state.activities[0].minutes*60000;if(untouched||state.complete){loadRemote(r);}else{pending=r;}}}if(r.received_revision<state.revision)ackRevision=state.revision;if(ackRevision&&r.revision>=ackRevision){var v=ackRevision;tsCall("ack",{p_key:key,p_revision:v},function(e){if(!e&&ackRevision===v)ackRevision=0;});}}if(mode==="pair")$("sheetText").textContent="Enter this code in the PC editor. "+lastStatus;updatePair();});}
+$("toggle").onclick=function(){var t=now();reconcile(t);if(isOriginal(state)){if(state.complete||!window.TimeSliceEngine)return;if(state.running){state.running=false;state.anchor=0;}else{state.started=true;state.running=true;state.anchor=t;}persist();render();return;}if(state.complete){reset();return;}if(state.running){state.remaining=remaining(t);state.running=false;state.endAt=0;}else{state.running=true;state.endAt=t+state.remaining;}persist();render();};
+$("skip").onclick=function(){var t=now();if(isOriginal(state)){state.started=true;completeOriginal(t);render();return;}if(!reconcile(t)){advance(t);persist();flash();}render();};
+$("restart").onclick=function(){if(!isOriginal(state))show("restart");};
 $("pairBtn").onclick=function(){show(pending?"new":"pair");};
 $("cancel").onclick=close;
 $("accept").onclick=function(){if(mode==="new"&&pending){loadRemote(pending);sync();}else if(mode==="restart")reset();close();};
