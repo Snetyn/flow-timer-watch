@@ -26,7 +26,22 @@ button{color:#fff;border:0;background:#202733;border-radius:20px;font-size:5.5vw
 .swatches{display:flex;justify-content:center}
 .swatches button{width:11vw;height:11vw;min-height:0;border-radius:50%;margin:0 1vw;border:2px solid #101820}
 .swatches button.selected{border:3px solid white}
-.done{margin-top:7vh;width:50vw;background:#252e3c}
+.settings h1{margin-top:9vh}
+.settings .label{margin-top:4vh}
+.settingsActions{display:flex;justify-content:center;margin-top:5vh}
+.settingsActions button{width:30vw;margin:0 1vw;font-size:5vw;min-height:11vh}
+.done{background:#252e3c}
+.rumble h1{margin:9vh 0 2vh}
+.rumble-row{width:76vw;margin:1vh auto;display:flex;align-items:center;justify-content:space-between}
+.rumble-row span:first-child{width:27vw;text-align:left;font-size:4.7vw;color:#b9c5d4}
+.rumble-row button{width:12vw;min-height:11vh;border-radius:50%;font-size:6vw}
+.rumble-row output{width:23vw;text-align:center;font-size:5vw;font-weight:bold}
+.rumbleActions{display:flex;justify-content:center;margin-top:2vh}
+.rumbleActions button{width:27vw;margin:0 1vw;min-height:11vh;font-size:5vw}
+#rumbleStatus{font-size:4vw;color:#a8b1be;max-width:68vw;margin:2vh auto 0;line-height:1.15;min-height:8vh}
+#testRumble{background:#36b1ff;color:#07101a}
+#timer.alarm{animation:alarmPulse 1s ease-in-out 3}
+@keyframes alarmPulse{0%,100%{background:#000;opacity:1}50%{background:var(--alarm-color,#36b1ff);opacity:.35}}
 #timer{background:#000}
 #liquid{position:absolute;left:0;bottom:0;width:100%;height:0%;background:#36b1ff}
 #finished{background:#000}
@@ -54,7 +69,15 @@ button{color:#fff;border:0;background:#202733;border-radius:20px;font-size:5.5vw
 <button data-color="#ff5577" aria-label="Pink" style="background:#ff5577"></button>
 <button data-color="#b58cff" aria-label="Purple" style="background:#b58cff"></button>
 </div>
-<button id="done" class="done">Done</button>
+<div class="settingsActions"><button id="openRumble">Rumble</button><button id="done" class="done">Done</button></div>
+</section>
+<section id="rumble" class="screen rumble">
+<h1>Rumble</h1>
+<div class="rumble-row"><span>Pulses</span><button id="countMinus" aria-label="Fewer pulses">−</button><output id="countValue">3</output><button id="countPlus" aria-label="More pulses">+</button></div>
+<div class="rumble-row"><span>Length</span><button id="lengthMinus" aria-label="Shorter pulse">−</button><output id="lengthValue">300 ms</output><button id="lengthPlus" aria-label="Longer pulse">+</button></div>
+<div class="rumble-row"><span>Gap</span><button id="gapMinus" aria-label="Shorter gap">−</button><output id="gapValue">200 ms</output><button id="gapPlus" aria-label="Longer gap">+</button></div>
+<div class="rumbleActions"><button id="testRumble">Test</button><button id="rumbleDone">Done</button></div>
+<div id="rumbleStatus" role="status"></div>
 </section>
 <section id="timer" class="screen" aria-label="Running timer. Hold to stop."><div id="liquid"></div></section>
 <script>
@@ -62,23 +85,54 @@ button{color:#fff;border:0;background:#202733;border-radius:20px;font-size:5.5vw
 "use strict";
 var $=function(id){return document.getElementById(id);};
 var minutes=5, direction="fill", color="#36b1ff", active=false, finished=false, started=0, deadline=0, frame=0, hold=0, powered=false;
+var pulses=3, pulseLength=300, pulseGap=200;
 var colors=["#36b1ff","#37dba3","#ffad42","#ff5577","#b58cff"];
 try{
 var saved=JSON.parse(localStorage.getItem("flowTimer")||"{}");
 if(saved.minutes>=1&&saved.minutes<=120)minutes=saved.minutes;
 if(saved.direction==="drain")direction="drain";
 if(colors.indexOf(saved.color)>=0)color=saved.color;
+if(typeof saved.pulses==="number")pulses=clamp(saved.pulses,0,6);
+if(typeof saved.pulseLength==="number")pulseLength=clamp(saved.pulseLength,100,1000);
+if(typeof saved.pulseGap==="number")pulseGap=clamp(saved.pulseGap,100,1000);
 }catch(e){}
-function save(){try{localStorage.setItem("flowTimer",JSON.stringify({minutes:minutes,direction:direction,color:color}));}catch(e){}}
+function save(){try{localStorage.setItem("flowTimer",JSON.stringify({minutes:minutes,direction:direction,color:color,pulses:pulses,pulseLength:pulseLength,pulseGap:pulseGap}));}catch(e){}}
 function show(id){var screens=document.querySelectorAll(".screen");for(var i=0;i<screens.length;i++)screens[i].classList.toggle("active",screens[i].id===id);}
 function setMinutes(n){minutes=Math.max(1,Math.min(120,n));$("minutes").textContent=minutes;save();}
 function refresh(){ $("fill").classList.toggle("selected",direction==="fill");$("drain").classList.toggle("selected",direction==="drain");var b=document.querySelectorAll("[data-color]");for(var i=0;i<b.length;i++)b[i].classList.toggle("selected",b[i].getAttribute("data-color")===color);$("start").style.background=color;save();}
 function power(on){try{if(window.tizen&&tizen.power){if(on&&!powered){tizen.power.request("SCREEN","SCREEN_NORMAL");powered=true;}else if(!on&&powered){tizen.power.release("SCREEN");powered=false;}}}catch(e){}}
-function vibrate(){try{if(navigator.vibrate)navigator.vibrate([200,120,200,120,400]);}catch(e){}}
+function clamp(n,lo,hi){return Math.max(lo,Math.min(hi,Math.round(n)));}
+function vibrationMethod(){return navigator.vibrate||navigator.webkitVibrate||navigator.mozVibrate||navigator.msVibrate;}
+function makePattern(){var pattern=[];for(var i=0;i<pulses;i++){if(i)pattern.push(pulseGap);pattern.push(pulseLength);}return pattern;}
+function vibrate(test){
+var status=$("rumbleStatus");
+if(!pulses){if(test)status.textContent="Rumble is off.";return false;}
+var method=vibrationMethod();
+if(typeof method!=="function"){if(test)status.textContent="Vibration unavailable in this browser.";return false;}
+try{var accepted=method.call(navigator,makePattern());if(test)status.textContent=accepted===false?"Vibration request blocked.":"Request sent. Did you feel it?";return accepted!==false;}
+catch(e){if(test)status.textContent="Vibration request failed.";return false;}
+}
+function refreshRumble(){
+$("countValue").textContent=pulses?pulses:"Off";
+$("lengthValue").textContent=pulseLength+" ms";
+$("gapValue").textContent=pulseGap+" ms";
+$("rumbleStatus").textContent=typeof vibrationMethod()==="function"?"":"Vibration API not available.";
+save();
+}
+function bindRumble(id,action){$(id).onclick=function(){action();refreshRumble();};}
+bindRumble("countMinus",function(){pulses=clamp(pulses-1,0,6);});
+bindRumble("countPlus",function(){pulses=clamp(pulses+1,0,6);});
+bindRumble("lengthMinus",function(){pulseLength=clamp(pulseLength-100,100,1000);});
+bindRumble("lengthPlus",function(){pulseLength=clamp(pulseLength+100,100,1000);});
+bindRumble("gapMinus",function(){pulseGap=clamp(pulseGap-100,100,1000);});
+bindRumble("gapPlus",function(){pulseGap=clamp(pulseGap+100,100,1000);});
+$("openRumble").onclick=function(){refreshRumble();show("rumble");};
+$("rumbleDone").onclick=function(){show("settings");};
+$("testRumble").onclick=function(){vibrate(true);};
 function paint(p){var height=direction==="fill"?p:1-p;$("liquid").style.height=(height*100)+"%";}
-function tick(){if(!active)return;var progress=Math.max(0,Math.min(1,(Date.now()-started)/(deadline-started)));paint(progress);if(progress>=1){active=false;finished=true;power(false);vibrate();return;} frame=requestAnimationFrame(tick);}
-function start(){if(active)return;try{var el=document.documentElement;var enter=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen;if(enter){var result=enter.call(el);if(result&&result.catch)result.catch(function(){});}}catch(e){}finished=false;active=true;started=Date.now();deadline=started+minutes*60000;$("liquid").style.background=color;paint(0);show("timer");power(true);tick();}
-function stop(){try{var exit=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen;if(exit){var r=exit.call(document);if(r&&r.catch)r.catch(function(){});}}catch(e){}if(frame)cancelAnimationFrame(frame);clearTimeout(hold);hold=0;active=false;finished=false;power(false);show("home");}
+function tick(){if(!active)return;var progress=Math.max(0,Math.min(1,(Date.now()-started)/(deadline-started)));paint(progress);if(progress>=1){active=false;finished=true;vibrate(false);$("timer").classList.add("alarm");power(false);return;} frame=requestAnimationFrame(tick);}
+function start(){if(active)return;try{var el=document.documentElement;var enter=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen;if(enter){var result=enter.call(el);if(result&&result.catch)result.catch(function(){});}}catch(e){}finished=false;$("timer").classList.remove("alarm");$("timer").style.setProperty("--alarm-color",color);active=true;started=Date.now();deadline=started+minutes*60000;$("liquid").style.background=color;paint(0);show("timer");power(true);tick();}
+function stop(){try{var exit=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen;if(exit){var r=exit.call(document);if(r&&r.catch)r.catch(function(){});}}catch(e){}if(frame)cancelAnimationFrame(frame);clearTimeout(hold);hold=0;active=false;finished=false;$("timer").classList.remove("alarm");try{var vm=vibrationMethod();if(typeof vm==="function")vm.call(navigator,0);}catch(e){}power(false);show("home");}
 $("minus").onclick=function(){setMinutes(minutes-1);};$("plus").onclick=function(){setMinutes(minutes+1);};
 var presets=document.querySelectorAll("[data-min]");for(var i=0;i<presets.length;i++)presets[i].onclick=function(){setMinutes(Number(this.getAttribute("data-min")));};
 $("start").onclick=start;$("openSettings").onclick=function(){refresh();show("settings");};
@@ -89,7 +143,7 @@ function beginHold(e){e.preventDefault();if(hold)return;if(finished){stop();retu
 function endHold(){clearTimeout(hold);hold=0;}
 $("timer").addEventListener("touchstart",beginHold);$("timer").addEventListener("touchend",endHold);$("timer").addEventListener("touchcancel",endHold);
 $("timer").addEventListener("mousedown",beginHold);window.addEventListener("mouseup",endHold);
-function back(){if(active||finished){stop();}else if($("settings").classList.contains("active")){show("home");}else{try{tizen.application.getCurrentApplication().exit();}catch(e){}}}
+function back(){if(active||finished){stop();}else if($("rumble").classList.contains("active")){show("settings");}else if($("settings").classList.contains("active")){show("home");}else{try{tizen.application.getCurrentApplication().exit();}catch(e){}}}
 window.addEventListener("tizenhwkey",function(e){if(e.keyName==="back"){e.preventDefault();back();}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")back();});
 window.addEventListener("pagehide",function(){power(false);});
