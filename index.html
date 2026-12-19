@@ -31,6 +31,8 @@ button{color:#fff;border:0;background:#202733;border-radius:20px;font-size:5.5vw
 .settingsActions{display:flex;justify-content:center;margin-top:5vh}
 .settingsActions button{width:30vw;margin:0 1vw;font-size:5vw;min-height:11vh}
 .done{background:#252e3c}
+#offlineStatus{font-size:4vw;color:#a8b1be;max-width:65vw;margin:2vh auto 0;line-height:1.2}
+#offlineStatus.ready{color:#37dba3}
 .rumble h1{margin:9vh 0 2vh}
 .rumble-row{width:76vw;margin:1vh auto;display:flex;align-items:center;justify-content:space-between}
 .rumble-row span:first-child{width:27vw;text-align:left;font-size:4.7vw;color:#b9c5d4}
@@ -70,6 +72,7 @@ button{color:#fff;border:0;background:#202733;border-radius:20px;font-size:5.5vw
 <button data-color="#b58cff" aria-label="Purple" style="background:#b58cff"></button>
 </div>
 <div class="settingsActions"><button id="openRumble">Rumble</button><button id="done" class="done">Done</button></div>
+<div id="offlineStatus" role="status">Checking offline support…</div>
 </section>
 <section id="rumble" class="screen rumble">
 <h1>Rumble</h1>
@@ -97,6 +100,38 @@ if(typeof saved.pulseLength==="number")pulseLength=clamp(saved.pulseLength,100,1
 if(typeof saved.pulseGap==="number")pulseGap=clamp(saved.pulseGap,100,1000);
 }catch(e){}
 function save(){try{localStorage.setItem("flowTimer",JSON.stringify({minutes:minutes,direction:direction,color:color,pulses:pulses,pulseLength:pulseLength,pulseGap:pulseGap}));}catch(e){}}
+function saveSession(){try{localStorage.setItem("flowTimerSession",JSON.stringify({started:started,deadline:deadline,direction:direction,color:color,finished:finished}));}catch(e){}}
+function clearSession(){try{localStorage.removeItem("flowTimerSession");}catch(e){}}
+function restoreSession(){
+  try{
+    var t=JSON.parse(localStorage.getItem("flowTimerSession")||"null");
+    if(!t||typeof t.started!=="number"||typeof t.deadline!=="number"||!isFinite(t.started)||!isFinite(t.deadline)||t.deadline<=t.started||t.deadline-t.started>7200000||colors.indexOf(t.color)<0||!(t.direction==="fill"||t.direction==="drain"))return false;
+    started=t.started;deadline=t.deadline;direction=t.direction;color=t.color;
+    $("timer").style.setProperty("--alarm-color",color);$("liquid").style.background=color;
+    show("timer");
+    if(t.finished||Date.now()>=deadline){active=false;finished=true;paint(1);saveSession();return true;}
+    finished=false;active=true;power(true);tick();return true;
+  }catch(e){return false;}
+}
+function offlineText(message,ready){$("offlineStatus").textContent=message;$("offlineStatus").classList.toggle("ready",!!ready);}
+function setupOffline(){
+  if(!navigator.serviceWorker||!window.caches){offlineText("Offline not supported",false);return;}
+  offlineText("Preparing offline…",false);
+  function confirmCache(){
+    return caches.open("flow-timer-offline-v1").then(function(cache){
+      return cache.match(new URL("./",document.baseURI).href);
+    }).then(function(data){
+      if(data&&navigator.serviceWorker.controller){offlineText("Offline ready",true);}
+      else if(data){offlineText("Reload to enable offline",false);}
+      else{offlineText("Offline cache not ready",false);}
+    }).catch(function(){offlineText("Offline cache unavailable",false);});
+  }
+  navigator.serviceWorker.addEventListener("controllerchange",confirmCache);
+  navigator.serviceWorker.register("./sw.js").then(function(){
+    return navigator.serviceWorker.ready;
+  }).then(confirmCache).catch(function(){offlineText("Offline setup failed",false);});
+  setTimeout(function(){if($("offlineStatus").textContent==="Preparing offline…")offlineText("Offline setup pending",false);},8000);
+}
 function show(id){var screens=document.querySelectorAll(".screen");for(var i=0;i<screens.length;i++)screens[i].classList.toggle("active",screens[i].id===id);}
 function setMinutes(n){minutes=Math.max(1,Math.min(120,n));$("minutes").textContent=minutes;save();}
 function refresh(){ $("fill").classList.toggle("selected",direction==="fill");$("drain").classList.toggle("selected",direction==="drain");var b=document.querySelectorAll("[data-color]");for(var i=0;i<b.length;i++)b[i].classList.toggle("selected",b[i].getAttribute("data-color")===color);$("start").style.background=color;save();}
@@ -130,9 +165,9 @@ $("openRumble").onclick=function(){refreshRumble();show("rumble");};
 $("rumbleDone").onclick=function(){show("settings");};
 $("testRumble").onclick=function(){vibrate(true);};
 function paint(p){var height=direction==="fill"?p:1-p;$("liquid").style.height=(height*100)+"%";}
-function tick(){if(!active)return;var progress=Math.max(0,Math.min(1,(Date.now()-started)/(deadline-started)));paint(progress);if(progress>=1){active=false;finished=true;vibrate(false);$("timer").classList.add("alarm");power(false);return;} frame=requestAnimationFrame(tick);}
-function start(){if(active)return;try{var el=document.documentElement;var enter=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen;if(enter){var result=enter.call(el);if(result&&result.catch)result.catch(function(){});}}catch(e){}finished=false;$("timer").classList.remove("alarm");$("timer").style.setProperty("--alarm-color",color);active=true;started=Date.now();deadline=started+minutes*60000;$("liquid").style.background=color;paint(0);show("timer");power(true);tick();}
-function stop(){try{var exit=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen;if(exit){var r=exit.call(document);if(r&&r.catch)r.catch(function(){});}}catch(e){}if(frame)cancelAnimationFrame(frame);clearTimeout(hold);hold=0;active=false;finished=false;$("timer").classList.remove("alarm");try{var vm=vibrationMethod();if(typeof vm==="function")vm.call(navigator,0);}catch(e){}power(false);show("home");}
+function tick(){if(!active)return;var progress=Math.max(0,Math.min(1,(Date.now()-started)/(deadline-started)));paint(progress);if(progress>=1){active=false;finished=true;saveSession();vibrate(false);$("timer").classList.add("alarm");power(false);return;} frame=requestAnimationFrame(tick);}
+function start(){if(active)return;try{var el=document.documentElement;var enter=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen;if(enter){var result=enter.call(el);if(result&&result.catch)result.catch(function(){});}}catch(e){}finished=false;$("timer").classList.remove("alarm");$("timer").style.setProperty("--alarm-color",color);active=true;started=Date.now();deadline=started+minutes*60000;saveSession();$("liquid").style.background=color;paint(0);show("timer");power(true);tick();}
+function stop(){try{var exit=document.exitFullscreen||document.webkitExitFullscreen||document.webkitCancelFullScreen;if(exit){var r=exit.call(document);if(r&&r.catch)r.catch(function(){});}}catch(e){}if(frame)cancelAnimationFrame(frame);clearTimeout(hold);hold=0;active=false;finished=false;clearSession();$("timer").classList.remove("alarm");try{var vm=vibrationMethod();if(typeof vm==="function")vm.call(navigator,0);}catch(e){}power(false);show("home");}
 $("minus").onclick=function(){setMinutes(minutes-1);};$("plus").onclick=function(){setMinutes(minutes+1);};
 var presets=document.querySelectorAll("[data-min]");for(var i=0;i<presets.length;i++)presets[i].onclick=function(){setMinutes(Number(this.getAttribute("data-min")));};
 $("start").onclick=start;$("openSettings").onclick=function(){refresh();show("settings");};
@@ -146,8 +181,9 @@ $("timer").addEventListener("mousedown",beginHold);window.addEventListener("mous
 function back(){if(active||finished){stop();}else if($("rumble").classList.contains("active")){show("settings");}else if($("settings").classList.contains("active")){show("home");}else{try{tizen.application.getCurrentApplication().exit();}catch(e){}}}
 window.addEventListener("tizenhwkey",function(e){if(e.keyName==="back"){e.preventDefault();back();}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")back();});
-window.addEventListener("pagehide",function(){power(false);});
-setMinutes(minutes);refresh();
+window.addEventListener("pagehide",function(){if(active||finished)saveSession();power(false);});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&active){if(frame)cancelAnimationFrame(frame);power(true);tick();}});
+setMinutes(minutes);refresh();restoreSession();setupOffline();
 })();
 </script>
 </body>
