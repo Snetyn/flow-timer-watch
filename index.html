@@ -50,6 +50,7 @@ button{color:#fff;border:0;background:#202733;border-radius:20px;font-size:5.5vw
 #finished{background:#000}
 .flash{animation:flash 1s linear 3}
 @keyframes flash{0%,100%{opacity:1}50%{opacity:.15}}
+.homeActions{display:flex;justify-content:center;align-items:center;margin:3vh auto 0}.homeActions .secondary{display:flex;align-items:center;justify-content:center;margin:0 1vw;width:28vw;min-height:8vh;text-decoration:none;color:#b9c5d4;border-radius:20px;font-size:4.8vw}.homeActions a{background:#202733}
 </style>
 </head>
 <body>
@@ -58,7 +59,7 @@ button{color:#fff;border:0;background:#202733;border-radius:20px;font-size:5.5vw
 <div class="adjust"><button id="minus" aria-label="Subtract one minute">−</button><div class="value"><span id="minutes">5</span><span class="unit"> min</span></div><button id="plus" aria-label="Add one minute">+</button></div>
 <div class="presets"><button data-min="1">1m</button><button data-min="5">5m</button><button data-min="15">15m</button><button data-min="25">25m</button></div>
 <button class="start" id="start">Start</button>
-<button class="secondary" id="openSettings">Settings</button>
+<div class="homeActions"><button class="secondary" id="openSettings">Settings</button><a class="secondary" href="launcher/" target="_top">Apps</a></div>
 </section>
 <section id="settings" class="screen settings">
 <h1>Settings</h1>
