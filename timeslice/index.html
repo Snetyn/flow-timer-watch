@@ -355,6 +355,55 @@ function advanceSessionRun(input) {
 root.TimeSliceEngine={advanceSessionRun:advanceSessionRun,allocateSessionSeconds:allocateSessionSeconds,distributeEarlyCompletion:distributeEarlyCompletion,buildProgressEntries:buildProgressEntries};
 })(window);
 </script><script>
+// Shared timestamp-based session reducer. Same code runs on phone and Tizen watch.
+function createCloudEngine(advance, distribute) {
+  function clone(x){return JSON.parse(JSON.stringify(x));}
+  function add(map, id, n){map[id]=(map[id]||0)+n;}
+  function merge(map,other){Object.keys(other||{}).forEach(function(id){add(map,id,other[id]);});}
+  function eligible(a){return a&&!a.isCompleted&&!a.ownTimerCompleted;}
+  function next(s){for(var k=1;k<=s.activities.length;k++){var i=(s.index+k)%s.activities.length;if(eligible(s.activities[i])&&!s.activities[i].manualOnly)return i;}return -1;}
+  function finish(s,t){s.status="finished";s.endedAt=t;s.anchor=t;return s;}
+  function create(id,payload,t){
+    var ids=Object.create(null);payload.activities.forEach(function(a){if(typeof a.id!=="string"||!a.id||a.id==="__proto__"||a.id==="constructor"||a.id==="prototype"||ids[a.id])throw Error("Invalid activity ID");ids[a.id]=true;});
+    var items=payload.activities.map(function(a){var b=clone(a);b.duration=b.plannedSeconds/60;b.timeRemaining=b.plannedSeconds;b.isCompleted=false;b.ownTimerCompleted=false;return b;});
+    return {version:1,id:id,title:payload.title,activities:items,plan:clone(items),options:clone(payload.options||{}),status:"running",anchor:t,startedAt:t,index:0,vault:0,donor:-1,actual:{},overtime:{},donated:{},received:{},batches:[]};
+  }
+  function project(raw,t){
+    var s=clone(raw);if(s.status!=="running")return s;
+    var elapsed=Math.max(0,Math.floor((t-s.anchor)/1000));if(!elapsed)return s;
+    var before=s.anchor,o=s.options||{};
+    var r=advance({activities:s.activities,currentActivityIndex:s.index,elapsedSeconds:elapsed,overtimeMode:o.overtimeMode||"none",overtimeDrainStrategy:o.overtimeDrainStrategy||"proportional",earlyCompletionPolicy:o.earlyCompletionPolicy||"vault",earlyCompletionTargetId:o.earlyCompletionTargetId,vaultSeconds:s.vault,donorCursor:s.donor});
+    s.activities=r.activities;s.index=r.currentActivityIndex;s.vault=r.vaultSeconds;s.donor=r.donorCursor;s.anchor=before+elapsed*1000;
+    (r.activitySlices||[]).forEach(function(x){add(s.actual,x.activityId,x.durationSeconds);if(x.kind==="overtime")add(s.overtime,x.activityId,x.durationSeconds);});
+    merge(s.donated,r.donatedSecondsById);merge(s.received,r.receivedSecondsById);
+    if(r.activitySlices.length)s.batches.push({observedAtMs:s.anchor,elapsedSeconds:elapsed,slices:r.activitySlices});
+    if(r.isComplete){var consumed=r.activitySlices.reduce(function(n,x){return Math.max(n,x.offsetSeconds+x.durationSeconds);},0);finish(s,before+consumed*1000);}
+    return s;
+  }
+  function command(raw,t,action,id){
+    var s=project(raw,t),a=s.activities[s.index],o=s.options||{};
+    if(action==="archive"&&s.status==="finished"){s.status="archived";return s;}
+    if(s.status==="finished"||s.status==="archived")return s;
+    if(action==="pause"&&s.status==="running"){s.status="paused";s.anchor=t;return s;}
+    if(action==="resume"&&s.status==="paused"){s.status="running";s.anchor=t;return s;}
+    if(action==="end")return finish(s,t);
+    if(action==="select"){
+      for(var i=0;i<s.activities.length;i++)if(s.activities[i].id===id&&eligible(s.activities[i])){s.index=i;s.anchor=t;break;}return s;
+    }
+    if(action!=="complete"||!a||a.id!==id||!eligible(a)||s.activities.some(function(b){return b.parentActivityId===a.id&&!b.isCompleted;}))return s;
+    var leftover=a.countUp?0:Math.max(0,a.timeRemaining);a.isCompleted=true;a.ownTimerCompleted=true;a.completedElapsedSeconds=s.actual[a.id]||0;if(!a.countUp)a.timeRemaining=0;
+    function redistribute(activityId,seconds){if(!seconds)return;var r=distribute(s.activities,activityId,seconds,o.earlyCompletionPolicy||"vault",o.earlyCompletionTargetId);s.activities=r.activities;s.vault+=r.vaultSeconds;}
+    redistribute(a.id,leftover);
+    if(a.parentActivityId){var parent=s.activities.filter(function(b){return b.id===a.parentActivityId;})[0];if(parent&&!parent.isCompleted&&!s.activities.some(function(b){return b.parentActivityId===parent.id&&!b.isCompleted;})){var rest=Math.max(0,parent.timeRemaining);parent.isCompleted=true;parent.ownTimerCompleted=true;parent.timeRemaining=0;parent.completedElapsedSeconds=s.actual[parent.id]||0;redistribute(parent.id,rest);}}
+    var idx=next(s);if(idx<0)return finish(s,t);s.index=idx;s.anchor=t;return s;
+  }
+  function overall(s){var total=s.plan.reduce(function(n,a){return n+a.plannedSeconds;},0),remaining=s.activities.reduce(function(n,a){return n+(a.countUp?0:Math.max(0,a.timeRemaining));},0);return total?Math.max(0,Math.min(100,(total-remaining)/total*100)):0;}
+  function report(s){var rows=s.plan.map(function(a){var p=a.plannedSeconds,n=s.actual[a.id]||0;return {id:a.id,name:a.name,color:a.color,parentActivityId:a.parentActivityId,planned:p,actual:n,delta:n-p,pct:p?n/p*100:0,overtimeSeconds:s.overtime[a.id]||0,drainedSeconds:s.donated[a.id]||0,receivedOvertime:s.received[a.id]||0};});var totals={planned:0,actual:0,delta:0,pct:0,overtime:0,drained:0,received:0};rows.forEach(function(a){totals.planned+=a.planned;totals.actual+=a.actual;totals.overtime+=a.overtimeSeconds;totals.drained+=a.drainedSeconds;totals.received+=a.receivedOvertime;});totals.delta=totals.actual-totals.planned;totals.pct=totals.planned?totals.actual/totals.planned*100:0;return {rows:rows,totals:totals};}
+  return {create:create,project:project,command:command,overall:overall,report:report};
+}
+
+if(window.TimeSliceEngine)window.TimeSliceCloud=createCloudEngine(window.TimeSliceEngine.advanceSessionRun,window.TimeSliceEngine.distributeEarlyCompletion);
+</script><script>
 (function(){"use strict";
 var TS_API="https://kpqwkrxntneysggrpdwv.supabase.co/rest/v1/rpc/",TS_PUBLIC="sb_publishable_bbGjSflkJlu_-oWvzsZNWQ_ctPGUdow";
 function tsKey(s){return String(s||"").replace(/[\s-]/g,"").toUpperCase();}
@@ -388,7 +437,7 @@ var next=sharedWatchKey(tsRead("flowChecklistToken",""));
 if(next===key)return;
 var previous=key||tsRead(PAIR,"");
 if(!state.channel&&previous)state.channel=previous;
-key=next;pending=null;ackRevision=0;paired=false;connected=false;liveFrame=null;liveClock=null;liveRevision=0;liveCommandId="";liveObservedRevision=0;liveObservedAt=0;
+key=next;pending=null;ackRevision=0;paired=false;connected=false;liveFrame=null;liveClock=null;liveRevision=0;liveCommandId="";liveObservedRevision=0;liveObservedAt=0;cloudRemote=null;cloudRetryAt=0;
 if(state.channel!==next){state.revision=0;persist();}
 if(next)tsWrite(PAIR,next);
 }
@@ -438,7 +487,7 @@ function updateLiveClock(frame,t){
 function liveClockSeconds(t){var v=clockValue(t);return liveClock&&liveClock.direction===1?Math.floor(v+0.000001):Math.ceil(v-0.000001);}
 function liveFresh(){return liveFrame&&Date.now()-liveSeenAt<10000;}
 function pauseLocalForLive(){if(!state.running)return;var t=now();reconcile(t);if(!state.running)return;state.remaining=remaining(t);state.running=false;state.anchor=0;state.endAt=0;persist();}
-function syncLive(){if(liveBusy||document.hidden||ignoreLive||!key)return;var k=key;liveBusy=true;tsCall("get",{p_key:channelKey(k,11)},function(err,r){liveBusy=false;if(key!==k)return;if(err){liveError=err;return;}if(!r||!r.session){liveError="Waiting for phone";return;}var l=r.session.options&&r.session.options.live;if(!l)return;if(l.enabled===false){liveFrame=null;liveClock=null;liveRevision=r.revision;liveCommandId="";liveError="Live off on phone";render();return;}if(!tsValidSession(r.session)||!originalValid(r.session)||!isFinite(l.currentIndex)||l.currentIndex<0||l.currentIndex>=r.session.activities.length||!isFinite(l.stamp)){liveError="Invalid live session";return;}var t=Date.now(),advanced=liveObservedRevision>0&&r.revision>liveObservedRevision&&t-liveObservedAt<20000;liveObservedRevision=r.revision;liveObservedAt=t;if(!advanced&&!liveFrame&&Math.abs(t-l.stamp)>30000){liveError="Waiting for fresh phone session";return;}if(r.revision!==liveRevision||!liveFrame){if(!liveFrame){pauseLocalForLive();liveClock=null;}updateLiveClock(r.session,t);liveFrame=r.session;liveRevision=r.revision;liveSeenAt=t;liveError="";if(l.lastCommand===liveCommandId)liveCommandId="";render();}if((Number(r.received_revision)||0)<Number(r.revision)){tsCall("ack",{p_key:channelKey(k,11),p_revision:r.revision},function(){});}});}
+function syncLive(){if(cloudActive()||liveBusy||document.hidden||ignoreLive||!key)return;var k=key;liveBusy=true;tsCall("get",{p_key:channelKey(k,11)},function(err,r){liveBusy=false;if(key!==k)return;if(err){liveError=err;return;}if(!r||!r.session){liveError="Waiting for phone";return;}var l=r.session.options&&r.session.options.live;if(!l)return;if(l.enabled===false){liveFrame=null;liveClock=null;liveRevision=r.revision;liveCommandId="";liveError="Live off on phone";render();return;}if(!tsValidSession(r.session)||!originalValid(r.session)||!isFinite(l.currentIndex)||l.currentIndex<0||l.currentIndex>=r.session.activities.length||!isFinite(l.stamp)){liveError="Invalid live session";return;}var t=Date.now(),advanced=liveObservedRevision>0&&r.revision>liveObservedRevision&&t-liveObservedAt<20000;liveObservedRevision=r.revision;liveObservedAt=t;if(!advanced&&!liveFrame&&Math.abs(t-l.stamp)>30000){liveError="Waiting for fresh phone session";return;}if(r.revision!==liveRevision||!liveFrame){if(!liveFrame){pauseLocalForLive();liveClock=null;}updateLiveClock(r.session,t);liveFrame=r.session;liveRevision=r.revision;liveSeenAt=t;liveError="";if(l.lastCommand===liveCommandId)liveCommandId="";render();}if((Number(r.received_revision)||0)<Number(r.revision)){tsCall("ack",{p_key:channelKey(k,11),p_revision:r.revision},function(){});}});}
 function liveCommand(action,targetId){if(!liveFresh()||!key||liveCommandId&&Date.now()-liveCommandAt<8000)return;var l=liveFrame.options.live,a=liveFrame.activities[l.currentIndex],id=Date.now().toString(36)+Math.random().toString(36).slice(2);liveCommandId=id;liveCommandAt=Date.now();render();tsCall("send",{p_key:channelKey(key,19),p_session:{title:"Watch control",activities:[{name:"Control",minutes:1,color:"#64748b"}],options:{liveCommand:{id:id,sessionId:l.sessionId,action:action,activityId:targetId||a.id,stamp:l.stamp+Math.max(0,Date.now()-liveSeenAt)}}}},function(e){if(e){liveCommandId="";lastStatus=e;render();}});}
 function renderLive(){var saved=state,l=liveFrame.options.live,view=originalState({session:liveFrame,revision:liveRevision}),idx=Math.floor(l.currentIndex);view.index=idx;view.started=!!l.active;view.running=false;view.complete=false;view.channel=key;view.vaultSeconds=Number(l.vaultSeconds)||0;view.liveOverall=Math.max(0,Math.min(1,Number(l.overall||0)/100));view.activities.forEach(function(a,i){var src=liveFrame.activities[i];a.timeRemaining=isFinite(src.timeRemaining)?src.timeRemaining:a.plannedSeconds;a.isCompleted=!!src.isCompleted;a.ownTimerCompleted=!!src.ownTimerCompleted;a.completedElapsedSeconds=src.completedElapsedSeconds;});var live=liveFresh(),a=view.activities[idx];if(liveClock)a.timeRemaining=liveClockSeconds(Date.now());state=view;try{renderLocal();}finally{state=saved;}
 var pendingCommand=!!liveCommandId&&Date.now()-liveCommandAt<8000;
@@ -469,6 +518,7 @@ return order.map(function(tag){var a=tags[tag];a.remaining=Math.max(0,a.planned-
 }
 var watchSegmentHits=[];
 function watchSelectActivity(id){
+  if(cloudActive()){cloudCommand("select",id);return;}
   if(!ignoreLive&&liveFrame){
     var l=liveFrame.options.live,a=listFind(liveFrame.activities,function(x){return x.id===id;});
     if(l.active&&a&&!a.isCompleted&&!a.ownTimerCompleted&&liveFrame.activities[l.currentIndex].id!==id)liveCommand("select",id);
@@ -529,27 +579,55 @@ watchSegmentLabel(g,R,a,pos,span,v.tapSelectSegments===true&&v.aggregation!=="ta
 var inner=active.countUp||!active.plannedSeconds?0:clamp01((active.plannedSeconds-Math.max(0,active.timeRemaining))/active.plannedSeconds);
 mainCircle(g,IR,IW,popColor(active.color),inner,-90,1,true);
 }
-function render(){if(!ignoreLive&&liveFrame){renderLive();return;}renderLocal();}
+var cloudRemote=null,cloudLocalAt=0,cloudSeenAt=0,cloudBusy=false,cloudWriting=false,cloudRetryAt=0,cloudMessage="";
+function cloudActive(){return !ignoreLive&&cloudRemote&&cloudRemote.frame&&cloudRemote.frame.status!=="archived"&&window.TimeSliceCloud;}
+function cloudView(){if(!cloudActive())return null;return window.TimeSliceCloud.project(cloudRemote.frame,Number(cloudRemote.server_ms)+Math.max(0,Date.now()-cloudLocalAt));}
+function applyCloud(r){if(!r||!isFinite(r.revision)||!isFinite(r.server_ms))return;if(cloudRemote&&(Number(r.revision)<Number(cloudRemote.revision)||Number(r.revision)===Number(cloudRemote.revision)&&Number(r.server_ms)<Number(cloudRemote.server_ms)))return;
+  var entering=(!cloudRemote||!cloudRemote.frame||cloudRemote.frame.status==="archived")&&r.frame&&r.frame.status!=="archived";
+  cloudRemote=r;cloudLocalAt=Date.now();cloudSeenAt=cloudLocalAt;cloudMessage="";
+  if(entering){pauseLocalForLive();liveFrame=null;liveClock=null;}render();
+}
+function syncCloud(){if(cloudBusy||cloudWriting||document.hidden||ignoreLive||!key||Date.now()<cloudRetryAt)return;var k=key;cloudBusy=true;tsCall("cloud_get",{p_key:k},function(e,r){cloudBusy=false;if(key!==k)return;if(e){cloudRetryAt=Date.now()+10000;return;}applyCloud(r);});}
+function cloudCommand(action,id){if(!cloudActive()||cloudWriting||Date.now()-cloudSeenAt>15000)return;cloudWriting=true;cloudMessage="Saving…";render();var expectedId=cloudRemote.frame.id,k=key;
+  tsCall("cloud_get",{p_key:k},function(e,r){if(e||key!==k||!r||!r.frame||r.frame.id!==expectedId||r.frame.status==="archived"){cloudWriting=false;cloudMessage="Reconnect / retry";render();return;}
+    var next;try{next=window.TimeSliceCloud.command(r.frame,Number(r.server_ms),action,id);}catch(err){cloudWriting=false;cloudMessage="Action failed";render();return;}
+    tsCall("cloud_cas",{p_key:k,p_expected_revision:r.revision,p_frame:next},function(err,reply){cloudWriting=false;if(key!==k)return;if(err){cloudMessage="Not saved · retry";render();return;}applyCloud(reply);if(!reply.accepted){cloudMessage="Changed on phone · retry";render();}});
+  });
+}
+function renderCloud(){
+  var shared=cloudView();if(!shared)return;
+  var saved=state,view=originalState({session:{title:shared.title,engineVersion:1,handoffId:shared.id,activities:shared.plan,options:shared.options},revision:cloudRemote.revision});
+  view.activities=shared.activities;view.index=shared.index;view.started=true;view.running=false;view.complete=shared.status==="finished";view.vaultSeconds=shared.vault;view.liveOverall=window.TimeSliceCloud.overall(shared)/100;view.channel=key;
+  state=view;try{renderLocal();}finally{state=saved;}
+  var fresh=Date.now()-cloudSeenAt<15000,active=shared.activities[shared.index];
+  $("pairBtn").className="";$("pairBtn").textContent=cloudMessage||(!fresh?"Cloud offline · estimate":"CLOUD · Display settings");
+  $("toggle").textContent=shared.status==="paused"?"Resume":shared.status==="finished"?"Done":"Pause";
+  $("toggle").disabled=!fresh||cloudWriting||shared.status==="finished";
+  $("skip").disabled=!fresh||cloudWriting||shared.status==="finished"||!active||active.isCompleted||shared.activities.some(function(x){return x.parentActivityId===active.id&&!x.isCompleted;});
+  $("restart").disabled=true;
+  if(shared.status==="finished")$("next").textContent="Save report on phone";
+}
+function render(){if(cloudActive()){renderCloud();return;}if(!ignoreLive&&liveFrame){renderLive();return;}renderLocal();}
 function renderLocal(){var t=now();reconcile(t);var a=state.activities[state.index],r=remaining(t),p=state.complete?0:isOriginal(state)?(a.countUp?Math.min(1,Math.max(0,r/1800000)):Math.max(0,Math.min(1,r/Math.max(1000,a.plannedSeconds*1000)))):r/(a.minutes*60000);$("sessionTitle").textContent=state.complete?state.title:state.title+" · "+(state.index+1)+"/"+state.activities.length;$("activity").textContent=state.complete?"Session complete":a.name;$("time").textContent=format(r);$("time").style.fontSize=r>=100*60000?"45px":"57px";$("currentRing").setAttribute("stroke",a.color);$("currentRing").setAttribute("stroke-dasharray",CIRC);var ringFraction=isOriginal(state)&&!a.countUp&&state.options.progressType==="fill"&&!state.complete?1-p:p;$("currentRing").setAttribute("stroke-dashoffset",CIRC*(1-ringFraction));$("currentRing").style.visibility=ringFraction===0||(isOriginal(state)&&a.countUp)?"hidden":"visible";$("next").textContent=state.complete?(isOriginal(state)?(state.resultSent?"Result returned to PC":"Result saved · sync when online"):"All activities finished"):isOriginal(state)?"Vault · "+Math.floor(state.vaultSeconds/60)+"m "+(state.vaultSeconds%60)+"s"+(a.countUp?" · Count up":r<0?" · Overtime":""):state.index+1<state.activities.length?"Next · "+state.activities[state.index+1].name:"Final activity";$("toggle").textContent=state.complete?(isOriginal(state)?"Done":"Restart"):state.running?"Pause":isOriginal(state)?(state.started?"Resume":"Start"):r===a.minutes*60000?"Start":"Resume";$("skip").disabled=state.complete||(isOriginal(state)&&!window.TimeSliceEngine);$("restart").disabled=isOriginal(state);$("toggle").disabled=isOriginal(state)&&(state.complete||!window.TimeSliceEngine);if(prevList!==state.activities.map(function(a){return a.id||a.name;}).join("|"))buildSegments();segments.forEach(function(s,i){var item=state.activities[i],frac=isOriginal(state)?(state.complete||item.isCompleted||item.ownTimerCompleted?0:item.countUp?1:Math.max(0,Math.min(1,item.timeRemaining/Math.max(1,item.plannedSeconds)))):state.complete||i<state.index?0:i===state.index?p:1;s.fill.style.visibility=frac<=0?"hidden":"visible";if(frac>0)s.fill.setAttribute("d",arc(180,180,151,s.end-(s.end-s.start)*frac,s.end));});updatePair();mainVisual();}
 function reset(){if(isOriginal(state))return;state.index=0;state.running=false;state.complete=false;state.endAt=0;state.remaining=state.activities[0].minutes*60000;persist();render();}
-function show(m){mode=m;$("sheet").className=m==="settings"?"open settings":"open";$("displaySettings").className=m==="settings"?"":"hide";if(m==="settings"){settingsLabels();$("sheetTitle").textContent="Display · v12";$("sheetText").textContent=liveFrame?"Live timer from TimeSlice":ignoreLive?"Standalone timer":liveError||"Waiting for live TimeSlice";$("pairCode").className="hide";$("accept").className=pending&&!liveFrame?"":"hide";$("accept").textContent="Load local plan";return;}$("pairCode").className="hide";$("accept").className=m==="connection"?"hide":"";$("sheetTitle").textContent=m==="connection"?"Watch connection":m==="new"?"New session received":"Restart session?";$("sheetText").textContent=m==="connection"?(!key?"Open Flow Checklist once using your existing list connection.":"Connected through Flow Checklist. Send a session from TimeSlice. "+lastStatus):m==="new"?"Load "+pending.session.title+"? Replaces current progress.":"Current progress will be reset.";$("pairCode").textContent="";$("accept").textContent=m==="new"?"Load":"Restart";}
+function show(m){mode=m;$("sheet").className=m==="settings"?"open settings":"open";$("displaySettings").className=m==="settings"?"":"hide";if(m==="settings"){settingsLabels();$("sheetTitle").textContent="Display · v13";$("sheetText").textContent=liveFrame?"Live timer from TimeSlice":ignoreLive?"Standalone timer":liveError||"Waiting for live TimeSlice";$("pairCode").className="hide";$("accept").className=pending&&!liveFrame?"":"hide";$("accept").textContent="Load local plan";return;}$("pairCode").className="hide";$("accept").className=m==="connection"?"hide":"";$("sheetTitle").textContent=m==="connection"?"Watch connection":m==="new"?"New session received":"Restart session?";$("sheetText").textContent=m==="connection"?(!key?"Open Flow Checklist once using your existing list connection.":"Connected through Flow Checklist. Send a session from TimeSlice. "+lastStatus):m==="new"?"Load "+pending.session.title+"? Replaces current progress.":"Current progress will be reset.";$("pairCode").textContent="";$("accept").textContent=m==="new"?"Load":"Restart";}
 function close(){mode="";$("sheet").className="";}
 function loadRemote(r){if(!queueResult()){lastStatus="Cannot save prior result";return;}if(isOriginal(r.session)){if(!window.TimeSliceEngine||!originalValid(r.session)){lastStatus=!window.TimeSliceEngine?"Timer engine unsupported":"Invalid TimeSlice plan";connected=false;return;}state=originalState(r);state.channel=key;if(persist()){pending=null;ackRevision=r.revision;}render();return;}state={title:r.session.title.trim(),activities:r.session.activities,index:0,remaining:r.session.activities[0].minutes*60000,endAt:0,running:false,complete:false,revision:r.revision,channel:key};if(persist()){pending=null;ackRevision=r.revision;}render();}
-function sync(){if(busy||document.hidden)return;refreshSharedKey();if(!ignoreLive&&liveFrame)return;if(!key){updatePair();return;}flushResults();busy=true;var requestedKey=key;tsCall("get",{p_key:key},function(err,r){busy=false;if(requestedKey!==key)return;connected=!err;lastStatus=err||"Connected.";if(!err&&r){paired=r.revision>0;if(typeof r.revision==="number"&&r.revision>state.revision&&!tsValidSession(r.session)){lastStatus="Invalid session received";connected=false;}if(typeof r.revision==="number"&&r.revision>state.revision&&tsValidSession(r.session)){if(isOriginal(r.session)&&state.handoffId===r.session.handoffId){state.revision=r.revision;state.channel=key;persist();}else{reconcile(now());var untouched=isOriginal(state)?!state.started:state.index===0&&!state.running&&!state.complete&&state.remaining===state.activities[0].minutes*60000;if(untouched||state.complete){loadRemote(r);}else{pending=r;}}}if(r.received_revision<state.revision)ackRevision=state.revision;if(ackRevision&&r.revision>=ackRevision){var v=ackRevision;tsCall("ack",{p_key:key,p_revision:v},function(e){if(!e&&ackRevision===v)ackRevision=0;});}}if(mode==="connection")$("sheetText").textContent=(key?"Checklist connection. ":"Open your paired Checklist first. ")+(isOriginal(state)&&state.channel===key?"Session received. ":"Waiting for a session from the main TimeSlice app. ")+lastStatus;updatePair();});}
+function sync(){if(busy||document.hidden)return;refreshSharedKey();if(cloudActive()||!ignoreLive&&liveFrame)return;if(!key){updatePair();return;}flushResults();busy=true;var requestedKey=key;tsCall("get",{p_key:key},function(err,r){busy=false;if(requestedKey!==key)return;connected=!err;lastStatus=err||"Connected.";if(!err&&r){paired=r.revision>0;if(typeof r.revision==="number"&&r.revision>state.revision&&!tsValidSession(r.session)){lastStatus="Invalid session received";connected=false;}if(typeof r.revision==="number"&&r.revision>state.revision&&tsValidSession(r.session)){if(isOriginal(r.session)&&state.handoffId===r.session.handoffId){state.revision=r.revision;state.channel=key;persist();}else{reconcile(now());var untouched=isOriginal(state)?!state.started:state.index===0&&!state.running&&!state.complete&&state.remaining===state.activities[0].minutes*60000;if(untouched||state.complete){loadRemote(r);}else{pending=r;}}}if(r.received_revision<state.revision)ackRevision=state.revision;if(ackRevision&&r.revision>=ackRevision){var v=ackRevision;tsCall("ack",{p_key:key,p_revision:v},function(e){if(!e&&ackRevision===v)ackRevision=0;});}}if(mode==="connection")$("sheetText").textContent=(key?"Checklist connection. ":"Open your paired Checklist first. ")+(isOriginal(state)&&state.channel===key?"Session received. ":"Waiting for a session from the main TimeSlice app. ")+lastStatus;updatePair();});}
 $("stage").addEventListener("click",function(event){
   if(mode||!watchSegmentHits.length)return;
   var target=event.target;while(target&&target!==$("stage")){if(target.tagName&&target.tagName.toLowerCase()==="button")return;target=target.parentNode;}
   var rect=$("stage").getBoundingClientRect(),x=(event.clientX-rect.left)*360/rect.width-180,y=(event.clientY-rect.top)*360/rect.height-180,r=Math.sqrt(x*x+y*y),angle=Math.atan2(y,x)*180/Math.PI;
   for(var i=0;i<watchSegmentHits.length;i++){var h=watchSegmentHits[i],delta=((angle-h.start)%360+360)%360;if(Math.abs(r-h.r)<=15&&delta<h.span){watchSelectActivity(h.id);event.preventDefault();return;}}
 });
-$("toggle").onclick=function(){if(!ignoreLive&&liveFrame){var l=liveFrame.options.live;liveCommand(!l.active?"start":l.paused?"resume":"pause");return;}var t=now();reconcile(t);if(isOriginal(state)){if(state.complete||!window.TimeSliceEngine)return;if(state.running){state.running=false;state.anchor=0;}else{state.started=true;state.running=true;state.anchor=t;}persist();render();return;}if(state.complete){reset();return;}if(state.running){state.remaining=remaining(t);state.running=false;state.endAt=0;}else{state.running=true;state.endAt=t+state.remaining;}persist();render();};
-$("skip").onclick=function(){if(!ignoreLive&&liveFrame){liveCommand("complete");return;}var t=now();if(isOriginal(state)){state.started=true;completeOriginal(t);render();return;}if(!reconcile(t)){advance(t);persist();flash();}render();};
-$("restart").onclick=function(){if(!ignoreLive&&liveFrame)return;if(!isOriginal(state))show("restart");};
+$("toggle").onclick=function(){if(cloudActive()){var c=cloudView();cloudCommand(c.status==="paused"?"resume":"pause");return;}if(!ignoreLive&&liveFrame){var l=liveFrame.options.live;liveCommand(!l.active?"start":l.paused?"resume":"pause");return;}var t=now();reconcile(t);if(isOriginal(state)){if(state.complete||!window.TimeSliceEngine)return;if(state.running){state.running=false;state.anchor=0;}else{state.started=true;state.running=true;state.anchor=t;}persist();render();return;}if(state.complete){reset();return;}if(state.running){state.remaining=remaining(t);state.running=false;state.endAt=0;}else{state.running=true;state.endAt=t+state.remaining;}persist();render();};
+$("skip").onclick=function(){if(cloudActive()){var c=cloudView();cloudCommand("complete",c.activities[c.index].id);return;}if(!ignoreLive&&liveFrame){liveCommand("complete");return;}var t=now();if(isOriginal(state)){state.started=true;completeOriginal(t);render();return;}if(!reconcile(t)){advance(t);persist();flash();}render();};
+$("restart").onclick=function(){if(cloudActive()||!ignoreLive&&liveFrame)return;if(!isOriginal(state))show("restart");};
 $("pairBtn").onclick=function(){refreshSharedKey();if(pending&&!liveFrame&&ignoreLive)show("new");else show("settings");sync();syncLive();};
-$("themeToggle").onclick=function(){watchTheme=watchTheme==="light"?"dark":"light";tsWrite("timeslice-watch-theme",watchTheme);applyTheme();settingsLabels();render();};$("vividToggle").onclick=function(){watchVivid=!watchVivid;tsWrite("timeslice-watch-vivid",watchVivid);lastGeometry="";settingsLabels();render();};$("liveToggle").onclick=function(){ignoreLive=!ignoreLive;tsWrite("timeslice-watch-local-only",ignoreLive);liveFrame=null;liveClock=null;liveRevision=0;liveCommandId="";settingsLabels();render();if(!ignoreLive)syncLive();};
+$("themeToggle").onclick=function(){watchTheme=watchTheme==="light"?"dark":"light";tsWrite("timeslice-watch-theme",watchTheme);applyTheme();settingsLabels();render();};$("vividToggle").onclick=function(){watchVivid=!watchVivid;tsWrite("timeslice-watch-vivid",watchVivid);lastGeometry="";settingsLabels();render();};$("liveToggle").onclick=function(){ignoreLive=!ignoreLive;tsWrite("timeslice-watch-local-only",ignoreLive);liveFrame=null;liveClock=null;liveRevision=0;liveCommandId="";settingsLabels();render();if(!ignoreLive){syncCloud();syncLive();}};
 $("cancel").onclick=close;
 $("accept").onclick=function(){if((mode==="new"||mode==="settings")&&pending&&!liveFrame){ignoreLive=true;tsWrite("timeslice-watch-local-only",true);loadRemote(pending);sync();}else if(mode==="restart")reset();close();};
-document.addEventListener("visibilitychange",function(){if(!document.hidden){render();sync();syncLive();}});window.addEventListener("pageshow",function(){fit();render();sync();syncLive();});window.addEventListener("online",function(){sync();syncLive();});setInterval(render,250);setInterval(sync,5000);setInterval(syncLive,1200);render();sync();syncLive();
+document.addEventListener("visibilitychange",function(){if(!document.hidden){render();syncCloud();sync();syncLive();}});window.addEventListener("pageshow",function(){fit();render();syncCloud();sync();syncLive();});window.addEventListener("online",function(){syncCloud();sync();syncLive();});setInterval(render,250);setInterval(sync,5000);setInterval(syncLive,1200);setInterval(syncCloud,1800);render();syncCloud();sync();syncLive();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(function(){});
 })();
 </script></body></html>
