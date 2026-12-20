@@ -8,44 +8,65 @@
 <link rel="icon" href="icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;background:#080b0f;color:#f2f6fc;font-family:Arial,sans-serif}
+html,body{margin:0;width:100%;height:100%;background:#0b1115;color:#edf5f2;font-family:Arial,sans-serif}
 body{overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}
-button{border:0;border-radius:20px;background:#232c38;cursor:pointer}
-.watch{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;padding:11vh 9vw 10vh}
-.watch h1{font-size:6vw;margin:0;text-align:center;max-width:76vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.watch .status{color:#92a0b2;font-size:4vw;text-align:center;margin:2vh 0;min-height:5vh}
-.watch .list{width:100%;flex:1;overflow-y:auto;min-height:0;padding:0 2vw;-webkit-overflow-scrolling:touch}
-.item{background:#161d27;border-radius:15px;margin:0 0 2vh;padding:3.3vh 3vw;display:flex;align-items:center;min-height:14vh;font-size:5.5vw;line-height:1.2;width:100%;text-align:left}
-.item .mark{height:7vw;width:7vw;flex:0 0 7vw;display:flex;align-items:center;justify-content:center;border:2px solid #6c7a8e;border-radius:50%;margin-right:3vw;font-size:5vw}
-.item.done{color:#7b8998}.item.done .mark{background:#37dba3;border-color:#37dba3;color:#081510}.item.done .label{text-decoration:line-through}
-.item .label{word-break:break-word}
-.watch .empty{color:#a1adbb;font-size:5vw;text-align:center;padding:12vh 0}
-.watch .footer{display:flex;justify-content:center;margin-top:3vh;width:100%}
-.watch .footer button{padding:2.5vh 7vw;font-size:4.7vw;min-height:9vh}
-.phone{display:none;max-width:540px;margin:auto;padding:28px 20px;min-height:100%;overflow:auto}
-.phone-mode body{overflow:auto}.phone-mode .watch{display:none}.phone-mode .phone{display:block}
-.phone h1{font-size:26px;margin:10px 0 8px}.phone p{font-size:15px;color:#aab7c8;line-height:1.5;margin:8px 0 22px}
-.phone label{display:block;font-size:14px;color:#b1bfce;margin:18px 0 8px}.phone input,.phone textarea{display:block;width:100%;background:#141c27;border:1px solid #354354;border-radius:12px;padding:14px;font-size:16px;outline:none}
-.phone textarea{min-height:220px;resize:vertical;line-height:1.6}.phone button{padding:14px 20px;font-size:16px;font-weight:bold}
-.phone .primary{display:block;width:100%;background:#37dba3;color:#071a15;margin:18px 0 10px}
-.phone .secondary{width:100%;background:#1b2634;margin-bottom:12px;color:#d9e3ed}
-.phone .status{color:#aab7c8;font-size:14px;min-height:32px}
-.phone .link{display:block;color:#77c7ff;word-break:break-all;margin:12px 0;font-size:14px}
-.phone .pair{margin:20px 0;padding:14px;background:#151d27;border-radius:12px}
-.phone .pair button{margin-top:12px;width:100%}
+button{border:0;cursor:pointer}
+[hidden]{display:none!important}
+button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
+.watch{position:relative;height:100%;width:100%;max-width:500px;max-height:500px;margin:auto;display:flex;flex-direction:column;align-items:center;padding:11vh 12vw 10vh;background:radial-gradient(ellipse at 50% 30%,#172728 0%,#0b1115 67%)}
+#progressRing{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.watchHead,.watch .list,.watch .footer{position:relative;z-index:1}
+.watchHead{width:100%;text-align:center;flex-shrink:0;margin-bottom:1.6vh}
+.watch h1{font-size:clamp(15px,5.3vw,24px);font-size:5.3vw;font-weight:600;letter-spacing:-.3px;margin:0 auto 1vh;text-align:center;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watchProgress{display:flex;align-items:baseline;justify-content:center;color:#8cebc2;white-space:nowrap;line-height:1}
+.watchProgress strong{font-size:10vw;letter-spacing:-1.5px;font-weight:600}
+.watchProgress span{font-size:4vw;color:#a6b8b6;margin-left:1.5vw}
+.watch .list{width:100%;flex:1;overflow-y:auto;min-height:0;padding:1vh 0;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.item{border:1px solid #253936;background:#162321;border-radius:4vw;margin:0 0 1.5vh;padding:2.5vh 3vw;display:flex;align-items:center;min-height:12.5vh;font-size:4.9vw;line-height:1.25;width:100%;text-align:left;transition:background .15s,border-color .15s}
+.item:active{background:#29473e}
+.item .mark{height:6.7vw;width:6.7vw;flex:0 0 6.7vw;display:flex;align-items:center;justify-content:center;border:1.5px solid #6e9388;border-radius:50%;margin-right:3vw;font-size:4.8vw;font-weight:bold}
+.item.done{color:#819893;background:#101b1a;border-color:#20302d}.item.done .mark{background:#8cebc2;border-color:#8cebc2;color:#10271d}.item.done .label{text-decoration:line-through}
+.item .label{word-break:break-word;min-width:0}
+.watch .empty{color:#a6b8b6;font-size:4.6vw;text-align:center;padding:8vh 0}
+.watch .footer{display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:1.2vh;width:100%;flex-shrink:0}
+.watch .footer button{padding:1.6vh 5vw;font-size:3.9vw;min-height:7vh;background:#20322f;color:#bce6d5;border:1px solid #344d46;border-radius:20px;white-space:nowrap}
+.watch .status{color:#829994;font-size:3.1vw;text-align:center;margin-top:.7vh;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.watch.complete .watchProgress strong{color:#cbffe5}
+.phone{display:none;max-width:620px;margin:auto;padding:36px 24px;min-height:100%;overflow:auto}
+.phone-mode body{overflow:auto;background:radial-gradient(ellipse at 50% 0%,#172d29 0%,#0b1115 60%)}
+.phone-mode .watch{display:none}.phone-mode .phone{display:block}
+.phone h1{font-size:32px;letter-spacing:-1px;margin:5px 0 8px;font-weight:650}.phone p{font-size:15px;color:#a6b8b6;line-height:1.5;margin:8px 0 24px}
+.phone .summary{border:1px solid #29443b;background:#142522;border-radius:16px;padding:18px;margin:0 0 24px}
+.phone .summaryLine{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#b4c9c1;font-size:14px}
+.phone .summaryLine strong{color:#8cebc2;font-size:18px}
+.phone .meter{height:7px;border-radius:9px;background:#283f37;overflow:hidden}.phone .meter i{height:100%;width:0;display:block;background:#8cebc2;border-radius:9px;transition:width .25s}
+.phone label{display:block;font-size:14px;color:#b1c6bd;margin:18px 0 8px;font-weight:600}.phone input,.phone textarea{display:block;width:100%;background:#14201f;border:1px solid #324840;border-radius:12px;padding:14px;font-size:16px;outline:none}
+.phone input:focus,.phone textarea:focus{border-color:#8cebc2}.phone textarea{min-height:220px;resize:vertical;line-height:1.6}.phone button{padding:14px 20px;font-size:16px;font-weight:bold;border-radius:12px}
+.phone .primary{display:block;width:100%;background:#8cebc2;color:#10271d;margin:18px 0 10px}.phone .primary:disabled{opacity:.55}
+.phone .secondary{width:100%;background:#1b2c28;margin-bottom:12px;color:#d9ede4}
+.phone .status{color:#a6b8b6;font-size:14px;min-height:32px}
+.phone .link{display:block;color:#9be6c7;word-break:break-all;margin:12px 0;font-size:14px}
+.phone .pair{margin:20px 0;padding:14px;background:#142522;border-radius:12px}
+.phone .pair button{margin-top:12px;width:100%;background:#29443b}
+@media(min-width:501px){.watch{padding:55px 60px 50px}.watch h1{font-size:26px}.watchProgress strong{font-size:50px}.watchProgress span{font-size:20px;margin-left:7px}.watch .list{padding:5px 0}.item{border-radius:20px;margin-bottom:8px;padding:12px 15px;min-height:62px;font-size:24px}.item .mark{height:34px;width:34px;flex-basis:34px;margin-right:15px;font-size:24px}.watch .footer button{font-size:18px;padding:8px 24px;min-height:34px}.watch .status{font-size:14px}.watch .empty{font-size:20px}}
+@media(max-height:300px){.watch{padding-top:10vh;padding-bottom:8vh}.watchHead{margin-bottom:0}.watchProgress strong{font-size:8vw}.watch h1{margin-bottom:0}.watch .footer{margin-top:0}.watch .status{font-size:11px}}
 </style>
 </head>
 <body>
-<main class="watch">
+<main class="watch" id="watchScreen">
+<canvas id="progressRing" aria-hidden="true"></canvas>
+<header class="watchHead">
 <h1 id="watchTitle">Checklist</h1>
-<div id="watchStatus" class="status">Connecting</div>
+<div class="watchProgress" role="status" aria-live="polite"><strong id="watchCount">0/0</strong><span id="watchCountLabel">done</span></div>
+</header>
 <div id="watchTasks" class="list"></div>
-<div class="footer"><button id="syncWatch" type="button">Sync</button></div>
+<div class="footer"><button id="syncWatch" type="button">&#8635; Sync</button><div id="watchStatus" class="status">Connecting…</div></div>
 </main>
 <main class="phone">
 <h1>Flow Checklist</h1>
 <p>Send a checklist to your watch. Enter one task on each line.</p>
+<div class="summary" id="phoneSummary"><div class="summaryLine"><span>Watch progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
 <input id="pairToken" autocomplete="off" placeholder="Paste pairing key">
@@ -95,17 +116,39 @@ x.send(JSON.stringify(data));
 });
 }
 function applyPending(){state.tasks.forEach(function(task){if(Object.prototype.hasOwnProperty.call(pending,task.id))task.done=pending[task.id];});storage();}
+function counts(){var n=state.tasks.filter(function(t){return t.done;}).length;return {done:n,total:state.tasks.length,fraction:state.tasks.length?n/state.tasks.length:0};}
+function drawRing(){
+if(phone)return;
+var c=$("progressRing"),w=c.clientWidth,h=c.clientHeight;if(!w||!h||!c.getContext)return;
+var d=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*d),ch=Math.round(h*d);
+if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;
+var ctx=c.getContext("2d");if(!ctx)return;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+var n=counts(),s=Math.min(w,h),r=s*.469,stroke=Math.max(4,s*.022),x=w/2,y=h/2,start=-Math.PI/2;
+ctx.lineWidth=stroke;ctx.lineCap="round";ctx.strokeStyle="#263b36";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+if(n.fraction>0){ctx.strokeStyle=n.fraction===1?"#c4ffe0":"#8cebc2";ctx.beginPath();ctx.arc(x,y,r,start,start+Math.PI*2*n.fraction);ctx.stroke();}
+}
+function updateProgress(){
+var n=counts();
+$("watchCount").textContent=n.done+"/"+n.total;
+$("watchCountLabel").textContent=n.total&&n.done===n.total?"complete":"done";
+$("watchScreen").className="watch"+(n.total&&n.done===n.total?" complete":"");
+$("phoneCount").textContent=n.done+"/"+n.total+" done";
+$("phoneFill").style.width=Math.round(n.fraction*100)+"%";
+$("phoneMeter").setAttribute("aria-valuenow",String(Math.round(n.fraction*100)));
+drawRing();
+}
 function render(){
 $("watchTitle").textContent=state.title||"Checklist";
-var list=$("watchTasks");list.innerHTML="";
+var list=$("watchTasks"),previousScroll=list.scrollTop;list.innerHTML="";
 if(!state.tasks.length){var empty=document.createElement("div");empty.className="empty";empty.textContent=validToken(token)?"No tasks yet":"Open your pairing link";list.appendChild(empty);}
 state.tasks.forEach(function(task){
 var btn=document.createElement("button");btn.type="button";btn.className="item"+(task.done?" done":"");btn.setAttribute("aria-pressed",task.done?"true":"false");
-var mark=document.createElement("span");mark.className="mark";mark.textContent=task.done?"?":"";
+var mark=document.createElement("span");mark.className="mark";mark.textContent=task.done?"\u2713":"";
 var label=document.createElement("span");label.className="label";label.textContent=task.text;btn.appendChild(mark);btn.appendChild(label);
 btn.onclick=function(){task.done=!task.done;pending[task.id]=task.done;storage();render();status("Saved locally");syncWatch();};
 list.appendChild(btn);
 });
+list.scrollTop=previousScroll;updateProgress();
 }
 function progress(){var n=state.tasks.filter(function(t){return t.done;}).length;return n+"/"+state.tasks.length+" done";}
 function syncWatch(){
@@ -114,22 +157,22 @@ if(!validToken(token)||!configured()){status(configured()?"Not paired":"Sync set
 busy=true;
 var keys=Object.keys(pending),chain=Promise.resolve();
 keys.forEach(function(id){chain=chain.then(function(){var sent=pending[id];return endpoint("flow_checklist_toggle",{p_id:id,p_done:sent}).then(function(result){if(pending[id]===sent)delete pending[id];storage();});});});
-chain.then(function(){return endpoint("flow_checklist_get",{});}).then(function(result){state=result;applyPending();render();status(progress()+"  synced");},function(e){status(progress()+"  "+(e.message==="Offline"?"offline":e.message));}).then(function(){busy=false;});
+chain.then(function(){return endpoint("flow_checklist_get",{});}).then(function(result){state=result;applyPending();render();status("Synced");},function(e){status(e.message==="Offline"?"Offline · saved":e.message);}).then(function(){busy=false;});
 }
-function phoneRender(){ $("title").value=state.title||"Checklist";$("tasks").value=state.tasks.map(function(t){return t.text;}).join("\n");}
-function phoneLoad(){if(!validToken(token)){status("Pair your checklist first.");return;}status("Loading");endpoint("flow_checklist_get",{}).then(function(result){state=result;storage();phoneRender();status("Checklist loaded.");},function(e){status(e.message);});}
+function phoneRender(){ updateProgress();$("title").value=state.title||"Checklist";$("tasks").value=state.tasks.map(function(t){return t.text;}).join("\n");}
+function phoneLoad(){if(!validToken(token)){status("Pair your checklist first.");return;}status("Loading·");endpoint("flow_checklist_get",{}).then(function(result){state=result;storage();phoneRender();status("Checklist loaded.");},function(e){status(e.message);});}
 function newId(){var a=new Uint32Array(4);if(window.crypto&&crypto.getRandomValues){crypto.getRandomValues(a);return Array.prototype.map.call(a,function(n){return ("00000000"+n.toString(16)).slice(-8);}).join("");}return Date.now().toString(36)+Math.random().toString(36).slice(2);}
 function send(){
 var title=$("title").value.trim().slice(0,60)||"Checklist";
 var lines=$("tasks").value.split(/\r?\n/).map(function(t){return t.trim();}).filter(Boolean);
 if(lines.length>50||lines.some(function(t){return t.length>120;})){status("Maximum 50 tasks, 120 characters each.");return;}
 if(!validToken(token)){status("Pair first.");return;}
-var btn=$("send");btn.disabled=true;status("Sending");
+var btn=$("send");btn.disabled=true;status("Sending·");
 endpoint("flow_checklist_get",{}).then(function(latest){
 var old=latest.tasks.slice();
 var tasks=lines.map(function(text){for(var i=0;i<old.length;i++){if(old[i].text===text)return old.splice(i,1)[0];}return {id:newId(),text:text,done:false};});
 return endpoint("flow_checklist_put",{p_title:title,p_tasks:tasks});
-}).then(function(result){state=result;storage();status("Sent. Your watch will receive it on its next sync.");},function(e){status(e.message);}).then(function(){btn.disabled=false;});
+}).then(function(result){state=result;storage();updateProgress();status("Sent. Your watch will receive it on its next sync.");},function(e){status(e.message);}).then(function(){btn.disabled=false;});
 }
 function pair(){var t=$("pairToken").value.trim();if(!validToken(t)){status("Invalid pairing key.");return;}token=t;write("flowChecklistToken",token);state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]});pending=read("flowChecklistPending:"+token,{});initPhone();}
 function initPhone(){
@@ -138,7 +181,7 @@ var link=$("watchLink");
 if(validToken(token)){link.hidden=false;link.href=location.origin+location.pathname+"#token="+encodeURIComponent(token);link.textContent="Watch pairing link";phoneRender();phoneLoad();}else{link.hidden=true;status("Enter the pairing key once.");}
 }
 if(phone){$("pairButton").onclick=pair;$("send").onclick=send;$("load").onclick=phoneLoad;initPhone();}
-else{applyPending();render();$("syncWatch").onclick=syncWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},15000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncWatch();});}
+else{applyPending();render();window.addEventListener("resize",drawRing);$("syncWatch").onclick=syncWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},15000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden){drawRing();syncWatch();}});}
 if(navigator.serviceWorker)navigator.serviceWorker.register("./sw.js").catch(function(){});
 })();
 </script>
