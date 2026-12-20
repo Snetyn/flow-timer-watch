@@ -86,6 +86,14 @@ button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
 .phone .extraRow{margin-top:16px;justify-content:flex-start}
 .phone .extraRow button{background:#292641;color:#e3ddff;border:1px solid #494367;padding:8px 13px;font-size:14px}
 .phone .extraCount{font-size:14px;flex:1}
+.watch .extraWatchRow{display:table;table-layout:auto;border-collapse:separate;border-spacing:5px 0;margin:1.6vh auto 0;width:auto;color:#f1edff}
+.watch .extraWatchRow td{padding:0;vertical-align:middle;text-align:center;white-space:nowrap}
+.watch .extraWatchRow .extraBadge{min-width:64px;width:64px;background:#30284c;border:1px solid #6f5c99;border-radius:10px;padding:3px 4px;color:#f1edff;line-height:1}
+.watch .extraBadge strong{display:block;color:#fff;font-size:20px;font-weight:bold;line-height:1.05;font-family:Arial,sans-serif}
+.watch .extraBadge small{display:block;color:#d9cffc;font-size:8px;font-weight:bold;margin-top:3px;white-space:nowrap}
+.watch .extraWatchRow button{padding-left:9px;padding-right:9px}
+.phone .extraCount{display:block;flex:0 0 auto;min-width:88px;margin:0 8px;padding:6px 8px;background:#30284c;border:1px solid #6f5c99;border-radius:8px;color:#f1edff;text-align:center;font-size:15px;font-weight:bold;white-space:nowrap}
+@media(max-height:300px){.watch .extraBadge strong{font-size:17px}.watch .extraWatchRow{margin-top:1vh}}
 </style>
 </head>
 <body>
@@ -93,7 +101,7 @@ button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
 <canvas id="progressRing" aria-hidden="true"></canvas>
 <header class="watchHead">
 <h1 id="watchTitle">Checklist</h1>
-<div class="watchProgress" role="status" aria-live="polite"><strong id="watchCount">0/0</strong><span id="watchCountLabel">done</span></div><div class="extraRow"><button id="extraWatch" type="button" aria-label="Record an unplanned accomplishment">+ Done</button><span class="extraCount" id="extraWatchCount">0 extra</span><button class="undoExtra" id="undoExtraWatch" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div>
+<div class="watchProgress" role="status" aria-live="polite"><strong id="watchCount">0/0</strong><span id="watchCountLabel">done</span></div><table class="extraRow extraWatchRow" role="presentation"><tbody><tr><td><button id="extraWatch" type="button" aria-label="Record an unplanned accomplishment">+ Done</button></td><td class="extraBadge" aria-live="polite"><strong id="extraWatchCount">0</strong><small>EXTRA DONE</small></td><td><button class="undoExtra" id="undoExtraWatch" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></td></tr></tbody></table>
 </header>
 <div id="watchTasks" class="list"></div>
 <div class="footer"><div class="footerActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
@@ -199,7 +207,7 @@ $("watchScreen").className="watch"+(n.total&&n.done===n.total?" complete":"");
 $("phoneCount").textContent=n.done+"/"+n.total+" done";
 $("phoneFill").style.width=Math.round(n.fraction*100)+"%";
 $("phoneMeter").setAttribute("aria-valuenow",String(Math.round(n.fraction*100)));
-$("extraWatchCount").textContent=n.extra+" extra";$("extraPhoneCount").textContent=n.extra+" extra done";
+$("extraWatchCount").textContent=String(n.extra);$("extraPhoneCount").textContent=n.extra+" extra done";
 $("extraWatch").disabled=clearing||!validToken(token)||n.total+n.extra>=50;$("extraPhone").disabled=phoneBusy||!validToken(token)||n.total+n.extra>=50;
 $("undoExtraWatch").disabled=clearing||!n.extra;$("undoExtraPhone").disabled=phoneBusy||!n.extra;
 $("resetWatch").disabled=n.done+n.extra===0||clearing;
