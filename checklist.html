@@ -144,6 +144,7 @@ function extraKey(){return (phone?"flowChecklistPhoneExtras:":"flowChecklistWatc
 function storage(){write("flowChecklistState:"+token,state);write(pendingKey(),pending);write(extraKey(),extraPending);}
 function isExtra(t){return typeof t.id==="string"&&t.id.indexOf("e87ac0de")===0&&t.text==="Extra accomplishment";}
 function planned(list){return list.tasks.filter(function(t){return !isExtra(t);});}
+function orderedTasks(list){var tasks=planned(list),open=[],done=[];tasks.forEach(function(task){(task.done?done:open).push(task);});return open.concat(done);}
 function extras(list){return list.tasks.filter(function(t){return isExtra(t)&&t.done;});}
 function extraRecord(id){return {id:id,text:"Extra accomplishment",done:true};}
 function syncStatus(text){if(phone)$("phoneSyncInfo").textContent=text;else status(text);}
@@ -211,7 +212,7 @@ function render(){
 $("watchTitle").textContent=state.title||"Checklist";
 var list=$("watchTasks"),previousScroll=list.scrollTop;list.innerHTML="";
 if(!planned(state).length){var empty=document.createElement("div");empty.className="empty";empty.textContent=validToken(token)?"No tasks yet":"Open your pairing link";list.appendChild(empty);}
-planned(state).forEach(function(task){
+orderedTasks(state).forEach(function(task){
 var btn=document.createElement("button");btn.type="button";btn.className="item"+(task.done?" done":"");btn.setAttribute("aria-pressed",task.done?"true":"false");
 var mark=document.createElement("span");mark.className="mark";mark.textContent=task.done?"\u2713":"";
 var label=document.createElement("span");label.className="label";label.textContent=task.text;btn.appendChild(mark);btn.appendChild(label);
@@ -298,7 +299,7 @@ updateProgress();
 $("phoneListTitle").textContent=state.title||"Checklist";
 var list=$("phoneTasks");list.innerHTML="";
 if(!planned(state).length){var empty=document.createElement("div");empty.className="liveEmpty";empty.textContent=validToken(token)?"No tasks yet":"Pair your checklist first.";list.appendChild(empty);}
-planned(state).forEach(function(task){
+orderedTasks(state).forEach(function(task){
 var btn=document.createElement("button");btn.type="button";btn.className="liveItem"+(task.done?" done":"");btn.setAttribute("aria-pressed",task.done?"true":"false");btn.disabled=phoneBusy;
 var mark=document.createElement("span");mark.className="mark";mark.textContent=task.done?"\u2713":"";
 var label=document.createElement("span");label.className="label";label.textContent=task.text;btn.appendChild(mark);btn.appendChild(label);
