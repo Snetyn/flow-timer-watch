@@ -61,6 +61,12 @@ button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
 .phone .resetConfirm p{color:#ffe0cc;margin:0 0 12px}
 .phone .resetConfirm button{background:#3a2c25;margin-right:8px;color:#ffe0cc}
 .phone .resetConfirm #confirmPhoneReset{background:#a86f51;color:#fff}
+.watch .footerActions button{margin:0 .7vw;padding-left:2.5vw;padding-right:2.5vw;flex-shrink:0}
+.watch .footerActions .clear{background:transparent;color:#e4aa98;border-color:#65463c}
+.watch .footerActions .clear.armed{background:#713a30;color:#ffe1d8;border-color:#ab6150}
+.phone #clearPhone{background:transparent;color:#e4aa98;border:1px solid #65463c}
+.phone #confirmPhoneClear{background:#9e4940;color:#fff}
+.item:disabled{opacity:.65}
 </style>
 </head>
 <body>
@@ -71,7 +77,7 @@ button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
 <div class="watchProgress" role="status" aria-live="polite"><strong id="watchCount">0/0</strong><span id="watchCountLabel">done</span></div>
 </header>
 <div id="watchTasks" class="list"></div>
-<div class="footer"><div class="footerActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button></div><div id="watchStatus" class="status">Connecting…</div></div>
+<div class="footer"><div class="footerActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 </main>
 <main class="phone">
 <h1>Flow Checklist</h1>
@@ -90,6 +96,8 @@ button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
 <button id="load" class="secondary" type="button">Load current checklist</button>
 <button id="resetPhone" class="secondary" type="button">Reset completion</button>
 <div id="phoneResetConfirm" class="resetConfirm" hidden><p>Uncheck every task? Your list will stay.</p><button id="confirmPhoneReset" type="button">Reset all</button><button id="cancelPhoneReset" type="button">Cancel</button></div>
+<button id="clearPhone" class="secondary" type="button">Clear list</button>
+<div id="phoneClearConfirm" class="resetConfirm" hidden><p>Delete all tasks from the synced list and the editor? The list name will stay.</p><button id="confirmPhoneClear" type="button">Delete all</button><button id="cancelPhoneClear" type="button">Cancel</button></div>
 <div id="phoneStatus" class="status"></div>
 <a id="watchLink" class="link" hidden>Watch pairing link</a>
 </main>
@@ -107,7 +115,7 @@ function readFragment(){var match=location.hash.match(/(?:^#|&)token=([^&]+)/);t
 function validToken(t){return typeof t==="string"&&/^[a-f0-9-]{36}$/i.test(t);}
 var supplied=readFragment(),token=validToken(supplied)?supplied:read("flowChecklistToken","");
 if(validToken(supplied)){write("flowChecklistToken",token);try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
-var state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]}),pending=read("flowChecklistPending:"+token,{}),busy=false,resetArmed=false,phoneBusy=false;
+var state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]}),pending=read("flowChecklistPending:"+token,{}),busy=false,resetArmed=false,clearArmed=false,clearing=false,phoneBusy=false;
 function status(text){$(phone?"phoneStatus":"watchStatus").textContent=text;}
 function configured(){return PROJECT_URL.indexOf("https://")===0&&PUBLIC_KEY.charAt(0)!=="_";}
 function storage(){write("flowChecklistState:"+token,state);write("flowChecklistPending:"+token,pending);}
@@ -147,8 +155,10 @@ $("watchScreen").className="watch"+(n.total&&n.done===n.total?" complete":"");
 $("phoneCount").textContent=n.done+"/"+n.total+" done";
 $("phoneFill").style.width=Math.round(n.fraction*100)+"%";
 $("phoneMeter").setAttribute("aria-valuenow",String(Math.round(n.fraction*100)));
-$("resetWatch").disabled=n.done===0;
+$("resetWatch").disabled=n.done===0||clearing;
+$("clearWatch").disabled=n.total===0||clearing;
 if(n.done===0&&resetArmed)armReset(false);
+if(n.total===0&&clearArmed)armClear(false);
 drawRing();
 }
 function render(){
@@ -159,33 +169,58 @@ state.tasks.forEach(function(task){
 var btn=document.createElement("button");btn.type="button";btn.className="item"+(task.done?" done":"");btn.setAttribute("aria-pressed",task.done?"true":"false");
 var mark=document.createElement("span");mark.className="mark";mark.textContent=task.done?"\u2713":"";
 var label=document.createElement("span");label.className="label";label.textContent=task.text;btn.appendChild(mark);btn.appendChild(label);
-btn.onclick=function(){armReset(false);task.done=!task.done;pending[task.id]=task.done;storage();render();status("Saved locally");syncWatch();};
+btn.disabled=clearing;btn.onclick=function(){if(clearing)return;armReset(false);armClear(false);task.done=!task.done;pending[task.id]=task.done;storage();render();status("Saved locally");syncWatch();};
 list.appendChild(btn);
 });
 list.scrollTop=previousScroll;updateProgress();
 }
 function armReset(armed){
+if(armed&&clearArmed)armClear(false);
 resetArmed=armed;
+$("clearWatch").hidden=armed;
 $("resetWatch").textContent=armed?"Reset all?":"Reset";
 $("resetWatch").className=armed?"reset armed":"reset";
-$("syncWatch").textContent=armed?"Cancel":"\u21bb Sync";
+$("syncWatch").textContent=armed||clearArmed?"Cancel":"\u21bb Sync";
 if(armed)status("Keep tasks · clear checks");
 }
 function resetWatch(){
-if(!counts().done)return;
+if(clearing||!counts().done)return;
 if(!resetArmed){armReset(true);return;}
 armReset(false);
 state.tasks.forEach(function(task){if(task.done){task.done=false;pending[task.id]=false;}});
 storage();render();$("watchTasks").scrollTop=0;status("Reset · saved locally");syncWatch();
+}
+function armClear(armed){
+if(armed&&resetArmed)armReset(false);
+clearArmed=armed;
+$("clearWatch").textContent=armed?"Delete all?":"Clear";
+$("clearWatch").className=armed?"clear armed":"clear";
+$("resetWatch").hidden=armed;
+$("syncWatch").textContent=armed||resetArmed?"Cancel":"\u21bb Sync";
+if(armed)status("Delete every task");
+}
+function fingerprint(list){return JSON.stringify([list.title||"Checklist",list.tasks.map(function(t){return [t.id,t.text];})]);}
+function prunePending(latest){Object.keys(pending).forEach(function(id){if(!latest.tasks.some(function(t){return t.id===id;}))delete pending[id];});}
+function clearWatch(){
+if(clearing||!state.tasks.length)return;
+if(!clearArmed){armClear(true);return;}
+if(busy){status("Syncing · try again");return;}
+if(!validToken(token)||!configured()){status("Pair first");return;}
+var expected=fingerprint(state);
+armClear(false);clearing=true;busy=true;$("syncWatch").disabled=true;render();status("Clearing…");
+endpoint("flow_checklist_get",{}).then(function(latest){
+if(fingerprint(latest)!==expected){state=latest;prunePending(latest);applyPending();throw new Error("List changed · review first");}
+return endpoint("flow_checklist_put",{p_title:latest.title||"Checklist",p_tasks:[]});
+}).then(function(result){state=result;pending={};storage();status("List cleared");},function(e){status(e.message==="Offline"?"Connect to clear":e.message);}).then(function(){clearing=false;busy=false;$("syncWatch").disabled=false;render();});
 }
 function progress(){var n=state.tasks.filter(function(t){return t.done;}).length;return n+"/"+state.tasks.length+" done";}
 function syncWatch(){
 if(busy)return;
 if(!validToken(token)||!configured()){status(configured()?"Not paired":"Sync setup pending");return;}
 busy=true;
-var keys=Object.keys(pending),chain=Promise.resolve();
-keys.forEach(function(id){chain=chain.then(function(){var sent=pending[id];return endpoint("flow_checklist_toggle",{p_id:id,p_done:sent}).then(function(result){if(pending[id]===sent)delete pending[id];storage();});});});
-chain.then(function(){return endpoint("flow_checklist_get",{});}).then(function(result){state=result;applyPending();render();status("Synced");},function(e){status(e.message==="Offline"?"Offline · saved":e.message);}).then(function(){busy=false;});
+var keys=Object.keys(pending),chain=keys.length?endpoint("flow_checklist_get",{}).then(function(latest){prunePending(latest);storage();}):Promise.resolve();
+keys.forEach(function(id){chain=chain.then(function(){if(!Object.prototype.hasOwnProperty.call(pending,id))return;var sent=pending[id];return endpoint("flow_checklist_toggle",{p_id:id,p_done:sent}).then(function(result){if(pending[id]===sent)delete pending[id];storage();});});});
+chain.then(function(){return endpoint("flow_checklist_get",{});}).then(function(result){if(clearArmed&&fingerprint(state)!==fingerprint(result))armClear(false);state=result;applyPending();render();if(!resetArmed&&!clearArmed)status("Synced");},function(e){status(e.message==="Offline"?"Offline · saved":e.message);}).then(function(){busy=false;});
 }
 function phoneRender(){ updateProgress();$("title").value=state.title||"Checklist";$("tasks").value=state.tasks.map(function(t){return t.text;}).join("\n");}
 function phoneLoad(){if(phoneBusy)return;if(!validToken(token)){status("Pair your checklist first.");return;}setPhoneBusy(true);status("Loading…");endpoint("flow_checklist_get",{}).then(function(result){state=result;storage();phoneRender();status("Checklist loaded.");},function(e){status(e.message);}).then(function(){setPhoneBusy(false);});}
@@ -203,7 +238,7 @@ var tasks=lines.map(function(text){for(var i=0;i<old.length;i++){if(old[i].text=
 return endpoint("flow_checklist_put",{p_title:title,p_tasks:tasks});
 }).then(function(result){state=result;storage();updateProgress();status("Sent. Your watch will receive it on its next sync.");},function(e){status(e.message);}).then(function(){setPhoneBusy(false);});
 }
-function setPhoneBusy(value){phoneBusy=value;["send","load","resetPhone","confirmPhoneReset","pairButton"].forEach(function(id){$(id).disabled=value;});}
+function setPhoneBusy(value){phoneBusy=value;["send","load","resetPhone","confirmPhoneReset","clearPhone","confirmPhoneClear","pairButton"].forEach(function(id){$(id).disabled=value;});}
 function resetPhone(){
 if(phoneBusy)return;
 $("phoneResetConfirm").hidden=true;
@@ -215,14 +250,25 @@ latest.tasks.forEach(function(task){if(task.done)chain=chain.then(function(){ret
 return chain.then(function(){return endpoint("flow_checklist_get",{});});
 }).then(function(result){state=result;storage();updateProgress();status("Completion reset. Your tasks are unchanged.");},function(e){status("Reset not confirmed: "+e.message+". Retry when connected.");}).then(function(){setPhoneBusy(false);});
 }
+function clearPhone(){
+if(phoneBusy)return;
+$("phoneClearConfirm").hidden=true;
+if(!validToken(token)){status("Pair first.");return;}
+var expected=fingerprint(state);
+setPhoneBusy(true);$("tasks").disabled=true;$("title").disabled=true;status("Clearing…");
+endpoint("flow_checklist_get",{}).then(function(latest){
+if(fingerprint(latest)!==expected){state=latest;storage();updateProgress();throw new Error("List changed. Load the current checklist and confirm again.");}
+return endpoint("flow_checklist_put",{p_title:latest.title||"Checklist",p_tasks:[]});
+}).then(function(result){state=result;pending={};storage();phoneRender();status("List cleared. Your watch will update on its next sync.");},function(e){status(e.message==="Offline"?"Connect to clear the list.":e.message);}).then(function(){$("tasks").disabled=false;$("title").disabled=false;setPhoneBusy(false);});
+}
 function pair(){var t=$("pairToken").value.trim();if(!validToken(t)){status("Invalid pairing key.");return;}token=t;write("flowChecklistToken",token);state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]});pending=read("flowChecklistPending:"+token,{});initPhone();}
 function initPhone(){
 $("pairPanel").hidden=validToken(token);
 var link=$("watchLink");
 if(validToken(token)){link.hidden=false;link.href=location.origin+location.pathname+"#token="+encodeURIComponent(token);link.textContent="Watch pairing link";phoneRender();phoneLoad();}else{link.hidden=true;status("Enter the pairing key once.");}
 }
-if(phone){$("pairButton").onclick=pair;$("send").onclick=send;$("load").onclick=phoneLoad;$("resetPhone").onclick=function(){if(validToken(token))$("phoneResetConfirm").hidden=false;else status("Pair first.");};$("confirmPhoneReset").onclick=resetPhone;$("cancelPhoneReset").onclick=function(){$("phoneResetConfirm").hidden=true;};initPhone();}
-else{applyPending();render();window.addEventListener("resize",drawRing);$("syncWatch").onclick=function(){if(resetArmed){armReset(false);status("Reset cancelled");}else syncWatch();};$("resetWatch").onclick=resetWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},15000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden){drawRing();syncWatch();}});}
+if(phone){$("pairButton").onclick=pair;$("send").onclick=send;$("load").onclick=phoneLoad;$("resetPhone").onclick=function(){$("phoneClearConfirm").hidden=true;if(validToken(token))$("phoneResetConfirm").hidden=false;else status("Pair first.");};$("clearPhone").onclick=function(){$("phoneResetConfirm").hidden=true;if(validToken(token))$("phoneClearConfirm").hidden=false;else status("Pair first.");};$("confirmPhoneClear").onclick=clearPhone;$("cancelPhoneClear").onclick=function(){$("phoneClearConfirm").hidden=true;};$("confirmPhoneReset").onclick=resetPhone;$("cancelPhoneReset").onclick=function(){$("phoneResetConfirm").hidden=true;};initPhone();}
+else{applyPending();render();window.addEventListener("resize",drawRing);$("syncWatch").onclick=function(){if(clearArmed){armClear(false);status("Clear cancelled");}else if(resetArmed){armReset(false);status("Reset cancelled");}else syncWatch();};$("resetWatch").onclick=resetWatch;$("clearWatch").onclick=clearWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},15000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden){drawRing();syncWatch();}});}
 if(navigator.serviceWorker)navigator.serviceWorker.register("./sw.js").catch(function(){});
 })();
 </script>
