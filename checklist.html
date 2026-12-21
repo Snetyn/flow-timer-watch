@@ -94,6 +94,10 @@ button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
 .watch .extraWatchRow button{padding-left:9px;padding-right:9px}
 .phone .extraCount{display:block;flex:0 0 auto;min-width:88px;margin:0 8px;padding:6px 8px;background:#30284c;border:1px solid #6f5c99;border-radius:8px;color:#f1edff;text-align:center;font-size:15px;font-weight:bold;white-space:nowrap}
 @media(max-height:300px){.watch .extraBadge strong{font-size:17px}.watch .extraWatchRow{margin-top:1vh}}
+.watch .footerActions button{font-size:3.3vw;padding-left:1.9vw;padding-right:1.9vw;margin:0 .4vw}
+.watch .footerActions .checked{background:#1b3c32;color:#9be6c7;border-color:#40695b}
+.watch .footerActions .checked.armed{background:#5b3627;color:#ffe0cc;border-color:#95664b}
+.phone #clearCheckedPhone{margin-top:10px;background:transparent;color:#9be6c7;border:1px solid #40695b}
 </style>
 </head>
 <body>
@@ -104,7 +108,7 @@ button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
 <div class="watchProgress" role="status" aria-live="polite"><strong id="watchCount">0/0</strong><span id="watchCountLabel">done</span></div><table class="extraRow extraWatchRow" role="presentation"><tbody><tr><td><button id="extraWatch" type="button" aria-label="Record an unplanned accomplishment">+ Done</button></td><td class="extraBadge" aria-live="polite"><strong id="extraWatchCount">0</strong><small>EXTRA DONE</small></td><td><button class="undoExtra" id="undoExtraWatch" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></td></tr></tbody></table>
 </header>
 <div id="watchTasks" class="list"></div>
-<div class="footer"><div class="footerActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
+<div class="footer"><div class="footerActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 </main>
 <main class="phone">
 <h1>Flow Checklist</h1>
@@ -115,7 +119,7 @@ button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
 <input id="pairToken" autocomplete="off" placeholder="Paste pairing key">
 <button id="pairButton" type="button">Connect</button>
 </div>
-<section class="liveList"><div class="liveHead"><h2 id="phoneListTitle">Current checklist</h2><span id="phoneSyncInfo" class="syncInfo" role="status">Connecting…</span></div><div id="phoneTasks"></div></section>
+<section class="liveList"><div class="liveHead"><h2 id="phoneListTitle">Current checklist</h2><span id="phoneSyncInfo" class="syncInfo" role="status">Connecting…</span></div><div id="phoneTasks"></div><button id="clearCheckedPhone" class="secondary" type="button" disabled>Clear checked items</button><div id="phoneCheckedConfirm" class="resetConfirm" hidden><p>Remove the checked tasks? Unfinished tasks and extra accomplishments will stay.</p><button id="confirmPhoneChecked" type="button">Clear checked</button><button id="cancelPhoneChecked" type="button">Cancel</button></div></section>
 <h2 class="editorHeading">Edit list</h2>
 <label for="title">List name</label>
 <input id="title" maxlength="60" placeholder="Today's tasks">
@@ -144,7 +148,7 @@ function readFragment(){var match=location.hash.match(/(?:^#|&)token=([^&]+)/);t
 function validToken(t){return typeof t==="string"&&/^[a-f0-9-]{36}$/i.test(t);}
 var supplied=readFragment(),token=validToken(supplied)?supplied:read("flowChecklistToken","");
 if(validToken(supplied)){write("flowChecklistToken",token);try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
-var state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]}),pending=read(pendingKey(),{}),extraPending=read(extraKey(),{}),busy=false,resetArmed=false,clearArmed=false,clearing=false,phoneBusy=false,baselineTitle="",baselineTasks="";
+var state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]}),pending=read(pendingKey(),{}),extraPending=read(extraKey(),{}),busy=false,resetArmed=false,clearArmed=false,checkedArmed=null,phoneCheckedSnapshot=null,clearing=false,phoneBusy=false,baselineTitle="",baselineTasks="";
 function status(text){$(phone?"phoneStatus":"watchStatus").textContent=text;}
 function configured(){return PROJECT_URL.indexOf("https://")===0&&PUBLIC_KEY.charAt(0)!=="_";}
 function pendingKey(){return (phone?"flowChecklistPhonePending:":"flowChecklistPending:")+token;}
@@ -177,7 +181,7 @@ function counts(){var tasks=planned(state),n=tasks.filter(function(t){return t.d
 function addExtra(){
 if(clearing||phone&&phoneBusy||!validToken(token))return;
 var n=counts();if(n.total+n.extra>=50){syncStatus("List full · reset or clear first");return;}
-if(!phone){armReset(false);armClear(false);}
+if(!phone){armReset(false);armClear(false);armChecked(null);}
 var id="e87ac0de"+newId().slice(0,24);
 extraPending[id]=true;state.tasks.push(extraRecord(id));storage();
 if(phone)phoneLive();else render();syncStatus("Extra done · saved");syncWatch();
@@ -185,7 +189,7 @@ if(phone)phoneLive();else render();syncStatus("Extra done · saved");syncWatch()
 function undoExtra(){
 if(clearing||phone&&phoneBusy)return;
 var items=extras(state);if(!items.length)return;
-if(!phone){armReset(false);armClear(false);}
+if(!phone){armReset(false);armClear(false);armChecked(null);}
 var t=items[items.length-1];t.done=false;pending[t.id]=false;storage();
 if(phone)phoneLive();else render();syncStatus("Extra undone · saved");syncWatch();
 }
@@ -212,6 +216,9 @@ $("extraWatch").disabled=clearing||!validToken(token)||n.total+n.extra>=50;$("ex
 $("undoExtraWatch").disabled=clearing||!n.extra;$("undoExtraPhone").disabled=phoneBusy||!n.extra;
 $("resetWatch").disabled=n.done+n.extra===0||clearing;
 $("clearWatch").disabled=state.tasks.length===0||clearing;
+$("clearCheckedWatch").disabled=n.done===0||clearing;
+$("clearCheckedPhone").disabled=n.done===0||phoneBusy||busy;
+if(!n.done&&checkedArmed)armChecked(null);
 if(n.done+n.extra===0&&resetArmed)armReset(false);
 if(!state.tasks.length&&clearArmed)armClear(false);
 drawRing();
@@ -224,15 +231,17 @@ orderedTasks(state).forEach(function(task){
 var btn=document.createElement("button");btn.type="button";btn.className="item"+(task.done?" done":"");btn.setAttribute("aria-pressed",task.done?"true":"false");
 var mark=document.createElement("span");mark.className="mark";mark.textContent=task.done?"\u2713":"";
 var label=document.createElement("span");label.className="label";label.textContent=task.text;btn.appendChild(mark);btn.appendChild(label);
-btn.disabled=clearing;btn.onclick=function(){if(clearing)return;armReset(false);armClear(false);task.done=!task.done;pending[task.id]=task.done;storage();render();status("Saved locally");syncWatch();};
+btn.disabled=clearing;btn.onclick=function(){if(clearing)return;armReset(false);armClear(false);armChecked(null);task.done=!task.done;pending[task.id]=task.done;storage();render();status("Saved locally");syncWatch();};
 list.appendChild(btn);
 });
 list.scrollTop=previousScroll;updateProgress();
 }
 function armReset(armed){
+if(armed&&checkedArmed)armChecked(null);
 if(armed&&clearArmed)armClear(false);
 resetArmed=armed;
 $("clearWatch").hidden=armed;
+$("clearCheckedWatch").hidden=armed;
 $("resetWatch").textContent=armed?"Reset all?":"Reset";
 $("resetWatch").className=armed?"reset armed":"reset";
 $("syncWatch").textContent=armed||clearArmed?"Cancel":"\u21bb Sync";
@@ -246,13 +255,41 @@ state.tasks.forEach(function(task){if(task.done){task.done=false;pending[task.id
 storage();render();$("watchTasks").scrollTop=0;status("Reset · saved locally");syncWatch();
 }
 function armClear(armed){
+if(armed&&checkedArmed)armChecked(null);
 if(armed&&resetArmed)armReset(false);
 clearArmed=armed;
 $("clearWatch").textContent=armed?"Delete all?":"Clear";
 $("clearWatch").className=armed?"clear armed":"clear";
 $("resetWatch").hidden=armed;
+$("clearCheckedWatch").hidden=armed;
 $("syncWatch").textContent=armed||resetArmed?"Cancel":"\u21bb Sync";
 if(armed)status("Delete every task");
+}
+function checkedSnapshot(list){return planned(list).filter(function(t){return t.done;}).map(function(t){return {id:t.id,text:t.text};});}
+function remainingAfterChecked(list,snapshot){return list.tasks.filter(function(t){return isExtra(t)||!t.done||!snapshot.some(function(x){return x.id===t.id&&x.text===t.text;});});}
+function clearCheckedRemote(snapshot){
+return flushPending().then(function(){return endpoint("flow_checklist_get",{});}).then(function(latest){
+var keep=remainingAfterChecked(latest,snapshot);
+if(keep.length===latest.tasks.length)return latest;
+return endpoint("flow_checklist_put",{p_title:latest.title||"Checklist",p_tasks:keep});
+});
+}
+function armChecked(snapshot){
+if(snapshot){if(resetArmed)armReset(false);if(clearArmed)armClear(false);}
+checkedArmed=snapshot;
+$("resetWatch").hidden=!!snapshot;$("clearWatch").hidden=!!snapshot;
+$("clearCheckedWatch").textContent=snapshot?"Delete checked?":"✓ Clear";
+$("clearCheckedWatch").className=snapshot?"checked armed":"checked";
+$("syncWatch").textContent=snapshot?"Cancel":"\u21bb Sync";
+if(snapshot)status("Keep unfinished tasks");
+}
+function clearCheckedWatch(){
+if(clearing||!counts().done)return;
+if(!checkedArmed){armChecked(checkedSnapshot(state));return;}
+if(busy){status("Syncing · try again");return;}
+if(!validToken(token)||!configured()){status("Pair first");return;}
+var snapshot=checkedArmed;armChecked(null);clearing=true;busy=true;$("syncWatch").disabled=true;render();status("Clearing checked…");
+clearCheckedRemote(snapshot).then(function(result){state=result;prunePending(result);applyPending();status("Checked items cleared");},function(e){status(e.message==="Offline"?"Connect to clear":e.message);}).then(function(){clearing=false;busy=false;$("syncWatch").disabled=false;render();});
 }
 function fingerprint(list){return JSON.stringify([list.title||"Checklist",planned(list).map(function(t){return [t.id,t.text];})]);}
 function prunePending(latest){Object.keys(pending).forEach(function(id){if(!latest.tasks.some(function(t){return t.id===id;}))delete pending[id];});}
@@ -296,7 +333,7 @@ flushPending().then(function(){return endpoint("flow_checklist_get",{});}).then(
 if(clearArmed&&fingerprint(state)!==fingerprint(result))armClear(false);
 state=result;applyPending();
 if(phone)phoneRender(false);else render();
-if(!resetArmed&&!clearArmed)syncStatus(Object.keys(pending).length||Object.keys(extraPending).length?"Syncing…":"Synced");ok=true;
+if(!resetArmed&&!clearArmed&&!checkedArmed)syncStatus(Object.keys(pending).length||Object.keys(extraPending).length?"Syncing…":"Synced");ok=true;
 },function(e){syncStatus(e.message==="Offline"?"Offline · saved":e.message);}).then(function(){
 busy=false;if(phone)updatePhoneControls();
 if(ok&&(Object.keys(pending).length||Object.keys(extraPending).length))setTimeout(syncWatch,0);
@@ -339,7 +376,7 @@ var tasks=lines.map(function(text){for(var i=0;i<old.length;i++){if(old[i].text=
 return endpoint("flow_checklist_put",{p_title:title,p_tasks:tasks.concat(extra)});
 }).then(function(result){state=result;applyPending();baselineTitle=originalTitle;baselineTasks=originalTasks;phoneRender(false);syncStatus("Synced");status("Sent. Your watch will receive it on its next sync.");},function(e){status(e.message);}).then(function(){setPhoneBusy(false);});
 }
-function updatePhoneControls(){["send","load","resetPhone","confirmPhoneReset","clearPhone","confirmPhoneClear","pairButton"].forEach(function(id){$(id).disabled=phoneBusy||busy;});}
+function updatePhoneControls(){["send","load","resetPhone","confirmPhoneReset","clearPhone","confirmPhoneClear","pairButton","confirmPhoneChecked"].forEach(function(id){$(id).disabled=phoneBusy||busy;});$("clearCheckedPhone").disabled=phoneBusy||busy||!counts().done;}
 function setPhoneBusy(value){phoneBusy=value;updatePhoneControls();phoneLive();}
 function resetPhone(){
 if(phoneBusy||busy)return;
@@ -351,6 +388,14 @@ var chain=Promise.resolve();
 latest.tasks.forEach(function(task){if(task.done)chain=chain.then(function(){return endpoint("flow_checklist_toggle",{p_id:task.id,p_done:false});});});
 return chain.then(function(){return endpoint("flow_checklist_get",{});});
 }).then(function(result){state=result;applyPending();phoneRender(false);syncStatus("Synced");status("Completion reset. Your tasks are unchanged.");},function(e){status("Reset not confirmed: "+e.message+". Retry when connected.");}).then(function(){setPhoneBusy(false);});
+}
+function dismissPhoneChecked(){$("phoneCheckedConfirm").hidden=true;phoneCheckedSnapshot=null;}
+function hasDraft(){return $("title").value!==baselineTitle||$("tasks").value!==baselineTasks;}
+function clearCheckedPhone(){
+if(phoneBusy||busy||!phoneCheckedSnapshot)return;
+if(hasDraft()){dismissPhoneChecked();status("Send or load your edited list first.");return;}
+var snapshot=phoneCheckedSnapshot;dismissPhoneChecked();setPhoneBusy(true);$("tasks").disabled=true;$("title").disabled=true;status("Clearing checked…");
+clearCheckedRemote(snapshot).then(function(result){state=result;prunePending(result);applyPending();phoneRender(true);syncStatus("Synced");status("Checked items cleared. Unfinished tasks and extra accomplishments kept.");},function(e){status(e.message==="Offline"?"Connect to clear checked items.":e.message);}).then(function(){$("tasks").disabled=false;$("title").disabled=false;setPhoneBusy(false);});
 }
 function clearPhone(){
 if(phoneBusy||busy)return;
@@ -370,8 +415,8 @@ var link=$("watchLink");
 if(validToken(token)){link.hidden=false;link.href=location.origin+location.pathname+"#token="+encodeURIComponent(token);link.textContent="Watch pairing link";applyPending();phoneRender(true);syncWatch();}else{link.hidden=true;phoneRender(true);syncStatus("Not paired");status("Enter the pairing key once.");}
 }
 $("extraWatch").onclick=addExtra;$("extraPhone").onclick=addExtra;$("undoExtraWatch").onclick=undoExtra;$("undoExtraPhone").onclick=undoExtra;
-if(phone){$("pairButton").onclick=pair;$("send").onclick=send;$("load").onclick=phoneLoad;$("resetPhone").onclick=function(){$("phoneClearConfirm").hidden=true;if(validToken(token))$("phoneResetConfirm").hidden=false;else status("Pair first.");};$("clearPhone").onclick=function(){$("phoneResetConfirm").hidden=true;if(validToken(token))$("phoneClearConfirm").hidden=false;else status("Pair first.");};$("confirmPhoneClear").onclick=clearPhone;$("cancelPhoneClear").onclick=function(){$("phoneClearConfirm").hidden=true;};$("confirmPhoneReset").onclick=resetPhone;$("cancelPhoneReset").onclick=function(){$("phoneResetConfirm").hidden=true;};initPhone();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncWatch();});}
-else{applyPending();render();window.addEventListener("resize",drawRing);$("syncWatch").onclick=function(){if(clearArmed){armClear(false);status("Clear cancelled");}else if(resetArmed){armReset(false);status("Reset cancelled");}else syncWatch();};$("resetWatch").onclick=resetWatch;$("clearWatch").onclick=clearWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden){drawRing();syncWatch();}});}
+if(phone){$("pairButton").onclick=pair;$("send").onclick=send;$("load").onclick=phoneLoad;$("resetPhone").onclick=function(){dismissPhoneChecked();$("phoneClearConfirm").hidden=true;if(validToken(token))$("phoneResetConfirm").hidden=false;else status("Pair first.");};$("clearPhone").onclick=function(){dismissPhoneChecked();$("phoneResetConfirm").hidden=true;if(validToken(token))$("phoneClearConfirm").hidden=false;else status("Pair first.");};$("clearCheckedPhone").onclick=function(){if(!validToken(token)){status("Pair first.");return;}if(hasDraft()){status("Send or load your edited list first.");return;}phoneCheckedSnapshot=checkedSnapshot(state);if(!phoneCheckedSnapshot.length)return;$("phoneResetConfirm").hidden=true;$("phoneClearConfirm").hidden=true;$("phoneCheckedConfirm").hidden=false;};$("confirmPhoneChecked").onclick=clearCheckedPhone;$("cancelPhoneChecked").onclick=dismissPhoneChecked;$("confirmPhoneClear").onclick=clearPhone;$("cancelPhoneClear").onclick=function(){$("phoneClearConfirm").hidden=true;};$("confirmPhoneReset").onclick=resetPhone;$("cancelPhoneReset").onclick=function(){$("phoneResetConfirm").hidden=true;};initPhone();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncWatch();});}
+else{applyPending();render();window.addEventListener("resize",drawRing);$("syncWatch").onclick=function(){if(checkedArmed){armChecked(null);status("Clear cancelled");}else if(clearArmed){armClear(false);status("Clear cancelled");}else if(resetArmed){armReset(false);status("Reset cancelled");}else syncWatch();};$("resetWatch").onclick=resetWatch;$("clearWatch").onclick=clearWatch;$("clearCheckedWatch").onclick=clearCheckedWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden){drawRing();syncWatch();}});}
 if(navigator.serviceWorker)navigator.serviceWorker.register("./sw.js").catch(function(){});
 })();
 </script>
