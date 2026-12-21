@@ -1,5 +1,5 @@
 "use strict";
-var NAME="flow-timer-offline-v11";
+var NAME="flow-timer-offline-v12";
 var ROOT=new URL("./",self.location.href).href;
 var ICON=new URL("icon.png",ROOT).href;
 var CHECKLIST=new URL("checklist.html",ROOT).href;
