@@ -124,6 +124,40 @@ button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
 #watchDisplayPanel .displayOption.off span:last-child{color:#a6b8b6}
 #watchDisplayPanel #closeWatchDisplay{margin-top:1vh;flex-shrink:0;background:#8cebc2;color:#10271d;font-weight:bold}
 @media(min-width:501px){.watchProgress strong{font-size:36px}.watchProgress span{font-size:14px}.watch .extraWatchRow button,.watch #watchDisplayButton{width:37px;height:37px;font-size:21px}.watch .extraBadge strong,.watch .extraBadge small{font-size:13px}}
+/* Fixed 360px watch design space. Only the list and settings panel scroll. */
+html.watch-locked,html.watch-locked body{position:fixed;left:0;top:0;width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+html.watch-locked #watchScreen{position:fixed;left:0;top:0;margin:0;width:360px;height:360px;max-width:none;max-height:none;transform-origin:0 0;border-radius:50%;overflow:hidden;padding:39px 0 37px;touch-action:none}
+html.watch-locked #watchScreen.headless{padding-top:45px}
+html.watch-locked #watchScreen.footless{padding-bottom:45px}
+#watchScreen #progressRing{z-index:3;pointer-events:none}
+#watchScreen .watchHead{width:100%;margin:0 0 4px;flex-shrink:0}
+#watchScreen h1{font-size:18px;line-height:21px;max-width:176px;margin:0 auto 3px}
+#watchScreen .watchHudLine{max-width:228px;flex-wrap:wrap;justify-content:center;margin:0 auto}
+#watchScreen .watchProgress{margin:0 4px 0 0}
+#watchScreen .watchProgress strong{font-size:27px}
+#watchScreen .watchProgress span{font-size:11px;margin-left:3px}
+#watchScreen .extraWatchRow button,#watchScreen #watchDisplayButton{width:27px;height:27px;font-size:16px;margin:0 2px;padding:0}
+#watchScreen .extraWatchRow .extraBadge{padding:0 3px}
+#watchScreen .extraBadge strong,#watchScreen .extraBadge small{font-size:11px}
+#watchScreen .list{width:100%;max-width:324px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 0;touch-action:none;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:auto}
+#watchScreen .list::-webkit-scrollbar,#watchDisplayOptions::-webkit-scrollbar{display:none}
+#watchScreen .item{width:260px;max-width:100%;min-height:44px;height:44px;margin:0 auto 5px;padding:4px 9px;border-radius:12px;font-size:17px;line-height:1.13;overflow:hidden;transition:background .15s,border-color .15s}
+#watchScreen .item .mark{width:23px;height:23px;flex:0 0 23px;margin-right:8px;font-size:17px}
+#watchScreen .item .label{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;word-break:normal;max-height:38px;min-width:0}
+#watchScreen .empty{font-size:16px;padding:12px;max-width:200px;margin:auto}
+#watchScreen .footer{margin-top:3px;width:100%;flex-shrink:0}
+#watchScreen .footerActions{max-width:218px;width:100%;flex-wrap:wrap;justify-content:center}
+#watchScreen .footerActions button{font-size:12px;min-height:27px;padding:3px 7px;margin:1px 2px}
+#watchScreen .status{font-size:11px;max-width:166px;margin-top:3px;line-height:13px}
+#watchDisplayPanel{padding:40px 58px 36px;touch-action:none}
+#watchDisplayPanel h2{font-size:18px;margin:0 0 3px}
+#watchDisplayPanel p{font-size:11px;margin:0 0 4px}
+#watchDisplayPanel .displayPresets{margin-bottom:4px}
+#watchDisplayPanel button{border-radius:11px;font-size:13px;padding:6px 11px;margin:0 3px}
+#watchDisplayPanel .displayOptions{touch-action:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+#watchDisplayPanel .displayOption{min-height:33px;padding:5px 9px;margin:0 0 3px}
+#watchDisplayPanel .displayOption span:last-child{font-size:11px}
+#watchDisplayPanel #closeWatchDisplay{margin-top:4px}
 </style>
 </head>
 <body>
@@ -190,6 +224,42 @@ var displayFields=[
 ],watchDisplay=read("flowChecklistWatchDisplay-v1",{}),displayOpen=false;
 if(!watchDisplay||typeof watchDisplay!=="object")watchDisplay={};
 function visible(key){return watchDisplay[key]!==false;}
+var watchFitFrame=0,watchTouch=null,watchSuppressClickUntil=0;
+function watchCircleWidth(top,bottom){var distance=Math.max(Math.abs(top-180),Math.abs(bottom-180)),radius=160;return Math.floor(Math.min(316,2*Math.sqrt(Math.max(0,radius*radius-distance*distance))));}
+function fitTaskRows(){
+watchFitFrame=0;if(phone)return;var screen=$("watchScreen"),list=$("watchTasks"),rect=screen.getBoundingClientRect(),clip=list.getBoundingClientRect(),scale=rect.width/360;if(!scale||!clip.height)return;
+var rows=list.querySelectorAll(".item"),widths=[];
+for(var i=0;i<rows.length;i++){var r=rows[i].getBoundingClientRect(),top=Math.max(r.top,clip.top),bottom=Math.min(r.bottom,clip.bottom);widths.push(bottom>top?watchCircleWidth((top-rect.top)/scale,(bottom-rect.top)/scale):null);}
+for(var j=0;j<rows.length;j++)if(widths[j]!==null)rows[j].style.width=widths[j]+"px";
+}
+function scheduleWatchFit(){if(phone||watchFitFrame)return;watchFitFrame=window.requestAnimationFrame?window.requestAnimationFrame(fitTaskRows):setTimeout(fitTaskRows,16);}
+function fitWatchViewport(){
+if(phone)return;var vv=window.visualViewport,w=vv?vv.width:document.documentElement.clientWidth,h=vv?vv.height:document.documentElement.clientHeight;
+if(!w||!h)return;var side=Math.min(w,h),scale=side/360,x=(vv?vv.offsetLeft:0)+(w-side)/2,y=(vv?vv.offsetTop:0)+(h-side)/2;
+$("watchScreen").style.transform="translate("+x+"px,"+y+"px) scale("+scale+")";
+if(window.scrollX||window.scrollY)window.scrollTo(0,0);
+scheduleWatchFit();drawRing();
+}
+function scrollingParent(target){while(target&&target!==$("watchScreen")){if(target.id==="watchTasks"||target.id==="watchDisplayOptions")return target;target=target.parentNode;}return null;}
+function lockWatchGestures(){
+document.documentElement.classList.add("watch-locked");
+var screen=$("watchScreen"),options={passive:false};
+document.addEventListener("touchstart",function(e){if(e.touches.length!==1){watchTouch=null;watchSuppressClickUntil=Date.now()+500;if(e.cancelable!==false)e.preventDefault();return;}watchSuppressClickUntil=0;var t=e.touches[0];watchTouch={x:t.clientX,y:t.clientY,lastY:t.clientY,scroller:scrollingParent(e.target),moved:false};},options);
+document.addEventListener("touchmove",function(e){if(e.cancelable!==false)e.preventDefault();if(!watchTouch||e.touches.length!==1){watchSuppressClickUntil=Date.now()+500;return;}var t=e.touches[0],dx=t.clientX-watchTouch.x,dy=t.clientY-watchTouch.y;
+if(!watchTouch.moved&&Math.max(Math.abs(dx),Math.abs(dy))>=6)watchTouch.moved=true;
+if(watchTouch.moved){watchSuppressClickUntil=Date.now()+350;var scale=screen.getBoundingClientRect().width/360||1;if(watchTouch.scroller&&Math.abs(dy)>=Math.abs(dx)*.8)watchTouch.scroller.scrollTop+=(watchTouch.lastY-t.clientY)/scale;}
+watchTouch.lastY=t.clientY;
+},options);
+function endTouch(){if(watchTouch&&watchTouch.moved)watchSuppressClickUntil=Date.now()+350;watchTouch=null;}
+document.addEventListener("touchend",endTouch,options);document.addEventListener("touchcancel",endTouch,options);
+screen.addEventListener("click",function(e){if(Date.now()<watchSuppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+document.addEventListener("gesturestart",function(e){e.preventDefault();},options);
+document.addEventListener("gesturechange",function(e){e.preventDefault();},options);
+$("watchTasks").addEventListener("scroll",scheduleWatchFit);
+window.addEventListener("resize",fitWatchViewport);window.addEventListener("orientationchange",fitWatchViewport);
+if(window.visualViewport){window.visualViewport.addEventListener("resize",fitWatchViewport);window.visualViewport.addEventListener("scroll",fitWatchViewport);}
+fitWatchViewport();
+}
 function applyWatchDisplay(){
 if(phone)return;
 var confirming=!!(resetArmed||clearArmed||checkedArmed);
@@ -212,6 +282,7 @@ $("watchFooter").hidden=$("watchActions").hidden&&$("watchStatus").hidden;
 var screen=$("watchScreen");
 if($("watchHead").hidden)screen.classList.add("headless");else screen.classList.remove("headless");
 if($("watchFooter").hidden)screen.classList.add("footless");else screen.classList.remove("footless");
+scheduleWatchFit();
 }
 function saveWatchDisplay(){write("flowChecklistWatchDisplay-v1",watchDisplay);applyWatchDisplay();}
 function drawDisplayOptions(){
@@ -311,7 +382,7 @@ if(!planned(state).length){var empty=document.createElement("div");empty.classNa
 orderedTasks(state).forEach(function(task){
 var btn=document.createElement("button");btn.type="button";btn.className="item"+(task.done?" done":"");btn.setAttribute("aria-pressed",task.done?"true":"false");
 var mark=document.createElement("span");mark.className="mark";mark.textContent=task.done?"\u2713":"";
-var label=document.createElement("span");label.className="label";label.textContent=task.text;btn.appendChild(mark);btn.appendChild(label);
+var label=document.createElement("span");label.className="label";label.textContent=task.text;btn.title=task.text;btn.appendChild(mark);btn.appendChild(label);
 btn.disabled=clearing;btn.onclick=function(){if(clearing)return;armReset(false);armClear(false);armChecked(null);task.done=!task.done;pending[task.id]=task.done;storage();render();status("Saved locally");syncWatch();};
 list.appendChild(btn);
 });
@@ -497,7 +568,7 @@ if(validToken(token)){link.hidden=false;link.href=location.origin+location.pathn
 }
 $("extraWatch").onclick=addExtra;$("extraPhone").onclick=addExtra;$("undoExtraWatch").onclick=undoExtra;$("undoExtraPhone").onclick=undoExtra;
 if(phone){$("pairButton").onclick=pair;$("send").onclick=send;$("load").onclick=phoneLoad;$("resetPhone").onclick=function(){dismissPhoneChecked();$("phoneClearConfirm").hidden=true;if(validToken(token))$("phoneResetConfirm").hidden=false;else status("Pair first.");};$("clearPhone").onclick=function(){dismissPhoneChecked();$("phoneResetConfirm").hidden=true;if(validToken(token))$("phoneClearConfirm").hidden=false;else status("Pair first.");};$("clearCheckedPhone").onclick=function(){if(!validToken(token)){status("Pair first.");return;}if(hasDraft()){status("Send or load your edited list first.");return;}phoneCheckedSnapshot=checkedSnapshot(state);if(!phoneCheckedSnapshot.length)return;$("phoneResetConfirm").hidden=true;$("phoneClearConfirm").hidden=true;$("phoneCheckedConfirm").hidden=false;};$("confirmPhoneChecked").onclick=clearCheckedPhone;$("cancelPhoneChecked").onclick=dismissPhoneChecked;$("confirmPhoneClear").onclick=clearPhone;$("cancelPhoneClear").onclick=function(){$("phoneClearConfirm").hidden=true;};$("confirmPhoneReset").onclick=resetPhone;$("cancelPhoneReset").onclick=function(){$("phoneResetConfirm").hidden=true;};initPhone();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncWatch();});}
-else{$("watchDisplayButton").onclick=showWatchDisplay;$("closeWatchDisplay").onclick=closeWatchDisplay;$("watchMinimal").onclick=function(){presetWatchDisplay(false);};$("watchShowAll").onclick=function(){presetWatchDisplay(true);};$("watchScreen").addEventListener("click",watchRingTap);applyPending();render();window.addEventListener("resize",drawRing);$("syncWatch").onclick=function(){if(checkedArmed){armChecked(null);status("Clear cancelled");}else if(clearArmed){armClear(false);status("Clear cancelled");}else if(resetArmed){armReset(false);status("Reset cancelled");}else syncWatch();};$("resetWatch").onclick=resetWatch;$("clearWatch").onclick=clearWatch;$("clearCheckedWatch").onclick=clearCheckedWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden){drawRing();syncWatch();}});}
+else{lockWatchGestures();$("watchDisplayButton").onclick=showWatchDisplay;$("closeWatchDisplay").onclick=closeWatchDisplay;$("watchMinimal").onclick=function(){presetWatchDisplay(false);};$("watchShowAll").onclick=function(){presetWatchDisplay(true);};$("watchScreen").addEventListener("click",watchRingTap);applyPending();render();window.addEventListener("resize",drawRing);$("syncWatch").onclick=function(){if(checkedArmed){armChecked(null);status("Clear cancelled");}else if(clearArmed){armClear(false);status("Clear cancelled");}else if(resetArmed){armReset(false);status("Reset cancelled");}else syncWatch();};$("resetWatch").onclick=resetWatch;$("clearWatch").onclick=clearWatch;$("clearCheckedWatch").onclick=clearCheckedWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden){fitWatchViewport();syncWatch();}});}
 if(navigator.serviceWorker)navigator.serviceWorker.register("./sw.js").catch(function(){});
 })();
 </script>
