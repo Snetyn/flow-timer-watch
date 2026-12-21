@@ -98,17 +98,52 @@ button:focus,a:focus{outline:2px solid #8cebc2;outline-offset:2px}
 .watch .footerActions .checked{background:#1b3c32;color:#9be6c7;border-color:#40695b}
 .watch .footerActions .checked.armed{background:#5b3627;color:#ffe0cc;border-color:#95664b}
 .phone #clearCheckedPhone{margin-top:10px;background:transparent;color:#9be6c7;border:1px solid #40695b}
+/* Compact, optional watch HUD. Keep the saved list and sync independent of display. */
+.watch .watchHead{margin-bottom:1vh}
+.watch .watchHudLine{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;margin:0 auto}
+.watch .watchProgress{margin:0 1.4vw 0 0}
+.watchProgress strong{font-size:7.8vw;letter-spacing:-.5px}
+.watchProgress span{font-size:3.2vw;margin-left:.7vw}
+.watch .extraWatchRow{display:flex;align-items:center;justify-content:center;margin:0;color:#d9cffc;line-height:1;width:auto}
+.watch .extraWatchRow button,.watch #watchDisplayButton{display:flex;align-items:center;justify-content:center;width:7.5vw;height:7.5vw;min-height:0;padding:0;margin:0 .6vw;border-radius:50%;font-size:4.7vw;font-weight:bold;background:#292641;border:1px solid #494367;color:#e3ddff}
+.watch .extraWatchRow .extraBadge{min-width:0;width:auto;padding:0 1vw;border:none;background:transparent;color:#e3ddff;border-radius:0;font-size:3.1vw;white-space:nowrap;line-height:1.15}
+.watch .extraBadge strong,.watch .extraBadge small{display:inline;font-family:Arial,sans-serif;font-size:3.1vw;font-weight:600;line-height:1.15;margin:0}
+.watch .extraBadge small{color:#c3baf7;font-size:2.9vw}
+.watch #watchDisplayButton{background:#20322f;border-color:#344d46;font-size:4.3vw;color:#bce6d5}
+.watch.headless{padding-top:15vh}
+.watch.footless{padding-bottom:15vh}
+.watch.headless.footless .list{padding-top:.4vh;padding-bottom:.4vh}
+#watchDisplayPanel{position:absolute;z-index:5;top:0;left:0;width:100%;height:100%;background:#101b1a;display:flex;flex-direction:column;align-items:center;padding:11vh 14vw 9vh;text-align:center;overflow:hidden}
+#watchDisplayPanel h2{font-size:5vw;margin:0 0 .6vh;line-height:1.15}
+#watchDisplayPanel p{font-size:3vw;color:#a6b8b6;margin:0 0 1vh;line-height:1.2}
+#watchDisplayPanel .displayPresets{display:flex;justify-content:center;flex-shrink:0;margin-bottom:1vh}
+#watchDisplayPanel button{background:#20322f;border:1px solid #344d46;color:#d9ede4;border-radius:3vw;font-size:3.6vw;padding:1.6vh 3vw;margin:0 .7vw;white-space:nowrap}
+#watchDisplayPanel .displayOptions{flex:1;min-height:0;overflow-y:auto;width:100%;-webkit-overflow-scrolling:touch}
+#watchDisplayPanel .displayOption{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 .8vh;padding:1.4vh 2.5vw;text-align:left;min-height:9vh}
+#watchDisplayPanel .displayOption span:last-child{font-size:3vw;color:#8cebc2}
+#watchDisplayPanel .displayOption.off span:last-child{color:#a6b8b6}
+#watchDisplayPanel #closeWatchDisplay{margin-top:1vh;flex-shrink:0;background:#8cebc2;color:#10271d;font-weight:bold}
+@media(min-width:501px){.watchProgress strong{font-size:36px}.watchProgress span{font-size:14px}.watch .extraWatchRow button,.watch #watchDisplayButton{width:37px;height:37px;font-size:21px}.watch .extraBadge strong,.watch .extraBadge small{font-size:13px}}
 </style>
 </head>
 <body>
 <main class="watch" id="watchScreen">
 <canvas id="progressRing" aria-hidden="true"></canvas>
-<header class="watchHead">
+<header class="watchHead" id="watchHead">
 <h1 id="watchTitle">Checklist</h1>
-<div class="watchProgress" role="status" aria-live="polite"><strong id="watchCount">0/0</strong><span id="watchCountLabel">done</span></div><table class="extraRow extraWatchRow" role="presentation"><tbody><tr><td><button id="extraWatch" type="button" aria-label="Record an unplanned accomplishment">+ Done</button></td><td class="extraBadge" aria-live="polite"><strong id="extraWatchCount">0</strong><small>EXTRA DONE</small></td><td><button class="undoExtra" id="undoExtraWatch" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></td></tr></tbody></table>
-</header>
+<div class="watchHudLine" id="watchHudLine">
+<div class="watchProgress" id="watchProgress" role="status" aria-live="polite"><strong id="watchCount">0/0</strong><span id="watchCountLabel">done</span></div>
+<div class="extraRow extraWatchRow" id="extraWatchRow"><button id="extraWatch" type="button" aria-label="Record an unplanned accomplishment">+</button><span class="extraBadge" id="extraWatchBadge" aria-live="polite"><strong id="extraWatchCount">0</strong> <small>extra</small></span><button class="undoExtra" id="undoExtraWatch" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div>
+<button id="watchDisplayButton" type="button" aria-label="Display settings">⚙</button>
+</div></header>
 <div id="watchTasks" class="list"></div>
-<div class="footer"><div class="footerActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
+<div class="footer" id="watchFooter"><div class="footerActions" id="watchActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
+<section id="watchDisplayPanel" aria-label="Display settings" hidden>
+<h2>Display</h2><p>Tap the outer ring to reopen.</p>
+<div class="displayPresets"><button id="watchMinimal" type="button">List only</button><button id="watchShowAll" type="button">Show all</button></div>
+<div class="displayOptions" id="watchDisplayOptions"></div>
+<button id="closeWatchDisplay" type="button">Done</button>
+</section>
 </main>
 <main class="phone">
 <h1>Flow Checklist</h1>
@@ -149,6 +184,52 @@ function validToken(t){return typeof t==="string"&&/^[a-f0-9-]{36}$/i.test(t);}
 var supplied=readFragment(),token=validToken(supplied)?supplied:read("flowChecklistToken","");
 if(validToken(supplied)){write("flowChecklistToken",token);try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
 var state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]}),pending=read(pendingKey(),{}),extraPending=read(extraKey(),{}),busy=false,resetArmed=false,clearArmed=false,checkedArmed=null,phoneCheckedSnapshot=null,clearing=false,phoneBusy=false,baselineTitle="",baselineTasks="";
+var displayFields=[
+["title","List title"],["progress","Done count"],["extraAdd","Extra +"],["extraCount","Extra count"],["extraUndo","Extra −"],
+["sync","Sync button"],["reset","Reset button"],["checked","Clear checked"],["clear","Clear all"],["status","Sync status"],["settings","Settings shortcut"]
+],watchDisplay=read("flowChecklistWatchDisplay-v1",{}),displayOpen=false;
+if(!watchDisplay||typeof watchDisplay!=="object")watchDisplay={};
+function visible(key){return watchDisplay[key]!==false;}
+function applyWatchDisplay(){
+if(phone)return;
+var confirming=!!(resetArmed||clearArmed||checkedArmed);
+$("watchTitle").hidden=!visible("title");
+$("watchProgress").hidden=!visible("progress");
+$("extraWatch").hidden=!visible("extraAdd");
+$("extraWatchBadge").hidden=!visible("extraCount");
+$("undoExtraWatch").hidden=!visible("extraUndo");
+$("extraWatchRow").hidden=!(visible("extraAdd")||visible("extraCount")||visible("extraUndo"));
+$("watchDisplayButton").hidden=!visible("settings");
+$("watchHudLine").hidden=$("watchProgress").hidden&&$("extraWatchRow").hidden&&$("watchDisplayButton").hidden;
+$("watchHead").hidden=$("watchTitle").hidden&&$("watchHudLine").hidden;
+$("syncWatch").hidden=!visible("sync")&&!confirming;
+$("resetWatch").hidden=!(resetArmed||!confirming&&visible("reset"));
+$("clearCheckedWatch").hidden=!(checkedArmed||!confirming&&visible("checked"));
+$("clearWatch").hidden=!(clearArmed||!confirming&&visible("clear"));
+$("watchActions").hidden=$("syncWatch").hidden&&$("resetWatch").hidden&&$("clearCheckedWatch").hidden&&$("clearWatch").hidden;
+$("watchStatus").hidden=!visible("status")&&!confirming;
+$("watchFooter").hidden=$("watchActions").hidden&&$("watchStatus").hidden;
+var screen=$("watchScreen");
+if($("watchHead").hidden)screen.classList.add("headless");else screen.classList.remove("headless");
+if($("watchFooter").hidden)screen.classList.add("footless");else screen.classList.remove("footless");
+}
+function saveWatchDisplay(){write("flowChecklistWatchDisplay-v1",watchDisplay);applyWatchDisplay();}
+function drawDisplayOptions(){
+var box=$("watchDisplayOptions"),scroll=box.scrollTop;box.innerHTML="";
+displayFields.forEach(function(field){var btn=document.createElement("button"),label=document.createElement("span"),value=document.createElement("span");btn.type="button";btn.className="displayOption"+(visible(field[0])?"":" off");btn.setAttribute("aria-pressed",visible(field[0])?"true":"false");label.textContent=field[1];value.textContent=visible(field[0])?"ON":"OFF";btn.appendChild(label);btn.appendChild(value);btn.onclick=function(){watchDisplay[field[0]]=!visible(field[0]);saveWatchDisplay();drawDisplayOptions();};box.appendChild(btn);});box.scrollTop=scroll;
+}
+function showWatchDisplay(){
+if(phone||displayOpen)return;
+armReset(false);armClear(false);armChecked(null);displayOpen=true;$("watchDisplayPanel").hidden=false;drawDisplayOptions();
+}
+function closeWatchDisplay(){displayOpen=false;$("watchDisplayPanel").hidden=true;applyWatchDisplay();}
+function presetWatchDisplay(show){displayFields.forEach(function(f){watchDisplay[f[0]]=show;});saveWatchDisplay();drawDisplayOptions();closeWatchDisplay();}
+function watchRingTap(event){
+if(displayOpen)return;
+var target=event.target;while(target&&target!==$("watchScreen")){if(target.tagName&&target.tagName.toLowerCase()==="button")return;target=target.parentNode;}
+var rect=$("watchScreen").getBoundingClientRect(),dx=event.clientX-(rect.left+rect.width/2),dy=event.clientY-(rect.top+rect.height/2);
+if(Math.sqrt(dx*dx+dy*dy)>=Math.min(rect.width,rect.height)*.405)showWatchDisplay();
+}
 function status(text){$(phone?"phoneStatus":"watchStatus").textContent=text;}
 function configured(){return PROJECT_URL.indexOf("https://")===0&&PUBLIC_KEY.charAt(0)!=="_";}
 function pendingKey(){return (phone?"flowChecklistPhonePending:":"flowChecklistPending:")+token;}
@@ -221,7 +302,7 @@ $("clearCheckedPhone").disabled=n.done===0||phoneBusy||busy;
 if(!n.done&&checkedArmed)armChecked(null);
 if(n.done+n.extra===0&&resetArmed)armReset(false);
 if(!state.tasks.length&&clearArmed)armClear(false);
-drawRing();
+applyWatchDisplay();drawRing();
 }
 function render(){
 $("watchTitle").textContent=state.title||"Checklist";
@@ -245,7 +326,7 @@ $("clearCheckedWatch").hidden=armed;
 $("resetWatch").textContent=armed?"Reset all?":"Reset";
 $("resetWatch").className=armed?"reset armed":"reset";
 $("syncWatch").textContent=armed||clearArmed?"Cancel":"\u21bb Sync";
-if(armed)status("Keep tasks · clear checks");
+if(armed)status("Keep tasks · clear checks");applyWatchDisplay();
 }
 function resetWatch(){
 if(clearing||!(counts().done+counts().extra))return;
@@ -263,7 +344,7 @@ $("clearWatch").className=armed?"clear armed":"clear";
 $("resetWatch").hidden=armed;
 $("clearCheckedWatch").hidden=armed;
 $("syncWatch").textContent=armed||resetArmed?"Cancel":"\u21bb Sync";
-if(armed)status("Delete every task");
+if(armed)status("Delete every task");applyWatchDisplay();
 }
 function checkedSnapshot(list){return planned(list).filter(function(t){return t.done;}).map(function(t){return {id:t.id,text:t.text};});}
 function remainingAfterChecked(list,snapshot){return list.tasks.filter(function(t){return isExtra(t)||!t.done||!snapshot.some(function(x){return x.id===t.id&&x.text===t.text;});});}
@@ -281,7 +362,7 @@ $("resetWatch").hidden=!!snapshot;$("clearWatch").hidden=!!snapshot;
 $("clearCheckedWatch").textContent=snapshot?"Delete checked?":"✓ Clear";
 $("clearCheckedWatch").className=snapshot?"checked armed":"checked";
 $("syncWatch").textContent=snapshot?"Cancel":"\u21bb Sync";
-if(snapshot)status("Keep unfinished tasks");
+if(snapshot)status("Keep unfinished tasks");applyWatchDisplay();
 }
 function clearCheckedWatch(){
 if(clearing||!counts().done)return;
@@ -416,7 +497,7 @@ if(validToken(token)){link.hidden=false;link.href=location.origin+location.pathn
 }
 $("extraWatch").onclick=addExtra;$("extraPhone").onclick=addExtra;$("undoExtraWatch").onclick=undoExtra;$("undoExtraPhone").onclick=undoExtra;
 if(phone){$("pairButton").onclick=pair;$("send").onclick=send;$("load").onclick=phoneLoad;$("resetPhone").onclick=function(){dismissPhoneChecked();$("phoneClearConfirm").hidden=true;if(validToken(token))$("phoneResetConfirm").hidden=false;else status("Pair first.");};$("clearPhone").onclick=function(){dismissPhoneChecked();$("phoneResetConfirm").hidden=true;if(validToken(token))$("phoneClearConfirm").hidden=false;else status("Pair first.");};$("clearCheckedPhone").onclick=function(){if(!validToken(token)){status("Pair first.");return;}if(hasDraft()){status("Send or load your edited list first.");return;}phoneCheckedSnapshot=checkedSnapshot(state);if(!phoneCheckedSnapshot.length)return;$("phoneResetConfirm").hidden=true;$("phoneClearConfirm").hidden=true;$("phoneCheckedConfirm").hidden=false;};$("confirmPhoneChecked").onclick=clearCheckedPhone;$("cancelPhoneChecked").onclick=dismissPhoneChecked;$("confirmPhoneClear").onclick=clearPhone;$("cancelPhoneClear").onclick=function(){$("phoneClearConfirm").hidden=true;};$("confirmPhoneReset").onclick=resetPhone;$("cancelPhoneReset").onclick=function(){$("phoneResetConfirm").hidden=true;};initPhone();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncWatch();});}
-else{applyPending();render();window.addEventListener("resize",drawRing);$("syncWatch").onclick=function(){if(checkedArmed){armChecked(null);status("Clear cancelled");}else if(clearArmed){armClear(false);status("Clear cancelled");}else if(resetArmed){armReset(false);status("Reset cancelled");}else syncWatch();};$("resetWatch").onclick=resetWatch;$("clearWatch").onclick=clearWatch;$("clearCheckedWatch").onclick=clearCheckedWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden){drawRing();syncWatch();}});}
+else{$("watchDisplayButton").onclick=showWatchDisplay;$("closeWatchDisplay").onclick=closeWatchDisplay;$("watchMinimal").onclick=function(){presetWatchDisplay(false);};$("watchShowAll").onclick=function(){presetWatchDisplay(true);};$("watchScreen").addEventListener("click",watchRingTap);applyPending();render();window.addEventListener("resize",drawRing);$("syncWatch").onclick=function(){if(checkedArmed){armChecked(null);status("Clear cancelled");}else if(clearArmed){armClear(false);status("Clear cancelled");}else if(resetArmed){armReset(false);status("Reset cancelled");}else syncWatch();};$("resetWatch").onclick=resetWatch;$("clearWatch").onclick=clearWatch;$("clearCheckedWatch").onclick=clearCheckedWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden){drawRing();syncWatch();}});}
 if(navigator.serviceWorker)navigator.serviceWorker.register("./sw.js").catch(function(){});
 })();
 </script>
