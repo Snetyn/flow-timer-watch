@@ -9,7 +9,7 @@ body.pc #toolbar{position:absolute;display:flex;align-items:center;justify-conte
 <script>
 (function(){
 "use strict";
-var APPS={flow:{watch:"../",pc:"../",name:"Flow Timer"},timeslice:{watch:"../timeslice/?v=15",pc:"../timeslice/editor.html",name:"TimeSlice"},checklist:{watch:"../checklist.html",pc:"../checklist.html?phone=1",name:"Checklist"},walk:{watch:"../walk/?watch=1",pc:"../walk/",name:"Back Home"}}, KEY="watch-app-launcher-v1";
+var APPS={flow:{watch:"../",pc:"../",name:"Flow Timer"},timeslice:{watch:"../timeslice/?v=15",pc:"../timeslice/editor.html",name:"TimeSlice"},checklist:{watch:"../checklist.html?v=9",pc:"../checklist.html?phone=1&v=9",name:"Checklist"},walk:{watch:"../walk/?watch=1",pc:"../walk/",name:"Back Home"}}, KEY="watch-app-launcher-v1";
 function $(id){return document.getElementById(id);}
 function allowed(id){return typeof id==="string"&&Object.prototype.hasOwnProperty.call(APPS,id);}
 function deviceMode(){var ua=navigator.userAgent||"";return /Tizen|SM-R[0-9]/i.test(ua)||(!/Android|iPhone/i.test(ua)&&Math.max(window.innerWidth,window.innerHeight)<=420)?"watch":"pc";}
