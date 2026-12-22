@@ -214,6 +214,17 @@ html.watch-locked #watchScreen.footless{padding-bottom:45px}
 .watch.center-feedback .watchHead,.watch.center-feedback .footer{text-shadow:0 1px 3px #081613}
 
 #phoneProgressCircle{display:block;width:144px;height:144px;margin:0 auto 14px}
+/* Ringless watch layout: use the space formerly reserved for the perimeter. */
+html.watch-locked #watchScreen.ringless{padding:32px 0 31px}
+html.watch-locked #watchScreen.ringless.headless{padding-top:22px}
+html.watch-locked #watchScreen.ringless.footless{padding-bottom:22px}
+#watchScreen.ringless .list{max-width:350px}
+#watchScreen.ringless .item{width:320px}
+#watchScreen.ringless .taskCheck{padding:4px 6px}
+#watchScreen.ringless .item .mark{width:22px;height:22px;flex-basis:22px;margin-right:6px}
+#watchScreen.ringless .item .label{flex:1}
+#watchScreen.ringless .watchHudLine,#watchScreen.ringless .footerActions{max-width:198px}
+#watchScreen.ringless h1{max-width:188px}
 </style>
 </head>
 <body>
@@ -229,7 +240,7 @@ html.watch-locked #watchScreen.footless{padding-bottom:45px}
 <div id="watchTasks" class="list"></div>
 <div class="footer" id="watchFooter"><div class="footerActions" id="watchActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 <section id="watchDisplayPanel" aria-label="Display settings" hidden>
-<h2>Display</h2><p>Tap the outer ring to reopen.</p><button id="watchOrganize" type="button">Organize tasks</button>
+<h2>Display</h2><p>Tap the outer edge to reopen.</p><button id="watchOrganize" type="button">Organize tasks</button>
 <div class="displayPresets"><button id="watchMinimal" type="button">List only</button><button id="watchShowAll" type="button">Show all</button></div>
 <div class="displayOptions" id="watchDisplayOptions"></div>
 <button id="closeWatchDisplay" type="button">Done</button>
@@ -296,8 +307,8 @@ function smoothProgress(target){
  return {value:reduced?target:progressFrom+(progressTarget-progressFrom)*(1-Math.pow(1-t,3)),active:!reduced&&Math.abs(progressFrom-progressTarget)>.0001&&t<1};
 }
 function scheduleFeedback(active){if(active&&!progressFrame&&!document.hidden)progressFrame=window.requestAnimationFrame?window.requestAnimationFrame(function(){progressFrame=0;drawRing();}):setTimeout(function(){progressFrame=0;drawRing();},20);}
-function drawProgressVisual(ctx,x,y,s,fraction,ring,mode,reserveBonus){
- var r=s*.469,stroke=Math.max(3,s*.022),inner=s*(reserveBonus ? .408 : (ring ? .446 : .469)),start=-Math.PI/2;
+function drawProgressVisual(ctx,x,y,s,fraction,ring,mode,reserveBonus,fullBleed){
+ var r=s*.469,stroke=Math.max(3,s*.022),inner=s*(fullBleed ? .5 : (reserveBonus ? .408 : (ring ? .446 : .469))),start=-Math.PI/2;
  if(mode!=="off"){
  ctx.fillStyle="#142b28";ctx.beginPath();ctx.arc(x,y,inner,0,Math.PI*2);ctx.fill();
  if(fraction>0){ctx.save();ctx.beginPath();ctx.arc(x,y,inner,0,Math.PI*2);ctx.clip();
@@ -310,11 +321,23 @@ function drawProgressVisual(ctx,x,y,s,fraction,ring,mode,reserveBonus){
  if(fraction>0){ctx.strokeStyle=fraction>=.9999?"#c4ffe0":"#8cebc2";ctx.beginPath();ctx.arc(x,y,r,start,start+Math.PI*2*fraction);ctx.stroke();}}
 }
 var watchFitFrame=0,watchTouch=null,watchSuppressClickUntil=0;
-function watchCircleWidth(top,bottom){var distance=Math.max(Math.abs(top-180),Math.abs(bottom-180)),radius=visible("reward")&&counts().extra?149:160;return Math.floor(Math.min(316,2*Math.sqrt(Math.max(0,radius*radius-distance*distance))));}
+function watchCircleWidth(top,bottom,ring,bonusCount){
+ var distance=Math.max(Math.abs(top-180),Math.abs(bottom-180)),radius=ring?(bonusCount?149:160):174;
+ var width=Math.min(ring?316:348,2*Math.sqrt(Math.max(0,radius*radius-distance*distance)));
+ // In full-bleed mode only the rows actually next to a bonus marker need clearance.
+ if(!ring&&bonusCount){
+ var tokens=bonusTokens(bonusCount);
+ for(var i=0;i<tokens.length;i++){
+ var a=-Math.PI/2+i*Math.PI/8,px=Math.cos(a)*171.72,py=180+Math.sin(a)*171.72;
+ if(py+10>=top&&py-10<=bottom&&Math.abs(px)>10)width=Math.min(width,2*(Math.abs(px)-10));
+ }
+ }
+ return Math.max(0,Math.floor(width));
+}
 function fitTaskRows(){
 watchFitFrame=0;if(phone)return;var screen=$("watchScreen"),list=$("watchTasks"),rect=screen.getBoundingClientRect(),clip=list.getBoundingClientRect(),scale=rect.width/360;if(!scale||!clip.height)return;
-var rows=list.querySelectorAll(".item"),widths=[];
-for(var i=0;i<rows.length;i++){var r=rows[i].getBoundingClientRect(),top=Math.max(r.top,clip.top),bottom=Math.min(r.bottom,clip.bottom);widths.push(bottom>top?watchCircleWidth((top-rect.top)/scale,(bottom-rect.top)/scale):null);}
+var rows=list.querySelectorAll(".item"),widths=[],ring=visible("ring"),bonusCount=visible("reward")?counts().extra:0;
+for(var i=0;i<rows.length;i++){var r=rows[i].getBoundingClientRect(),top=Math.max(r.top,clip.top),bottom=Math.min(r.bottom,clip.bottom);widths.push(bottom>top?watchCircleWidth((top-rect.top)/scale,(bottom-rect.top)/scale,ring,bonusCount):null);}
 for(var j=0;j<rows.length;j++)if(widths[j]!==null)rows[j].style.width=widths[j]+"px";
 }
 function scheduleWatchFit(){if(phone||watchFitFrame)return;watchFitFrame=window.requestAnimationFrame?window.requestAnimationFrame(fitTaskRows):setTimeout(fitTaskRows,16);}
@@ -365,6 +388,7 @@ $("watchActions").hidden=$("syncWatch").hidden&&$("resetWatch").hidden&&$("clear
 $("watchStatus").hidden=!visible("status")&&!confirming;
 $("watchFooter").hidden=$("watchActions").hidden&&$("watchStatus").hidden;
 var screen=$("watchScreen");
+if(!visible("ring"))screen.classList.add("ringless");else screen.classList.remove("ringless");
 if(fillMode(watchDisplay)!=="off")screen.classList.add("center-feedback");else screen.classList.remove("center-feedback");
 if($("watchHead").hidden)screen.classList.add("headless");else screen.classList.remove("headless");
 if($("watchFooter").hidden)screen.classList.add("footless");else screen.classList.remove("footless");
@@ -593,8 +617,8 @@ function drawRing(){
  var ctx=c.getContext("2d");if(!ctx)return;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  var n=counts(),s=Math.min(w,h),x=w/2,y=h/2,p=smoothProgress(n.fraction),display=phone?phoneDisplay:watchDisplay;
  var bonus=!phone&&visible("reward")&&n.extra>0,ring=phone?phoneDisplay.ring===true:visible("ring"),mode=fillMode(display);
- drawProgressVisual(ctx,x,y,s,p.value,ring,mode,bonus);
- if(bonus){var pulse=Math.max(0,(bonusPulseUntil-Date.now())/600);drawBonus(ctx,x,y,s*.432,n.extra,pulse);if(pulse&&!bonusFrame&&window.requestAnimationFrame)bonusFrame=window.requestAnimationFrame(function(){bonusFrame=0;drawRing();});}
+ drawProgressVisual(ctx,x,y,s,p.value,ring,mode,bonus,!phone&&!ring);
+ if(bonus){var pulse=Math.max(0,(bonusPulseUntil-Date.now())/600);drawBonus(ctx,x,y,s*(ring ? .432 : .477),n.extra,pulse);if(pulse&&!bonusFrame&&window.requestAnimationFrame)bonusFrame=window.requestAnimationFrame(function(){bonusFrame=0;drawRing();});}
  if(phone)c.setAttribute("aria-label",Math.round(n.fraction*100)+" percent complete");
  scheduleFeedback(p.active&&(ring||mode!=="off"));
 }
