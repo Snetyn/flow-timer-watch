@@ -258,6 +258,25 @@ html.watch-locked #watchScreen.ringless.footless{padding-bottom:22px}
 #phoneTaskTimer .ttProgress{width:min(310px,85vw);width:80%;max-width:310px;height:10px}
 #phoneTaskTimer button{min-height:44px;font-size:16px;padding:10px 16px}
 #phoneTaskTimer .ttGoals button{font-size:14px;padding:8px 12px}
+/* Full round-face timer controls: fixed locations in the 360px watch design space. */
+#watchTaskTimer{display:block;padding:0;overflow:hidden;border-radius:50%;background:radial-gradient(ellipse at 50% 32%,#193732 0%,#101d1c 76%)}
+#watchTaskTimer .ttTitle,#watchTaskTimer .ttTime,#watchTaskTimer .ttStatus,#watchTaskTimer .ttProgress,#watchTaskTimer .ttGoals,#watchTaskTimer .ttActions{position:absolute;left:50%;transform:translateX(-50%);margin:0}
+#watchTaskTimer .ttTitle{top:35px;width:210px;max-width:210px;height:44px;font-size:18px;line-height:21px;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#watchTaskTimer .ttTime{top:80px;width:272px;height:67px;font-size:64px;line-height:67px;letter-spacing:-2px;white-space:nowrap}
+#watchTaskTimer .ttTime.longTime{font-size:46px;letter-spacing:-1px}
+#watchTaskTimer .ttTime.veryLongTime{font-size:35px;letter-spacing:0}
+#watchTaskTimer .ttStatus{top:149px;width:294px;height:17px;font-size:14px;line-height:17px;white-space:nowrap}
+#watchTaskTimer .ttProgress{top:171px;width:276px;height:8px}
+#watchTaskTimer .ttGoals{top:185px;width:300px;height:44px;gap:0}
+#watchTaskTimer .ttGoals button{flex:1;min-width:0;height:44px;min-height:44px;padding:0;font-size:16px;border-radius:13px;margin:0 3px}
+#watchTaskTimer .ttGoals button[aria-pressed=true]{background:#8cebc2;color:#10271d;border-color:#8cebc2}
+#watchTaskTimer .ttMainActions{top:236px;width:272px;height:49px;gap:0}
+#watchTaskTimer .ttMainActions button{height:49px;min-height:49px;font-size:18px;line-height:1;padding:0 6px;margin:0 4px;border-radius:16px}
+#watchTaskTimer .ttToggle{flex:1.15;background:#8cebc2;color:#10271d;border-color:#8cebc2}
+#watchTaskTimer .ttDone{flex:1;background:#233b35;color:#edf5f2}
+#watchTaskTimer .ttNavActions{top:290px;width:192px;height:36px;gap:0}
+#watchTaskTimer .ttNavActions button{flex:1;min-width:0;height:36px;min-height:36px;font-size:13px;line-height:1.1;margin:0 3px;padding:0 3px;border-radius:12px}
+#watchTaskTimer button:disabled{opacity:.42}
 </style>
 </head>
 <body>
@@ -734,7 +753,7 @@ function updateTimerPanel(){
  if(!timerTaskId)return;
  var task=getTask(timerTaskId),t=taskTimer(timerTaskId,true);if(!task)return;
  var now=Date.now(),elapsed=elapsedWork(t,now),hasGoal=t.goal>0,finished=hasGoal&&elapsed>=t.goal;
- timerEl("ttTitle").textContent=task.text;timerEl("ttTime").textContent=formatWork(elapsed);
+ timerEl("ttTitle").textContent=task.text;var timeText=formatWork(elapsed),timeEl=timerEl("ttTime");timeEl.textContent=timeText;timeEl.classList.toggle("longTime",timeText.length>5);timeEl.classList.toggle("veryLongTime",timeText.length>8);
  timerEl("ttStatus").textContent=task.done?"Completed · time recorded":finished?"Time goal reached · keep going":t.startedAt?"Working · time continues":elapsed?"Paused · time saved":"Ready to start";
  timerEl("ttProgress").hidden=!hasGoal;timerEl("ttProgress").firstChild.style.width=(100*workFraction(t,now))+"%";
  timerEl("ttToggle").textContent=t.startedAt?"Pause":elapsed?"Resume":"Start";timerEl("ttToggle").disabled=task.done;
@@ -743,7 +762,7 @@ function updateTimerPanel(){
  var buttons=timerHost.querySelectorAll("[data-goal]");for(var i=0;i<buttons.length;i++)buttons[i].setAttribute("aria-pressed",Number(buttons[i].getAttribute("data-goal"))*60000===t.goal?"true":"false");
 }
 function initTaskTimer(){
- timerHost.innerHTML='<h2 class="ttTitle"></h2><div class="ttTime">00:00</div><div class="ttStatus"></div><div class="ttProgress"><i></i></div><div class="ttGoals" aria-label="Work time goal"><button type="button" data-goal="5">5m</button><button type="button" data-goal="10">10m</button><button type="button" data-goal="25">25m</button><button type="button" data-goal="0" aria-label="No time goal">Free</button></div><div class="ttActions"><button type="button" class="ttToggle ttPrimary">Start</button><button type="button" class="ttDone">✓ Finish</button></div><div class="ttActions"><button type="button" class="ttBack ttSecondary">‹ List</button><button type="button" class="ttReset ttSecondary">Reset time</button></div>';
+ timerHost.innerHTML='<h2 class="ttTitle"></h2><div class="ttTime">00:00</div><div class="ttStatus"></div><div class="ttProgress"><i></i></div><div class="ttGoals" aria-label="Work time goal"><button type="button" data-goal="5">5m</button><button type="button" data-goal="10">10m</button><button type="button" data-goal="25">25m</button><button type="button" data-goal="0" aria-label="No time goal">Free</button></div><div class="ttActions ttMainActions"><button type="button" class="ttToggle ttPrimary">Start</button><button type="button" class="ttDone">✓ Finish</button></div><div class="ttActions ttNavActions"><button type="button" class="ttBack ttSecondary">‹ List</button><button type="button" class="ttReset ttSecondary">Reset time</button></div>';
  loadTaskTimers();
  timerEl("ttToggle").onclick=function(){
  var id=timerTaskId,task=getTask(id);if(!task||task.done)return;var t=taskTimer(id,true),now=Date.now();timerResetArmed=false;
