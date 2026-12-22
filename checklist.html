@@ -204,6 +204,11 @@ html.watch-locked #watchScreen.footless{padding-bottom:45px}
 @keyframes bonusPop{from{transform:scale(.7);opacity:.5}to{transform:scale(1);opacity:1}}
 .phone .bonusReward.bonusPop{animation:bonusPop .45s ease-out}
 @media(prefers-reduced-motion:reduce){.phone .bonusReward.bonusPop{animation:none}}
+/* Optional completion feedback; task rows remain readable above the fill. */
+.watch.center-feedback .item{background:rgba(13,28,26,.76)}
+.watch.center-feedback .item.done{background:rgba(14,32,28,.76)}
+.watch.center-feedback .item:active{background:rgba(26,66,54,.9)}
+#phoneProgressCircle{display:block;width:144px;height:144px;margin:0 auto 14px}
 </style>
 </head>
 <body>
@@ -229,7 +234,7 @@ html.watch-locked #watchScreen.footless{padding-bottom:45px}
 <h1>Flow Checklist</h1>
 <p>Send a checklist to your watch. Enter one task on each line.</p>
 <details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Display settings</summary><h3>Phone display</h3><div id="phoneDisplayOptions"></div><h3>Watch display</h3><div id="phoneWatchOptions"></div><button class="secondary" id="applyWatchDisplayPhone" type="button">Apply to watch</button><div class="status" id="watchDisplaySync" role="status"></div></details>
-<div class="summary" id="phoneSummary"><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
+<div class="summary" id="phoneSummary"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
 <input id="pairToken" autocomplete="off" placeholder="Paste pairing key">
@@ -267,6 +272,7 @@ if(validToken(supplied)){write("flowChecklistToken",token);try{history.replaceSt
 var state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]}),pending=read(pendingKey(),{}),extraPending=read(extraKey(),{}),busy=false,resetArmed=false,clearArmed=false,checkedArmed=null,phoneCheckedSnapshot=null,clearing=false,phoneBusy=false,baselineTitle="",baselineTasks="";
 var layoutPending=read(layoutKey(),{priorities:{},order:null}),deletePending=read(deleteKey(),[]),organizing=false,drag=null,dragTimer=0,swipe=null,swipeId="",swipeSuppressUntil=0;
 var displayFields=[
+["ring","Outer progress ring"],["centerFill","Center fill"],
 ["title","List title"],["progress","Done count"],["extraAdd","Extra +"],["extraCount","Extra count"],["extraUndo","Extra −"],["reward","Bonus constellation"],
 ["sync","Sync button"],["reset","Reset button"],["checked","Clear checked"],["clear","Clear all"],["status","Sync status"],["settings","Settings shortcut"]
 ],watchDisplay=read("flowChecklistWatchDisplay-v1",{}),displayOpen=false;
@@ -274,6 +280,30 @@ if(!watchDisplay||typeof watchDisplay!=="object")watchDisplay={};
 var phoneDisplay=read("flowChecklistPhoneDisplay-v1",{}),displayPatch={},displaySyncBusy=false,displayAwait=null,bonusPrevious=-1,bonusPulseUntil=0,bonusFrame=0;
 if(!phoneDisplay||typeof phoneDisplay!=="object")phoneDisplay={};
 function visible(key){return watchDisplay[key]!==false;}
+var fillModes=["off","expand","rise"],fillNames={off:"Off",expand:"Expanding circle",rise:"Bottom-up fill"};
+function fillMode(display){return fillModes.indexOf(display.centerFill)>=0?display.centerFill:"off";}
+function nextFill(mode){return fillModes[(fillModes.indexOf(mode)+1)%fillModes.length];}
+var progressFrom=0,progressTarget=null,progressStarted=0,progressFrame=0;
+function smoothProgress(target){
+ var now=Date.now(),t=Math.max(0,Math.min(1,(now-progressStarted)/420)),current=progressTarget===null?target:progressFrom+(progressTarget-progressFrom)*(1-Math.pow(1-t,3));
+ if(progressTarget!==target){progressFrom=current;progressTarget=target;progressStarted=now;t=0;}
+ var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ return {value:reduced?target:progressFrom+(progressTarget-progressFrom)*(1-Math.pow(1-t,3)),active:!reduced&&Math.abs(progressFrom-progressTarget)>.0001&&t<1};
+}
+function scheduleFeedback(active){if(active&&!progressFrame&&!document.hidden)progressFrame=window.requestAnimationFrame?window.requestAnimationFrame(function(){progressFrame=0;drawRing();}):setTimeout(function(){progressFrame=0;drawRing();},20);}
+function drawProgressVisual(ctx,x,y,s,fraction,ring,mode,reserveBonus){
+ var r=s*.469,stroke=Math.max(3,s*.022),inner=s*(reserveBonus ? .408 : (ring ? .446 : .469)),start=-Math.PI/2;
+ if(mode!=="off"){
+ ctx.fillStyle="#142b28";ctx.beginPath();ctx.arc(x,y,inner,0,Math.PI*2);ctx.fill();
+ if(fraction>0){ctx.save();ctx.beginPath();ctx.arc(x,y,inner,0,Math.PI*2);ctx.clip();
+ var gradient=ctx.createLinearGradient(x,y-inner,x,y+inner);gradient.addColorStop(0,"#287d61");gradient.addColorStop(1,"#164a3e");ctx.fillStyle=gradient;
+ if(mode==="expand"){ctx.beginPath();ctx.arc(x,y,inner*Math.sqrt(fraction),0,Math.PI*2);ctx.fill();}
+ else{var height=inner*2*fraction;ctx.fillRect(x-inner,y+inner-height,inner*2,height);}
+ ctx.restore();}
+ }
+ if(ring){ctx.lineWidth=stroke;ctx.lineCap="round";ctx.strokeStyle="#263b36";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+ if(fraction>0){ctx.strokeStyle=fraction>=.9999?"#c4ffe0":"#8cebc2";ctx.beginPath();ctx.arc(x,y,r,start,start+Math.PI*2*fraction);ctx.stroke();}}
+}
 var watchFitFrame=0,watchTouch=null,watchSuppressClickUntil=0;
 function watchCircleWidth(top,bottom){var distance=Math.max(Math.abs(top-180),Math.abs(bottom-180)),radius=visible("reward")&&counts().extra?149:160;return Math.floor(Math.min(316,2*Math.sqrt(Math.max(0,radius*radius-distance*distance))));}
 function fitTaskRows(){
@@ -330,6 +360,7 @@ $("watchActions").hidden=$("syncWatch").hidden&&$("resetWatch").hidden&&$("clear
 $("watchStatus").hidden=!visible("status")&&!confirming;
 $("watchFooter").hidden=$("watchActions").hidden&&$("watchStatus").hidden;
 var screen=$("watchScreen");
+if(fillMode(watchDisplay)!=="off")screen.classList.add("center-feedback");else screen.classList.remove("center-feedback");
 if($("watchHead").hidden)screen.classList.add("headless");else screen.classList.remove("headless");
 if($("watchFooter").hidden)screen.classList.add("footless");else screen.classList.remove("footless");
 scheduleWatchFit();
@@ -337,14 +368,14 @@ scheduleWatchFit();
 function saveWatchDisplay(){write("flowChecklistWatchDisplay-v1",watchDisplay);applyWatchDisplay();drawRing();}
 function drawDisplayOptions(){
 var box=$("watchDisplayOptions"),scroll=box.scrollTop;box.innerHTML="";
-displayFields.forEach(function(field){var btn=document.createElement("button"),label=document.createElement("span"),value=document.createElement("span");btn.type="button";btn.className="displayOption"+(visible(field[0])?"":" off");btn.setAttribute("aria-pressed",visible(field[0])?"true":"false");label.textContent=field[1];value.textContent=visible(field[0])?"ON":"OFF";btn.appendChild(label);btn.appendChild(value);btn.onclick=function(){watchDisplay[field[0]]=!visible(field[0]);saveWatchDisplay();drawDisplayOptions();};box.appendChild(btn);});box.scrollTop=scroll;
+displayFields.forEach(function(field){var btn=document.createElement("button"),label=document.createElement("span"),value=document.createElement("span");btn.type="button";var isFill=field[0]==="centerFill",on=isFill?fillMode(watchDisplay)!=="off":visible(field[0]);btn.className="displayOption"+(on?"":" off");btn.setAttribute("aria-pressed",on?"true":"false");label.textContent=field[1];value.textContent=isFill?fillNames[fillMode(watchDisplay)]:(on?"ON":"OFF");btn.appendChild(label);btn.appendChild(value);btn.onclick=function(){watchDisplay[field[0]]=isFill?nextFill(fillMode(watchDisplay)):!visible(field[0]);saveWatchDisplay();drawDisplayOptions();};box.appendChild(btn);});box.scrollTop=scroll;
 }
 function showWatchDisplay(){
 if(phone||displayOpen)return;
 armReset(false);armClear(false);armChecked(null);displayOpen=true;$("watchDisplayPanel").hidden=false;$("watchOrganize").textContent=organizing?"Finish organizing":"Organize tasks";drawDisplayOptions();
 }
 function closeWatchDisplay(){displayOpen=false;$("watchDisplayPanel").hidden=true;applyWatchDisplay();}
-function presetWatchDisplay(show){organizing=false;displayFields.forEach(function(f){watchDisplay[f[0]]=show;});saveWatchDisplay();drawDisplayOptions();closeWatchDisplay();render();}
+function presetWatchDisplay(show){organizing=false;displayFields.forEach(function(f){watchDisplay[f[0]]=f[0]==="centerFill"?"off":f[0]==="ring"?true:show;});saveWatchDisplay();drawDisplayOptions();closeWatchDisplay();render();}
 function watchRingTap(event){
 if(displayOpen)return;
 var target=event.target;while(target&&target!==$("watchScreen")){if(target.tagName&&target.tagName.toLowerCase()==="button")return;target=target.parentNode;}
@@ -547,18 +578,20 @@ function applyPhoneDisplay(){
   $("phoneCount").parentNode.hidden=phoneDisplay.progress===false;$("phoneMeter").hidden=phoneDisplay.progress===false;$("extraPhone").hidden=phoneDisplay.extraAdd===false;$("extraPhoneCount").hidden=phoneDisplay.extraCount===false;$("undoExtraPhone").hidden=phoneDisplay.extraUndo===false;
   $("extraPhone").parentNode.hidden=phoneDisplay.extraAdd===false&&phoneDisplay.extraCount===false&&phoneDisplay.extraUndo===false;
   $("phoneBonus").hidden=phoneDisplay.reward===false;
-  $("phoneSummary").hidden=phoneDisplay.progress===false&&phoneDisplay.reward===false&&$("extraPhone").parentNode.hidden;
+  var graphic=phoneDisplay.ring===true||fillMode(phoneDisplay)!=="off";$("phoneProgressCircle").hidden=!graphic;
+  $("phoneSummary").hidden=!graphic&&phoneDisplay.progress===false&&phoneDisplay.reward===false&&$("extraPhone").parentNode.hidden;
 }
 function drawRing(){
-if(phone)return;
-var c=$("progressRing"),w=c.clientWidth,h=c.clientHeight;if(!w||!h||!c.getContext)return;
-var d=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*d),ch=Math.round(h*d);
-if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;
-var ctx=c.getContext("2d");if(!ctx)return;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
-var n=counts(),s=Math.min(w,h),r=s*.469,stroke=Math.max(4,s*.022),x=w/2,y=h/2,start=-Math.PI/2;
-ctx.lineWidth=stroke;ctx.lineCap="round";ctx.strokeStyle="#263b36";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
-if(n.fraction>0){ctx.strokeStyle=n.fraction===1?"#c4ffe0":"#8cebc2";ctx.beginPath();ctx.arc(x,y,r,start,start+Math.PI*2*n.fraction);ctx.stroke();}
-if(visible("reward")&&n.extra){var pulse=Math.max(0,(bonusPulseUntil-Date.now())/600);drawBonus(ctx,x,y,s*.432,n.extra,pulse);if(pulse&&!bonusFrame&&window.requestAnimationFrame)bonusFrame=window.requestAnimationFrame(function(){bonusFrame=0;drawRing();});}
+ var c=$(phone?"phoneProgressCircle":"progressRing"),w=c.clientWidth,h=c.clientHeight;if(!w||!h||!c.getContext)return;
+ var d=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*d),ch=Math.round(h*d);
+ if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;
+ var ctx=c.getContext("2d");if(!ctx)return;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ var n=counts(),s=Math.min(w,h),x=w/2,y=h/2,p=smoothProgress(n.fraction),display=phone?phoneDisplay:watchDisplay;
+ var bonus=!phone&&visible("reward")&&n.extra>0,ring=phone?phoneDisplay.ring===true:visible("ring"),mode=fillMode(display);
+ drawProgressVisual(ctx,x,y,s,p.value,ring,mode,bonus);
+ if(bonus){var pulse=Math.max(0,(bonusPulseUntil-Date.now())/600);drawBonus(ctx,x,y,s*.432,n.extra,pulse);if(pulse&&!bonusFrame&&window.requestAnimationFrame)bonusFrame=window.requestAnimationFrame(function(){bonusFrame=0;drawRing();});}
+ if(phone)c.setAttribute("aria-label",Math.round(n.fraction*100)+" percent complete");
+ scheduleFeedback(p.active&&(ring||mode!=="off"));
 }
 function updateProgress(){
 var n=counts(),newBonus=bonusPrevious>=0&&n.extra>bonusPrevious;if(newBonus)bonusPulseUntil=Date.now()+600;bonusPrevious=n.extra;
@@ -812,19 +845,29 @@ function displayRpc(name,data){
  x.onerror=x.ontimeout=function(){reject(new Error("Offline"));};x.send(JSON.stringify(data));
  });
 }
-function cleanDisplayPatch(p){var out={};if(p&&typeof p==="object")displayFields.forEach(function(f){if(typeof p[f[0]]==="boolean")out[f[0]]=p[f[0]];});return out;}
+function cleanDisplayPatch(p){var out={};if(p&&typeof p==="object")displayFields.forEach(function(f){if(f[0]==="centerFill"){if(fillModes.indexOf(p[f[0]])>=0)out[f[0]]=p[f[0]];}else if(typeof p[f[0]]==="boolean")out[f[0]]=p[f[0]];});return out;}
 function displayCommand(r){var c=r&&r.session&&r.session.options&&r.session.options.checklistDisplay;return c&&c.version===1&&typeof c.id==="string"&&c.patch&&typeof c.patch==="object"?c:null;}
 function phoneDisplayStatus(msg){$("watchDisplaySync").textContent=msg;}
 function drawPhoneDisplayOptions(){
  var p=$("phoneDisplayOptions"),w=$("phoneWatchOptions");p.innerHTML="";w.innerHTML="";
+ function refreshPhone(){write("flowChecklistPhoneDisplay-v1",phoneDisplay);applyPhoneDisplay();renderPhoneBonus(counts().extra,false);drawRing();}
+ function addSelect(parent,label,options,value,change){
+ var row=document.createElement("label"),name=document.createElement("span"),select=document.createElement("select");row.className="displayLine";name.textContent=label;
+ options.forEach(function(opt){var o=document.createElement("option");o.value=opt[0];o.textContent=opt[1];select.appendChild(o);});select.value=value;select.onchange=function(){change(select.value);};row.appendChild(name);row.appendChild(select);parent.appendChild(row);
+ }
+ var modeOptions=fillModes.map(function(m){return [m,fillNames[m]];});
  displayFields.forEach(function(f){
- if(["progress","extraAdd","extraCount","extraUndo","reward"].indexOf(f[0])>=0){
- var label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");label.className="displayLine";span.textContent=f[1];input.type="checkbox";input.checked=phoneDisplay[f[0]]!==false;input.onchange=function(){phoneDisplay[f[0]]=input.checked;write("flowChecklistPhoneDisplay-v1",phoneDisplay);applyPhoneDisplay();renderPhoneBonus(counts().extra,false);};label.appendChild(span);label.appendChild(input);p.appendChild(label);}
- var row=document.createElement("label"),name=document.createElement("span"),select=document.createElement("select");row.className="displayLine";name.textContent=f[1];[["","No change"],["on","Show"],["off","Hide"]].forEach(function(opt){var o=document.createElement("option");o.value=opt[0];o.textContent=opt[1];select.appendChild(o);});select.value=typeof displayPatch[f[0]]==="boolean"?(displayPatch[f[0]]?"on":"off"):"";select.onchange=function(){if(select.value==="")delete displayPatch[f[0]];else displayPatch[f[0]]=select.value==="on";};row.appendChild(name);row.appendChild(select);w.appendChild(row);
+ if(f[0]==="centerFill"){
+ addSelect(p,f[1],modeOptions,fillMode(phoneDisplay),function(v){phoneDisplay.centerFill=v;refreshPhone();});
+ addSelect(w,f[1],[["","No change"]].concat(modeOptions),displayPatch.centerFill||"",function(v){if(v==="")delete displayPatch.centerFill;else displayPatch.centerFill=v;});return;
+ }
+ if(["ring","progress","extraAdd","extraCount","extraUndo","reward"].indexOf(f[0])>=0){
+ var label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");label.className="displayLine";span.textContent=f[1];input.type="checkbox";input.checked=f[0]==="ring"?phoneDisplay.ring===true:phoneDisplay[f[0]]!==false;input.onchange=function(){phoneDisplay[f[0]]=input.checked;refreshPhone();};label.appendChild(span);label.appendChild(input);p.appendChild(label);}
+ addSelect(w,f[1],[["","No change"],["on","Show"],["off","Hide"]],typeof displayPatch[f[0]]==="boolean"?(displayPatch[f[0]]?"on":"off"):"",function(v){if(v==="")delete displayPatch[f[0]];else displayPatch[f[0]]=v==="on";});
  });
 }
 function sendDisplay(){
- var key=checklistDisplayKey(token),patch=cleanDisplayPatch(displayPatch);if(!key){phoneDisplayStatus("Connect your checklist first.");return;}if(!Object.keys(patch).length){phoneDisplayStatus("Choose Show or Hide for an option first.");return;}if(displaySyncBusy)return;
+ var key=checklistDisplayKey(token),patch=cleanDisplayPatch(displayPatch);if(!key){phoneDisplayStatus("Connect your checklist first.");return;}if(!Object.keys(patch).length){phoneDisplayStatus("Choose a display option first.");return;}if(displaySyncBusy)return;
  displaySyncBusy=true;$("applyWatchDisplayPhone").disabled=true;phoneDisplayStatus("Sending settings…");var id=newId();
  displayRpc("timeslice_watch_get",{p_key:key}).then(function(r){
  var prev=displayCommand(r),merged=prev&&Number(r.revision)>Number(r.received_revision)?cleanDisplayPatch(prev.patch):{};
