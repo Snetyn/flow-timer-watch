@@ -1,5 +1,5 @@
 "use strict";
-var NAME="flow-timer-offline-v20";
+var NAME="flow-timer-offline-v21";
 var ROOT=new URL("./",self.location.href).href;
 var ICON=new URL("icon.png",ROOT).href;
 var CHECKLIST=new URL("checklist.html",ROOT).href;
@@ -21,12 +21,12 @@ self.addEventListener("fetch",function(event){
   if(page||checklist){
     var canonical=checklist?CHECKLIST:ROOT;
     var work=caches.open(NAME).then(function(cache){
-      var fresh=fetch(req).then(function(response){
+      var fresh=fetch(req,{cache:'no-cache'}).then(function(response){
         if(!response.ok)throw new Error("Page not available");
         return cache.put(canonical,response.clone()).then(function(){return response;},function(){return response;});
       });
       var timely=new Promise(function(resolve,reject){
-        var timeout=setTimeout(function(){reject(new Error("Network timeout"));},2500);
+        var timeout=setTimeout(function(){reject(new Error("Network timeout"));},6500);
         fresh.then(function(response){clearTimeout(timeout);resolve(response);},function(error){clearTimeout(timeout);reject(error);});
       });
       return timely.catch(function(){return cache.match(canonical).then(function(cached){if(cached)return cached;return fresh;});});
