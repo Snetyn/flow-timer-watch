@@ -129,7 +129,8 @@ html.watch-locked,html.watch-locked body{position:fixed;left:0;top:0;width:100%;
 html.watch-locked #watchScreen{position:fixed;left:0;top:0;margin:0;width:360px;height:360px;max-width:none;max-height:none;transform-origin:0 0;border-radius:50%;overflow:hidden;padding:39px 0 37px;touch-action:none}
 html.watch-locked #watchScreen.headless{padding-top:45px}
 html.watch-locked #watchScreen.footless{padding-bottom:45px}
-#watchScreen #progressRing{z-index:3;pointer-events:none}
+#watchScreen #progressRing{position:absolute;z-index:0;pointer-events:none}
+#watchScreen .watchHead,#watchScreen .list,#watchScreen .footer{position:relative;z-index:2}
 #watchScreen .watchHead{width:100%;margin:0 0 4px;flex-shrink:0}
 #watchScreen h1{font-size:18px;line-height:21px;max-width:176px;margin:0 auto 3px}
 #watchScreen .watchHudLine{max-width:228px;flex-wrap:wrap;justify-content:center;margin:0 auto}
@@ -205,9 +206,13 @@ html.watch-locked #watchScreen.footless{padding-bottom:45px}
 .phone .bonusReward.bonusPop{animation:bonusPop .45s ease-out}
 @media(prefers-reduced-motion:reduce){.phone .bonusReward.bonusPop{animation:none}}
 /* Optional completion feedback; task rows remain readable above the fill. */
-.watch.center-feedback .item{background:rgba(13,28,26,.76)}
-.watch.center-feedback .item.done{background:rgba(14,32,28,.76)}
-.watch.center-feedback .item:active{background:rgba(26,66,54,.9)}
+.watch.center-feedback .item{background:rgba(13,28,26,.64)}
+.watch.center-feedback .item.done{background:rgba(14,32,28,.68);color:#aac0b8}
+.watch.center-feedback .item:active{background:rgba(26,66,54,.85)}
+.watch.center-feedback .item .taskFace{background:transparent}
+.watch.center-feedback .item.swiping .taskFace,.watch.center-feedback .item.swipeOpen .taskFace{background:#162321}
+.watch.center-feedback .watchHead,.watch.center-feedback .footer{text-shadow:0 1px 3px #081613}
+
 #phoneProgressCircle{display:block;width:144px;height:144px;margin:0 auto 14px}
 </style>
 </head>
