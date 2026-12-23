@@ -327,6 +327,17 @@ html.watch-locked #watchScreen.ringless.footless{padding-bottom:22px}
 #phoneRankPanel .momentumGrid{width:300px;gap:6px}
 #phoneRankPanel .momentumTile{width:44px;height:30px}
 #phoneRankPanel .momentumTile b{line-height:28px;font-size:16px}
+.reactorCanvas{display:block;width:120px;height:120px;flex-shrink:0;margin:1px auto}
+#watchRankPanel.reactorRank{padding:10px 24px}
+#watchRankPanel.reactorRank .rankToday{margin:2px 0;font-size:19px}
+#watchRankPanel.reactorRank .rankLabel{margin:1px 0}
+#watchRankPanel.reactorRank .rankTrack{margin:2px 0}
+#watchRankPanel.reactorRank .rankStatus{margin:1px 0}
+#watchRankPanel.reactorRank .momentumMilestones{font-size:11px;white-space:nowrap;margin:0}
+#phoneRankPanel.reactorRank{overflow-y:auto;justify-content:center}
+#phoneRankPanel.reactorRank .rankGlyph{display:none}
+#phoneRankPanel .reactorCanvas{width:min(220px,32vh);height:min(220px,32vh)}
+#phoneRankPanel.reactorRank .rankToday{margin:5px 0;font-size:28px}
 .ttGoals [hidden]{display:none!important}
 </style>
 </head>
@@ -355,7 +366,7 @@ html.watch-locked #watchScreen.ringless.footless{padding-bottom:22px}
 <main class="phone">
 <h1>Flow Checklist</h1>
 <p>Send a checklist to your watch. Enter one task on each line.</p>
-<details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Display settings · v23</summary><h3>Phone display</h3><div id="phoneDisplayOptions"></div><h3>Watch display</h3><div id="phoneWatchOptions"></div><button class="secondary" id="applyWatchDisplayPhone" type="button">Apply to watch</button><div class="status" id="watchDisplaySync" role="status"></div></details>
+<details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Display settings · v24</summary><h3>Phone display</h3><div id="phoneDisplayOptions"></div><h3>Watch display</h3><div id="phoneWatchOptions"></div><button class="secondary" id="applyWatchDisplayPhone" type="button">Apply to watch</button><div class="status" id="watchDisplaySync" role="status"></div></details>
 <div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
@@ -692,7 +703,7 @@ if(!phone){armReset(false);armClear(false);armChecked(null);}
 var t=items[items.length-1];t.done=false;pending[t.id]=false;storage();
 if(phone)phoneLive();else render();syncStatus("Extra undone · saved");syncWatch();
 }
-function rewardStyle(display){var v=display&&display.rewardStyle;return ["dots5","dots10","stars5","legacy"].indexOf(v)>=0?v:"dots5";}
+function rewardStyle(display){var v=display&&display.rewardStyle;return ["dots5","reactor","dots10","stars5","legacy"].indexOf(v)>=0?v:"dots5";}
 function rewardBlocks(){return rewardState?momentumTotals().today:0;}
 function rewardClockInfo(blocks,style){
  var step=style==="dots10"?2:1,slots=12/step,total=Math.max(0,Math.floor(blocks/step)),laps=Math.floor(total/slots),filled=total%slots;
@@ -712,6 +723,64 @@ function rewardClockMark(ctx,x,y,r,style,blocks,pulse,flow){
   else ctx.arc(0,0,lit?size:Math.max(1.7,size*.5),0,Math.PI*2);
   ctx.fill();ctx.stroke();ctx.restore();
  }
+}
+// Reactor is a visual-only alternative: all reward and rank accounting stays identical.
+var REACTOR_COLORS=["#7cebd0","#f5ce75","#8eb8ff","#cfa5ff","#ff9f91"];
+function reactorPartial(){return rewardState&&rewardState.momentum?Math.max(0,Math.min(1,momentumFraction(Date.now()))):0;}
+function reactorState(blocks,partial){
+ blocks=Math.max(0,Math.floor(Number(blocks)||0));
+ var q=rewardClockInfo(blocks,"dots5");q.partial=Math.max(0,Math.min(1,Number(partial)||0));q.groups=Math.floor(q.filled/3);q.current=REACTOR_COLORS[q.laps%REACTOR_COLORS.length];q.previous=REACTOR_COLORS[(q.laps+REACTOR_COLORS.length-1)%REACTOR_COLORS.length];return q;
+}
+function drawReactor(ctx,x,y,r,blocks,partial,pulse,flow){
+ var q=reactorState(blocks,partial),sz=Math.max(2.5,r*.035),a0=-Math.PI/2,step=Math.PI/6,group;
+ ctx.save();ctx.translate(x,y);
+ // Completed triples connect along the orbit. A finished hour leaves a dim intact ring.
+ ctx.lineCap="round";
+ if(q.laps){ctx.strokeStyle=q.previous;ctx.globalAlpha=(q.filled||q.partial) ? .40 : .76;ctx.lineWidth=Math.max(1.3,sz*.43);ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
+ for(group=0;group<q.groups;group++){ctx.strokeStyle=q.current;ctx.globalAlpha=.68;ctx.lineWidth=Math.max(1.4,sz*.55);ctx.beginPath();ctx.arc(0,0,r,a0+step*(group*3+1),a0+step*(group*3+3));ctx.stroke();}
+ ctx.globalAlpha=1;
+ // A growing arc and a filling node show time accumulating before the next reward.
+ if(q.partial>0){ctx.strokeStyle=q.current;ctx.globalAlpha=.75;ctx.lineWidth=Math.max(1.3,sz*.42);ctx.beginPath();ctx.arc(0,0,r,a0+q.filled*step,a0+(q.filled+q.partial)*step);ctx.stroke();ctx.globalAlpha=1;}
+ for(var i=0;i<12;i++){
+  var a=rewardClockAngle(i,12),px=Math.cos(a)*r,py=Math.sin(a)*r,earned=i<q.filled,charging=i===q.filled&&q.partial>0,previous=q.laps>0&&!earned,lit=earned||previous,last=(q.filled?i===q.filled-1:i===11&&q.laps>0),milestone=(i+1)%3===0;
+  var size=sz*(milestone?1.13:1);
+  ctx.save();ctx.translate(px,py);
+  ctx.strokeStyle=flow?"rgba(0,0,0,.8)":"#102421";ctx.lineWidth=Math.max(1,size*.25);
+  ctx.fillStyle=earned?q.current:previous?q.previous:flow?"rgba(255,255,255,.32)":"#355653";
+  if(previous&&(q.filled||q.partial))ctx.globalAlpha=.58;
+  if(lit&&last&&pulse){ctx.shadowColor=earned?q.current:q.previous;ctx.shadowBlur=6+8*pulse;size*=1+pulse*.26;}
+  ctx.beginPath();ctx.arc(0,0,lit||charging?size:Math.max(1.5,size*.48),0,Math.PI*2);ctx.fill();ctx.stroke();ctx.globalAlpha=1;ctx.shadowBlur=0;
+  if(charging){ctx.strokeStyle=q.current;ctx.lineWidth=Math.max(1.2,size*.38);ctx.beginPath();ctx.arc(0,0,size*1.17,-Math.PI/2,-Math.PI/2+q.partial*Math.PI*2);ctx.stroke();
+   ctx.fillStyle=q.current;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,size*.76,-Math.PI/2,-Math.PI/2+q.partial*Math.PI*2);ctx.closePath();ctx.fill();}
+  ctx.restore();
+ }
+ ctx.restore();
+}
+function reactorRankShape(total){
+ var tier=0;while(tier<RANKS.length-1&&total>=RANKS[tier+1][2])tier++;
+ var rank=rankFor(total);return {rank:rank,tier:tier,sides:[3,4,5,6,8,10,12,16][tier],color:rank.color};
+}
+function drawRankCrystal(ctx,x,y,r,total,pulse){
+ var shape=reactorRankShape(total),sides=shape.sides,points=[],i;
+ ctx.save();ctx.translate(x,y);
+ for(i=0;i<sides;i++){var a=-Math.PI/2+i*Math.PI*2/sides;points.push([Math.cos(a)*r,Math.sin(a)*r]);}
+ function polygon(){ctx.beginPath();for(var j=0;j<points.length;j++){if(j===0)ctx.moveTo(points[j][0],points[j][1]);else ctx.lineTo(points[j][0],points[j][1]);}ctx.closePath();}
+ ctx.shadowColor=shape.color;ctx.shadowBlur=5+Math.max(0,pulse||0)*8;
+ polygon();ctx.fillStyle=shape.color;ctx.globalAlpha=.15;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=shape.color;ctx.lineWidth=Math.max(1.2,r*.05);ctx.stroke();ctx.shadowBlur=0;
+ ctx.save();polygon();ctx.clip();ctx.fillStyle=shape.color;ctx.globalAlpha=.34;ctx.fillRect(-r,r-2*r*shape.rank.progress,2*r,2*r*shape.rank.progress);ctx.restore();
+ ctx.strokeStyle=shape.color;ctx.globalAlpha=.65;ctx.lineWidth=Math.max(.65,r*.025);for(i=0;i<points.length;i++){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(points[i][0],points[i][1]);ctx.stroke();}
+ if(shape.tier>=3){ctx.beginPath();ctx.arc(0,0,r*1.19,0,Math.PI*2);ctx.stroke();}
+ ctx.globalAlpha=1;ctx.fillStyle=shape.color;ctx.beginPath();ctx.arc(0,0,r*(.10+shape.tier*.015),0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function paintRankReactor(blocks,total){
+ var c=rankPanel.querySelector(".reactorCanvas");if(!c||c.hidden)return;var w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+ var d=Math.min(window.devicePixelRatio||1,2),cw=Math.round(w*d),ch=Math.round(h*d);if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;var ctx=c.getContext("2d");if(!ctx)return;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ var r=Math.min(w,h)*.43,pulse=Math.max(0,(bonusPulseUntil-Date.now())/600);
+ drawReactor(ctx,w/2,h/2,r,blocks,reactorPartial(),pulse,false);
+ var q=reactorState(blocks,reactorPartial());
+ if(q.filled>=6||q.laps){ctx.save();ctx.translate(w/2,h/2);ctx.strokeStyle=q.filled>=6?q.current:q.previous;ctx.globalAlpha=q.filled>=6?.58:.38;ctx.lineWidth=1.5;ctx.beginPath();for(var i=0;i<6;i++){var a=-Math.PI/2+i*Math.PI/3,px=Math.cos(a)*r*.83,py=Math.sin(a)*r*.83;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.stroke();ctx.restore();}
+ drawRankCrystal(ctx,w/2,h/2,r*.57,total,pulse);
+ c.setAttribute("aria-label",blocks*5+" minutes today, "+Math.floor(blocks/12)+" completed reactors, "+rankFor(total).name);
 }
 function bonusTokens(n){
   var out=[],tens=Math.floor(n/10),fives=Math.floor((n%10)/5),ones=n%5;
@@ -734,7 +803,7 @@ function drawBonus(ctx,x,y,r,n,pulse){
 function renderPhoneBonus(n,animate){
   var el=$("phoneBonus");el.hidden=phoneDisplay.reward===false;el.setAttribute("aria-label",n+" stars earned today");
   var style=rewardStyle(phoneDisplay),tokens=bonusTokens(n);el.innerHTML="";
- if(style!=="legacy"){var blocks=rewardBlocks(),minutes=blocks*5,extra=Math.max(0,n-blocks);el.className="bonusReward"+(animate?" bonusPop":"");el.textContent=minutes+" min earned"+(blocks>=12?" · "+Math.floor(blocks/12)+" complete clock"+(blocks>=24?"s":""):"")+(extra?" · "+extra+" bonus ★":"");el.setAttribute("aria-label",el.textContent);return;}
+ if(style!=="legacy"){var blocks=rewardBlocks(),minutes=blocks*5,extra=Math.max(0,n-blocks);el.className="bonusReward"+(animate?" bonusPop":"");el.textContent=minutes+" min earned"+(blocks>=12?" · "+Math.floor(blocks/12)+(style==="reactor"?" reactor":" complete clock")+(blocks>=24?"s":""):"")+(extra?" · "+extra+" bonus ★":"");el.setAttribute("aria-label",el.textContent);return;}
   if(!tokens.length){el.className="bonusReward emptyBonus";el.textContent="Earn stars with extra tasks or free work";return;}
   el.className="bonusReward"+(animate?" bonusPop":"");
   tokens.forEach(function(type){var e=document.createElement("span");e.className=type==="royal"?"bonusRoyal":type==="gem"?"bonusGem":"bonusStar";e.textContent=type==="star"?"✦":"◆";e.setAttribute("aria-hidden","true");el.appendChild(e);});
@@ -755,7 +824,7 @@ function drawRing(){
  var n=counts(),s=Math.min(w,h),x=w/2,y=h/2,p=smoothProgress(n.fraction),display=phone?phoneDisplay:watchDisplay;
  var visualStars=rewardVisualTotal(),style=rewardStyle(display),clock=display.reward!==false&&style!=="legacy",bonus=!phone&&display.reward!==false&&style==="legacy"&&visualStars>0,ring=phone?phoneDisplay.ring===true:visible("ring"),mode=fillMode(display);
  drawProgressVisual(ctx,x,y,s,p.value,ring,mode,bonus||clock,!phone&&!ring);
- if(bonus||clock){var pulse=Math.max(0,(bonusPulseUntil-Date.now())/600);if(clock)rewardClockMark(ctx,x,y,s*(ring ? .432 : .470),style,rewardBlocks(),pulse,false);else drawBonus(ctx,x,y,s*(ring ? .432 : .470),visualStars,pulse);if(pulse&&!bonusFrame&&window.requestAnimationFrame)bonusFrame=window.requestAnimationFrame(function(){bonusFrame=0;drawRing();});}
+ if(bonus||clock){var pulse=Math.max(0,(bonusPulseUntil-Date.now())/600);if(clock&&style==="reactor")drawReactor(ctx,x,y,s*(ring ? .432 : .470),rewardBlocks(),reactorPartial(),pulse,false);else if(clock)rewardClockMark(ctx,x,y,s*(ring ? .432 : .470),style,rewardBlocks(),pulse,false);else drawBonus(ctx,x,y,s*(ring ? .432 : .470),visualStars,pulse);if(pulse&&!bonusFrame&&window.requestAnimationFrame)bonusFrame=window.requestAnimationFrame(function(){bonusFrame=0;drawRing();});}
  if(phone)c.setAttribute("aria-label",Math.round(n.fraction*100)+" percent complete"+(clock?", "+rewardBlocks()*5+" minutes earned":""));
  scheduleFeedback(p.active&&(ring||mode!=="off"));
 }
@@ -916,8 +985,10 @@ function updateRewardUI(){
  $("rankWatch").textContent="◆ "+rank.name+" · "+momentum.today*5+"m";$("rankWatch").style.color=rank.color;
  $("rankPhone").querySelector("strong").textContent="◆ "+rank.name;$("rankPhone").querySelector("strong").style.color=rank.color;$("rankPhone").querySelector("small").textContent=momentum.today*5+" min today";
  $("freeWatch").textContent=free.start?"▶":"◷";$("freePhone").textContent=free.start?"▶ Work timer · "+formatWork(freeElapsed(Date.now())):"◷ Free work timer";
- var visual=totals.today;if(visual!==bonusPrevious||momentum.today!==bonusPreviousBlocks){var glow=bonusPrevious>=0&&(visual>bonusPrevious||momentum.today>bonusPreviousBlocks);bonusPrevious=visual;bonusPreviousBlocks=momentum.today;if(glow)bonusPulseUntil=Date.now()+600;if(phone){renderPhoneBonus(visual,glow);drawRing();}else{drawRing();scheduleWatchFit();}}
+ var activeDisplay=phone?phoneDisplay:watchDisplay,reactor=rewardStyle(activeDisplay)==="reactor",visual=totals.today;if(visual!==bonusPrevious||momentum.today!==bonusPreviousBlocks){var glow=bonusPrevious>=0&&(visual>bonusPrevious||momentum.today>bonusPreviousBlocks);bonusPrevious=visual;bonusPreviousBlocks=momentum.today;if(glow)bonusPulseUntil=Date.now()+600;if(phone){renderPhoneBonus(visual,glow);drawRing();}else{drawRing();scheduleWatchFit();}}
+ if(reactor&&activeDisplay.reward!==false&&!flowOpen)drawRing();
  if(!rankPanelOpen)return;
+ rankPanel.classList.toggle("reactorRank",reactor);rankPanel.querySelector(".reactorCanvas").hidden=!reactor;rankPanel.querySelector(".momentumGrid").hidden=reactor;
  rankPanel.querySelector(".rankGlyph").style.color=rank.color;rankPanel.querySelector("h2").textContent=rank.name;rankPanel.querySelector(".rankLifetime").textContent=totals.total+" lifetime stars";
  rankPanel.querySelector(".rankLifetimeTrack i").style.width=(rank.progress*100)+"%";rankPanel.querySelector(".rankLifetimeTrack i").style.background=rank.color;
  rankPanel.querySelector(".rankNext").textContent=rank.next?rank.next+" ★ to next division":"Top rank achieved";
@@ -928,7 +999,8 @@ function updateRewardUI(){
  if(momentum.today&&filled===0&&!partial)filled=12;
  for(var j=1;j<=12;j++){var color=j===12?"gem":j%6===0?"crystal":j%3===0?"star":"block",pct=j<=filled?100:j===filled+1?Math.floor(partial*100):0;html+='<span class="momentumTile '+color+'" aria-label="Block '+j+'"><i style="width:'+pct+'%"></i><b>'+(j===12?"◆":j%6===0?"◇":j%3===0?"★":"")+'</b></span>';}
  if(tiles.innerHTML!==html)tiles.innerHTML=html;
- rankPanel.querySelector(".momentumMilestones").textContent=(Math.floor(momentum.today/12)?Math.floor(momentum.today/12)+" ◆ hours · ":"")+Math.floor(momentum.today/3)+" ★ · "+Math.floor(momentum.today/6)+" ◇";
+ rankPanel.querySelector(".momentumMilestones").textContent=reactor?Math.floor(momentum.today/12)+" reactor"+(Math.floor(momentum.today/12)===1?"":"s")+" · "+Math.floor(momentum.today/3)+" links · "+Math.max(0,totals.today-momentum.today)+" bonus ★":(Math.floor(momentum.today/12)?Math.floor(momentum.today/12)+" ◆ hours · ":"")+Math.floor(momentum.today/3)+" ★ · "+Math.floor(momentum.today/6)+" ◇";
+ if(reactor)paintRankReactor(momentum.today,totals.total);
  rankPanel.querySelector(".rankStatus").textContent=rewardState.queue.length?"Saved locally · syncing":"No lost XP · no missed-day penalty";
 }
 function rewardSync(){
@@ -968,7 +1040,7 @@ function updateFreePanel(){
  var buttons=timerHost.querySelectorAll("[data-goal]");for(var i=0;i<buttons.length;i++)buttons[i].setAttribute("aria-pressed",Number(buttons[i].getAttribute("data-goal"))===f.interval?"true":"false");
 }
 function initRewards(){
- loadRewards();rankPanel.innerHTML='<div class="rankGlyph">◆</div><h2>Bronze I</h2><div class="rankLabel rankLifetime"></div><div class="rankTrack rankLifetimeTrack"><i></i></div><div class="rankLabel rankNext"></div><div class="rankToday"></div><div class="momentumGrid" aria-label="Five minute blocks"></div><div class="momentumMilestones"></div><div class="rankLabel rankDailyLabel"></div><div class="rankTrack rankDailyTrack"><i></i></div><div class="rankStatus"></div><button type="button" class="rankBack">‹ List</button>';
+ loadRewards();rankPanel.innerHTML='<div class="rankGlyph">◆</div><h2>Bronze I</h2><div class="rankLabel rankLifetime"></div><div class="rankTrack rankLifetimeTrack"><i></i></div><div class="rankLabel rankNext"></div><div class="rankToday"></div><canvas class="reactorCanvas" hidden aria-label="Daily reactor and permanent rank"></canvas><div class="momentumGrid" aria-label="Five minute blocks"></div><div class="momentumMilestones"></div><div class="rankLabel rankDailyLabel"></div><div class="rankTrack rankDailyTrack"><i></i></div><div class="rankStatus"></div><button type="button" class="rankBack">‹ List</button>';
  function openRank(){rankPanelOpen=true;rankPanel.hidden=false;updateRewardUI();rewardSync();}
  rankPanel.querySelector(".rankBack").onclick=function(){rankPanelOpen=false;rankPanel.hidden=true;};
  $("rankWatch").onclick=openRank;$("rankPhone").onclick=openRank;$("freeWatch").onclick=openFreeTimer;$("freePhone").onclick=openFreeTimer;
@@ -977,7 +1049,7 @@ function initRewards(){
 }
 
 
-var FLOW_OPTIONS={rewardStyle:[["dots5","5-minute dots"],["dots10","10-minute dots"],["stars5","5-minute stars"],["legacy","Bonus constellation"]],flowMode:[["fill","Fill"],["drain","Drain"]],flowAxis:[["vertical","Vertical"],["horizontal","Horizontal"]],flowColor:[["#36b1ff","Blue"],["#37dba3","Green"],["#ffad42","Amber"],["#ff5577","Pink"],["#b58cff","Purple"]]};
+var FLOW_OPTIONS={rewardStyle:[["dots5","5-minute dots"],["reactor","Momentum Reactor"],["dots10","10-minute dots"],["stars5","5-minute stars"],["legacy","Bonus constellation"]],flowMode:[["fill","Fill"],["drain","Drain"]],flowAxis:[["vertical","Vertical"],["horizontal","Horizontal"]],flowColor:[["#36b1ff","Blue"],["#37dba3","Green"],["#ffad42","Amber"],["#ff5577","Pink"],["#b58cff","Purple"]]};
 var flowHost=$(phone?"phoneChecklistFlow":"watchChecklistFlow"),flowOpen=false,flowFrame=0,flowHold=0,flowHintTimer=0,flowLastEarned=0,flowReached=false,flowPower=false,flowNative=false,flowPrefs=null,flowHoldX=0,flowHoldY=0,flowRewardKey="";
 function flowSetting(display,key){
  if(key==="rewardStyle")return rewardStyle(display);
@@ -995,9 +1067,9 @@ function paintFlowRewards(){
  var display=phone?phoneDisplay:watchDisplay,style=rewardStyle(display),c=flowHost.querySelector(".flowRewards");if(!c)return;
  var on=display.reward!==false&&display.flowRewards!==false;c.hidden=!on;if(!on)return;
  var w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
- var blocks=rewardBlocks(),n=rewardVisualTotal(),pulse=Math.max(0,(bonusPulseUntil-Date.now())/600),d=Math.min(window.devicePixelRatio||1,2),k=[w,h,d,style,blocks,n,pulse>0?Math.round(pulse*8):0].join(":");if(k===flowRewardKey)return;flowRewardKey=k;
+ var blocks=rewardBlocks(),n=rewardVisualTotal(),pulse=Math.max(0,(bonusPulseUntil-Date.now())/600),d=Math.min(window.devicePixelRatio||1,2),k=[w,h,d,style,blocks,n,style==="reactor"?Math.floor(reactorPartial()*300):0,pulse>0?Math.round(pulse*8):0].join(":");if(k===flowRewardKey)return;flowRewardKey=k;
  var cw=Math.round(w*d),ch=Math.round(h*d);if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;var ctx=c.getContext("2d");if(!ctx)return;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
- var r=Math.min(w,h)*.47;if(style==="legacy")drawBonus(ctx,w/2,h/2,r,n,pulse);else rewardClockMark(ctx,w/2,h/2,r,style,blocks,pulse,true);
+ var r=Math.min(w,h)*.47;if(style==="legacy")drawBonus(ctx,w/2,h/2,r,n,pulse);else if(style==="reactor")drawReactor(ctx,w/2,h/2,r,blocks,reactorPartial(),pulse,true);else rewardClockMark(ctx,w/2,h/2,r,style,blocks,pulse,true);
 }
 function flowSignal(){
  var liquid=flowHost.querySelector(".flowLiquid");liquid.classList.remove("flowAlarm");void liquid.offsetWidth;liquid.classList.add("flowAlarm");
