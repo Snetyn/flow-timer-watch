@@ -380,7 +380,7 @@ html.watch-locked #watchScreen.ringless.footless{padding-bottom:22px}
 <main class="phone">
 <h1>Flow Checklist</h1>
 <p>Send a checklist to your watch. Enter one task on each line.</p>
-<details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Display settings · v25</summary><h3>Phone display</h3><div id="phoneDisplayOptions"></div><h3>Watch display</h3><div id="phoneWatchOptions"></div><button class="secondary" id="applyWatchDisplayPhone" type="button">Apply to watch</button><div class="status" id="watchDisplaySync" role="status"></div></details>
+<details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Display settings · v26</summary><h3>Phone display</h3><div id="phoneDisplayOptions"></div><h3>Watch display</h3><div id="phoneWatchOptions"></div><button class="secondary" id="applyWatchDisplayPhone" type="button">Apply to watch</button><div class="status" id="watchDisplaySync" role="status"></div></details>
 <div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
@@ -507,9 +507,10 @@ function pulseSummary(){
  var show=pulseMode()&&visible("reward")&&validToken(token)&&rewardState;
  if(!show){if(el.classList.contains("charge")){el.classList.remove("charge");el.textContent=validToken(token)?"No tasks yet":"Open your pairing link";}return;}
  if(!el.classList.contains("charge")){el.classList.add("charge");el.innerHTML="<small>No tasks yet</small><strong></strong><span></span>";}
- var left=Math.ceil(300*(1-reactorPartial())),m=rewardBlocks()*5;
+ var left=Math.ceil(300*(1-reactorPartial())),m=rewardBlocks()*5,bonus=pulseBonusCount();
  el.querySelector("strong").textContent=m>=60?Math.floor(m/60)+"h "+m%60+"m":m+" min";
- el.querySelector("span").textContent="Today · "+Math.floor(left/60)+":"+("0"+left%60).slice(-2)+" to ★";
+ el.querySelector("small").textContent=bonus?"Today · "+bonus+" bonus ★":"Today";
+ el.querySelector("span").textContent=pulseBlocks()+" ★ · "+Math.floor(left/60)+":"+("0"+left%60).slice(-2)+" to next";
 }
 function applyWatchDisplay(){
 if(phone)return;
@@ -719,7 +720,7 @@ var n=counts();if(n.total+n.extra>=50){syncStatus("List full · reset or clear f
 if(!phone){armReset(false);armClear(false);armChecked(null);}
 var id="e87ac0de"+newId().slice(0,24);
 extraPending[id]=true;state.tasks.push(extraRecord(id));storage();queueReward(id,1,"manual",Date.now());
-if(phone)phoneLive();else render();syncStatus("Extra done · saved");syncWatch();
+if(phone)phoneLive();else render();syncStatus("Extra done · saved");syncWatch();rewardSync();
 }
 function undoExtra(){
 if(clearing||phone&&phoneBusy)return;
@@ -730,6 +731,10 @@ if(phone)phoneLive();else render();syncStatus("Extra undone · saved");syncWatch
 }
 function rewardStyle(display){var v=display&&display.rewardStyle;return ["dots5","reactor","pulse","dots10","stars5","legacy"].indexOf(v)>=0?v:"dots5";}
 function rewardBlocks(){return rewardState?momentumTotals().today:0;}
+// Pulse counts all earned stars; time statistics and other reward styles remain time-based.
+function orbitBlocks(style,timed,stars){return style==="pulse"?Math.max(0,timed,stars):timed;}
+function pulseBlocks(){return orbitBlocks("pulse",rewardBlocks(),rewardVisualTotal());}
+function pulseBonusCount(){return Math.max(0,pulseBlocks()-rewardBlocks());}
 function rewardClockInfo(blocks,style){
  var step=style==="dots10"?2:1,slots=12/step,total=Math.max(0,Math.floor(blocks/step)),laps=Math.floor(total/slots),filled=total%slots;
  return {slots:slots,laps:laps,filled:filled,total:total,step:step};
@@ -834,7 +839,7 @@ function paintRankReactor(blocks,total){
  var q=reactorState(blocks,reactorPartial());
  if(q.filled>=6||q.laps){ctx.save();ctx.translate(w/2,h/2);ctx.strokeStyle=q.filled>=6?q.current:q.previous;ctx.globalAlpha=q.filled>=6?.58:.38;ctx.lineWidth=1.5;ctx.beginPath();for(var i=0;i<6;i++){var a=-Math.PI/2+i*Math.PI/3,px=Math.cos(a)*r*.83,py=Math.sin(a)*r*.83;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.stroke();ctx.restore();}
  drawRankCrystal(ctx,w/2,h/2,r*.57,total,pulse);
- c.setAttribute("aria-label",blocks*5+" minutes today, "+Math.floor(blocks/12)+" completed reactors, "+rankFor(total).name);
+ c.setAttribute("aria-label",(pulseMode()?rewardBlocks()*5+" minutes today, "+blocks+" stars":blocks*5+" minutes today")+", "+Math.floor(blocks/12)+" completed reactors, "+rankFor(total).name);
 }
 function bonusTokens(n){
   var out=[],tens=Math.floor(n/10),fives=Math.floor((n%10)/5),ones=n%5;
@@ -857,7 +862,7 @@ function drawBonus(ctx,x,y,r,n,pulse){
 function renderPhoneBonus(n,animate){
   var el=$("phoneBonus");el.hidden=phoneDisplay.reward===false;el.setAttribute("aria-label",n+" stars earned today");
   var style=rewardStyle(phoneDisplay),tokens=bonusTokens(n);el.innerHTML="";
- if(style!=="legacy"){var blocks=rewardBlocks(),minutes=blocks*5,extra=Math.max(0,n-blocks);el.className="bonusReward"+(animate?" bonusPop":"");el.textContent=minutes+" min earned"+(blocks>=12?" · "+Math.floor(blocks/12)+(isOrbit(style)?" reactor":" complete clock")+(blocks>=24?"s":""):"")+(extra?" · "+extra+" bonus ★":"");el.setAttribute("aria-label",el.textContent);return;}
+ if(style!=="legacy"){var timed=rewardBlocks(),blocks=orbitBlocks(style,timed,n),minutes=timed*5,extra=Math.max(0,n-timed);el.className="bonusReward"+(animate?" bonusPop":"");el.textContent=minutes+" min earned"+(blocks>=12?" · "+Math.floor(blocks/12)+(isOrbit(style)?" reactor":" complete clock")+(blocks>=24?"s":""):"")+(extra?" · "+extra+" bonus ★":"");el.setAttribute("aria-label",el.textContent);return;}
   if(!tokens.length){el.className="bonusReward emptyBonus";el.textContent="Earn stars with extra tasks or free work";return;}
   el.className="bonusReward"+(animate?" bonusPop":"");
   tokens.forEach(function(type){var e=document.createElement("span");e.className=type==="royal"?"bonusRoyal":type==="gem"?"bonusGem":"bonusStar";e.textContent=type==="star"?"✦":"◆";e.setAttribute("aria-hidden","true");el.appendChild(e);});
@@ -876,10 +881,10 @@ function drawRing(){
  if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;
  var ctx=c.getContext("2d");if(!ctx)return;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  var n=counts(),s=Math.min(w,h),x=w/2,y=h/2,p=smoothProgress(n.fraction),display=phone?phoneDisplay:watchDisplay;
- var visualStars=rewardVisualTotal(),style=rewardStyle(display),clock=display.reward!==false&&style!=="legacy",bonus=!phone&&display.reward!==false&&style==="legacy"&&visualStars>0,ring=phone?phoneDisplay.ring===true:visible("ring"),mode=fillMode(display);
+ var visualStars=rewardVisualTotal(),style=rewardStyle(display),blocks=orbitBlocks(style,rewardBlocks(),visualStars),clock=display.reward!==false&&style!=="legacy",bonus=!phone&&display.reward!==false&&style==="legacy"&&visualStars>0,ring=phone?phoneDisplay.ring===true:visible("ring"),mode=fillMode(display);
  drawProgressVisual(ctx,x,y,s,p.value,ring,mode,bonus||clock,!phone&&!ring);
- if(bonus||clock){var pulse=Math.max(0,(bonusPulseUntil-Date.now())/600);if(clock&&isOrbit(style))drawReactor(ctx,x,y,s*(ring ? .432 : .470),rewardBlocks(),reactorPartial(),pulse,false);else if(clock)rewardClockMark(ctx,x,y,s*(ring ? .432 : .470),style,rewardBlocks(),pulse,false);else drawBonus(ctx,x,y,s*(ring ? .432 : .470),visualStars,pulse);if(pulse&&!bonusFrame&&window.requestAnimationFrame)bonusFrame=window.requestAnimationFrame(function(){bonusFrame=0;drawRing();});}
- if(phone)c.setAttribute("aria-label",Math.round(n.fraction*100)+" percent complete"+(clock?", "+rewardBlocks()*5+" minutes earned":""));
+ if(bonus||clock){var pulse=Math.max(0,(bonusPulseUntil-Date.now())/600);if(clock&&isOrbit(style))drawReactor(ctx,x,y,s*(ring ? .432 : .470),blocks,reactorPartial(),pulse,false);else if(clock)rewardClockMark(ctx,x,y,s*(ring ? .432 : .470),style,rewardBlocks(),pulse,false);else drawBonus(ctx,x,y,s*(ring ? .432 : .470),visualStars,pulse);if(pulse&&!bonusFrame&&window.requestAnimationFrame)bonusFrame=window.requestAnimationFrame(function(){bonusFrame=0;drawRing();});}
+ if(phone)c.setAttribute("aria-label",Math.round(n.fraction*100)+" percent complete"+(clock?", "+rewardBlocks()*5+" minutes earned"+(style==="pulse"?", "+blocks+" stars today":""):""));
  scheduleFeedback(p.active&&(ring||mode!=="off"));
 }
 function updateProgress(){
@@ -1036,8 +1041,8 @@ function dayTier(stars,goal){if(!stars)return "Fresh day";if(stars>=goal*2)retur
 function rewardVisualTotal(){return rewardState?rewardTotals().today:counts().extra;}
 function updateRewardUI(){
  if(!rewardState)return;var totals=rewardTotals(),rank=rankFor(totals.total),momentum=momentumTotals(),goal=dailyGoal(momentum),free=rewardState.free;
- $("rankWatch").textContent="◆ "+rank.name+" · "+momentum.today*5+"m";$("rankWatch").style.color=rank.color;
- $("rankPhone").querySelector("strong").textContent="◆ "+rank.name;$("rankPhone").querySelector("strong").style.color=rank.color;$("rankPhone").querySelector("small").textContent=momentum.today*5+" min today";
+ $("rankWatch").textContent="◆ "+rank.name+" · "+(rewardStyle(watchDisplay)==="pulse"?orbitBlocks("pulse",momentum.today,totals.today)+"★":momentum.today*5+"m");$("rankWatch").style.color=rank.color;
+ $("rankPhone").querySelector("strong").textContent="◆ "+rank.name;$("rankPhone").querySelector("strong").style.color=rank.color;$("rankPhone").querySelector("small").textContent=momentum.today*5+" min today"+(rewardStyle(phoneDisplay)==="pulse"?" · "+orbitBlocks("pulse",momentum.today,totals.today)+" ★":"");
  $("freeWatch").textContent=free.start?"▶":"◷";$("freePhone").textContent=free.start?"▶ Work timer · "+formatWork(freeElapsed(Date.now())):"◷ Free work timer";
  var activeDisplay=phone?phoneDisplay:watchDisplay,reactor=isOrbit(rewardStyle(activeDisplay)),visual=totals.today;if(visual!==bonusPrevious||momentum.today!==bonusPreviousBlocks){var glow=bonusPrevious>=0&&(visual>bonusPrevious||momentum.today>bonusPreviousBlocks);bonusPrevious=visual;bonusPreviousBlocks=momentum.today;if(glow)bonusPulseUntil=Date.now()+600;if(phone){renderPhoneBonus(visual,glow);drawRing();}else{drawRing();scheduleWatchFit();}}
  if(reactor&&activeDisplay.reward!==false&&!flowOpen)drawRing();
@@ -1057,11 +1062,12 @@ function updateRewardUI(){
  if(tiles.innerHTML!==html)tiles.innerHTML=html;
  rankPanel.querySelector(".momentumMilestones").textContent=reactor?Math.floor(momentum.today/12)+" reactor"+(Math.floor(momentum.today/12)===1?"":"s")+" · "+Math.floor(momentum.today/3)+" links · "+Math.max(0,totals.today-momentum.today)+" bonus ★":(Math.floor(momentum.today/12)?Math.floor(momentum.today/12)+" ◆ hours · ":"")+Math.floor(momentum.today/3)+" ★ · "+Math.floor(momentum.today/6)+" ◇";
  if(pulseMode()){
- rankPanel.querySelector(".rankToday").textContent=momentum.today*5+" min today";
- rankPanel.querySelector(".momentumMilestones").textContent=Math.floor(momentum.today/12)+" full hours · "+momentum.today%12+"/12 blocks";
+ var charge=orbitBlocks("pulse",momentum.today,totals.today),bonus=Math.max(0,totals.today-momentum.today);
+ rankPanel.querySelector(".rankToday").textContent=momentum.today*5+" min"+(bonus?" · +"+bonus+" bonus ★":" today");
+ rankPanel.querySelector(".momentumMilestones").textContent=Math.floor(charge/12)+" reactors · "+charge%12+"/12 ★";
  rankPanel.querySelector("h2").style.color=rank.color;
  }else rankPanel.querySelector("h2").style.color="";
- if(reactor)paintRankReactor(momentum.today,totals.total);
+ if(reactor)paintRankReactor(orbitBlocks(rewardStyle(activeDisplay),momentum.today,totals.today),totals.total);
  rankPanel.querySelector(".rankStatus").textContent=rewardState.queue.length?"Saved locally · syncing":"No lost XP · no missed-day penalty";
 }
 function rewardSync(){
@@ -1128,7 +1134,7 @@ function paintFlowRewards(){
  var display=phone?phoneDisplay:watchDisplay,style=rewardStyle(display),c=flowHost.querySelector(".flowRewards");if(!c)return;
  var on=display.reward!==false&&display.flowRewards!==false;c.hidden=!on;if(!on)return;
  var w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
- var blocks=rewardBlocks(),n=rewardVisualTotal(),pulse=Math.max(0,(bonusPulseUntil-Date.now())/600),d=Math.min(window.devicePixelRatio||1,2),k=[w,h,d,style,blocks,n,isOrbit(style)?Math.floor(reactorPartial()*300):0,style==="pulse"&&pulseActive()?Math.floor(Date.now()/100):0,pulse>0?Math.round(pulse*8):0].join(":");if(k===flowRewardKey)return;flowRewardKey=k;
+ var n=rewardVisualTotal(),blocks=orbitBlocks(style,rewardBlocks(),n),pulse=Math.max(0,(bonusPulseUntil-Date.now())/600),d=Math.min(window.devicePixelRatio||1,2),k=[w,h,d,style,blocks,n,isOrbit(style)?Math.floor(reactorPartial()*300):0,style==="pulse"&&pulseActive()?Math.floor(Date.now()/100):0,pulse>0?Math.round(pulse*8):0].join(":");if(k===flowRewardKey)return;flowRewardKey=k;
  var cw=Math.round(w*d),ch=Math.round(h*d);if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;var ctx=c.getContext("2d");if(!ctx)return;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  var r=Math.min(w,h)*.47;if(style==="legacy")drawBonus(ctx,w/2,h/2,r,n,pulse);else if(isOrbit(style))drawReactor(ctx,w/2,h/2,r,blocks,reactorPartial(),pulse,true);else rewardClockMark(ctx,w/2,h/2,r,style,blocks,pulse,true);
 }
@@ -1464,7 +1470,7 @@ function refreshPulseTicker(){
  var enabled=pulseMode()&&pulseActive()&&!flowOpen&&(rankPanelOpen||((phone?phoneDisplay:watchDisplay).reward!==false&&!timerTaskId&&!displayOpen));
  if(!enabled&&pulseTicker){clearInterval(pulseTicker);pulseTicker=0;}
  if(enabled&&!pulseTicker)pulseTicker=setInterval(function(){if(!pulseMode()||!pulseActive()||flowOpen){refreshPulseTicker();return;}
- if(rankPanelOpen)paintRankReactor(rewardBlocks(),rewardTotals().total);
+ if(rankPanelOpen)paintRankReactor(pulseBlocks(),rewardTotals().total);
  else if((phone?phoneDisplay:watchDisplay).reward!==false&&!timerTaskId&&!displayOpen)drawRing();
 },100);
 }
