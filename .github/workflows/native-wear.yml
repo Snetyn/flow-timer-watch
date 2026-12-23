@@ -1,0 +1,39 @@
+name: Build native Wear OS preview
+on:
+  push:
+    branches: [wearos-apk-test]
+    paths: ['native-wear/**', '.github/workflows/native-wear.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and sign preview APK
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BT="$SDK/build-tools/36.0.0"
+          ANDROID="$SDK/platforms/android-36/android.jar"
+          test -f "$ANDROID"
+          mkdir -p build/classes build/dex build/assets
+          cp native-wear/engine.js build/assets/engine.js
+          curl --fail --retry 3 -L https://repo.maven.apache.org/maven2/org/mozilla/rhino/1.7.15/rhino-1.7.15.jar -o build/rhino.jar
+          javac -source 8 -target 8 -cp "$ANDROID:build/rhino.jar" -d build/classes native-wear/MainActivity.java
+          jar cf build/classes.jar -C build/classes .
+          "$BT/d8" --min-api 30 --lib "$ANDROID" --output build/dex build/classes.jar build/rhino.jar
+          "$BT/aapt2" link -I "$ANDROID" --manifest native-wear/AndroidManifest.xml -A build/assets -o build/unsigned.apk
+          (cd build/dex && zip -j ../unsigned.apk classes*.dex)
+          "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
+          keytool -genkeypair -keystore build/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Flow Suite test build"
+          "$BT/apksigner" sign --ks build/debug.keystore --ks-pass pass:android --key-pass pass:android --out build/FlowSuite-preview.apk build/aligned.apk
+          "$BT/apksigner" verify --verbose build/FlowSuite-preview.apk
+          "$BT/aapt2" dump badging build/FlowSuite-preview.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlowSuite-preview
+          path: build/FlowSuite-preview.apk
+          if-no-files-found: error
