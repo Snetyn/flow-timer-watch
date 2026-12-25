@@ -712,6 +712,80 @@ body.list-large .liveItem .taskTimerOpen{padding:14px 10px;font-size:20px}
 .view-mirror .ttGoals,.view-mirror .ttMainActions,.view-mirror .ttFlow,.view-mirror .ttReset{display:none!important}
 .view-mirror .ttNavActions{justify-content:center}
 .view-mirror .ttBack{min-width:80px}
+
+/* V36: compact phone home. Watch and Classic phone styles remain independent. */
+html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{display:none!important}
+.compact-phone #phoneBonus:empty,.compact-phone #studioSyncView{display:none!important}
+#compactSummaryTop,#compactSummaryDetails,#phoneEditorFields{display:contents}
+#compactPairSlot:empty,#compactProgressSlot:empty,#compactRankSlot:empty{display:none}
+.compact-phone .phone{padding:16px 14px 12px;max-width:620px;overflow:visible}
+.compact-phone .phone>h1,.compact-phone #phoneIntro,.compact-phone #focusPhoneLaunch,.compact-phone #phoneRewardCard,.compact-phone #phoneDisplayPanel:not(.phone-settings-overlay){display:none!important}
+.compact-phone #compactHeader{display:flex;align-items:center;justify-content:space-between;margin:0 0 13px;font-size:23px;font-weight:700;letter-spacing:-.8px;line-height:1}
+.compact-phone #compactHeaderSettings{display:none}
+.compact-phone .phone .summary{padding:12px;border-radius:15px;margin:0 0 10px;background:#142522}
+.compact-phone #compactSummaryTop{display:flex;align-items:center;gap:12px;min-width:0}
+.compact-phone #compactSummaryDetails{display:flex;flex-direction:column;flex:1;min-width:0;gap:5px}
+.compact-phone #compactSummaryDetails:empty{display:none}
+.compact-phone #phoneProgressCircle{flex:0 0 68px;width:68px;height:68px;margin:0}
+.compact-phone #rankPhone{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;width:100%;margin:0;padding:4px 0;background:none;color:#edf5f2;text-align:left;min-height:32px;font-size:14px;line-height:1.2}
+.compact-phone #rankPhone strong{font-size:15px}
+.compact-phone #rankPhone small{font-size:11px;color:#a6b8b6;font-weight:500;white-space:nowrap}
+.compact-phone #phoneSummary .summaryLine{font-size:12px;margin:0;gap:7px;line-height:1.15}
+.compact-phone #phoneSummary .summaryLine strong{font-size:14px}
+.compact-phone #phoneSummary .meter{height:5px}
+.compact-phone #phoneSummary .extraRow{gap:7px;margin:9px 0 0;padding-top:8px;border-top:1px solid #2a433b}
+.compact-phone #phoneSummary .extraRow button{padding:5px 10px;min-height:34px;font-size:12px;border-radius:9px}
+.compact-phone #phoneSummary .extraCount{font-size:12px;margin:0;min-width:0;background:none;border:0;padding:4px 2px;color:#d9cffc;flex:1;text-align:left}
+.compact-phone #phoneSummary .bonusReward{font-size:11px;justify-content:flex-start;min-height:0;margin:6px 0 0;gap:4px;line-height:1.3}
+.compact-phone #phoneSummary .bonusReward span{font-size:16px}
+.compact-phone #compactActions{display:flex;gap:8px;margin:0 0 19px}
+.compact-phone #compactActions:empty,.compact-phone #compactActions[hidden]{display:none}
+.compact-phone #compactActions button{flex:1;min-width:0;min-height:42px;width:auto;margin:0;padding:8px 7px;font-size:13px;border-radius:11px;background:#1a322d;color:#d5eee3;border:1px solid #3b574e}
+.compact-phone #compactActions #assistantPhone{background:#1b342e;color:#a5ebcb}
+.compact-phone .liveList{margin:0}
+.compact-phone .liveHead{gap:8px;margin-bottom:8px;min-height:20px}
+.compact-phone .liveHead h2{font-size:17px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.compact-phone .syncInfo{margin-left:auto;font-size:11px;white-space:nowrap}
+.compact-phone .organizeHint{display:none}
+.compact-phone #compactListToolbar{display:flex;gap:7px;align-items:center;margin-bottom:9px}
+.compact-phone #compactEdit{flex:1;min-height:42px;padding:8px 12px;text-align:left;font-size:14px;background:#8cebc2;color:#123629;border-radius:10px}
+.compact-phone #compactListMenu{min-height:42px;width:46px;padding:5px;background:#19302b;border:1px solid #36554a;font-size:25px;line-height:1;color:#c5eadc}
+.compact-phone .liveEmpty{padding:14px 6px;font-size:14px;color:#9eb0aa}
+.compact-phone .pair{margin:0 0 12px;padding:12px}
+.compact-phone .pair label{margin:0 0 7px}
+.compact-phone #phoneStatus{min-height:0;line-height:1.4;margin:8px 0;font-size:12px;overflow-wrap:anywhere}
+.compact-phone #phoneStatus:empty{display:none}
+.compact-phone #phoneQuickNav{z-index:12;padding:6px 8px max(6px,env(safe-area-inset-bottom));gap:4px;background:#0d1d21;border-color:#263e3e}
+.compact-phone #phoneQuickNav button{border:0;border-radius:9px;min-height:42px;padding:7px 4px;background:transparent;color:#a5bdb6;font-size:13px}
+.compact-phone #phoneQuickNav button[aria-current="page"]{background:#284e42;color:#9ef2cd}
+.compact-phone body.quick-phone{padding-bottom:64px}
+.compact-phone #phoneFocus{bottom:calc(55px + env(safe-area-inset-bottom,0px))}
+.compact-phone #phoneFocus .focusNav{display:none!important}
+.compactSheet{position:fixed;inset:0;z-index:240;display:flex;align-items:flex-end;justify-content:center;background:#03090bd9;padding:12px 8px 0;overflow:hidden}
+.compactSheetBody{display:flex;flex-direction:column;max-height:calc(100% - 8px);width:100%;max-width:600px;background:#11201f;color:#edf5f2;border:1px solid #37534c;border-radius:20px 20px 0 0;box-shadow:0 -10px 60px #0006;overflow:hidden}
+.compactSheetBody header{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding:14px 16px 10px;border-bottom:1px solid #2d403c}
+.compactSheetBody header h2{font-size:19px;margin:0}
+.phone .compactSheet .compactClose{width:42px;height:42px;min-height:42px;padding:0;background:#253833;color:#d7e9df;border-radius:50%;font-size:25px;font-weight:400}
+.compactSheetContent{padding:12px 16px max(18px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.phone .compactSheet .compactSettingRow,.phone .compactSheet #watchSetupLaunch{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;background:#1a302b;color:#e4f0e9;border:1px solid #304a42;border-radius:12px;padding:13px 12px;margin:0 0 8px;font-size:15px}
+.phone .compactSheet #watchSetupLaunch strong{font-size:15px}
+.phone .compactSheet #watchSetupLaunch .setupLaunchIcon{display:none}
+.phone .compactSheet .compactSettingRow small,.phone .compactSheet #watchSetupLaunch small{display:block;color:#a6b8b6;font-size:12px;font-weight:400;margin-top:3px}
+.phone .compactSheet .compactSettingRow b{font-size:20px;color:#9ae6c7}
+.phone .compactSheet #phoneSyncView{margin:0 0 8px;min-height:44px;font-size:14px}
+.phone .compactSheet .compactVersion{margin:10px 0 0;font-size:11px;color:#829994}
+.phone .compactSheet .link{margin:12px 0 6px}
+.phone .compactSheet .editorHeading{display:none}
+.phone .compactSheet label{margin:8px 0 5px}
+.phone .compactSheet input,.phone .compactSheet textarea{padding:10px 12px}
+.phone .compactSheet textarea{min-height:138px;max-height:42vh}
+.phone .compactSheet .primary{margin:12px 0 7px;padding:12px}
+.phone .compactSheet .secondary{margin:0 0 8px;padding:12px;font-size:14px}
+.phone .compactSheet #clearCheckedPhone{margin-top:0}
+.phone .compactSheet .compactHelp{font-size:12px;line-height:1.5;margin:12px 0 0}
+.phone .compactSheet .resetConfirm p{font-size:13px}
+@media(min-width:650px){.compactSheet{align-items:center;padding:20px}.compactSheetBody{border-radius:20px;max-height:90%;}}
+
 </style>
 </head>
 <body>
@@ -728,7 +802,7 @@ body.list-large .liveItem .taskTimerOpen{padding:14px 10px;font-size:20px}
 <div id="watchFocusListHead" class="focusListHead" hidden></div><div id="watchTasks" class="list"></div><section id="watchFocus" class="focusPanel" aria-label="Now" hidden></section>
 <div class="footer" id="watchFooter"><div class="footerActions" id="watchActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 <section id="watchDisplayPanel" aria-label="Display settings" hidden>
-<div class="panelSettingsHead"><select id="watchPanelSelect" aria-label="Settings panel"></select><span>V35</span></div><div id="watchGeneralTools"><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
+<div class="panelSettingsHead"><select id="watchPanelSelect" aria-label="Settings panel"></select><span>V36</span></div><div id="watchGeneralTools"><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
 <div class="displayPresets"><button id="watchMinimal" type="button">List only</button><button id="watchShowAll" type="button">Show all</button></div></div><button id="watchOrganize" type="button" hidden>Organize tasks</button>
 <div class="displayOptions" id="watchDisplayOptions"></div>
 <button id="closeWatchDisplay" type="button">Done</button>
@@ -739,28 +813,32 @@ body.list-large .liveItem .taskTimerOpen{padding:14px 10px;font-size:20px}
 </main>
 <main class="phone">
 <h1>Flow Checklist</h1>
-<p>Send a checklist to your watch. Enter one task on each line.</p>
-<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v35</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" hidden>Done</button></div><div id="phoneDisplayOptions"></div></details>
-<button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
+<p id="phoneIntro">Send a checklist to your watch. Enter one task on each line.</p>
+<div id="compactHeader" class="compact-only"><span>Flow</span></div><div id="compactPairSlot"></div><div id="compactProgressSlot"></div><div id="compactActions" class="compact-only"></div>
+<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v36</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" hidden>Done</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
+<button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
 <input id="pairToken" autocomplete="off" placeholder="Paste pairing key">
 <button id="pairButton" type="button">Connect</button>
 </div>
-<section class="liveList"><div class="liveHead"><h2 id="phoneListTitle">Current checklist</h2><span id="phoneSyncInfo" class="syncInfo" role="status">Connecting…</span></div><p class="organizeHint">Tap name for timer · tap circle to check · drag ≡ to reorder · swipe left to delete</p><div id="phoneTasks"></div><button id="clearCheckedPhone" class="secondary" type="button" disabled>Clear checked items</button><div id="phoneCheckedConfirm" class="resetConfirm" hidden><p>Remove the checked tasks? Unfinished tasks and extra accomplishments will stay.</p><button id="confirmPhoneChecked" type="button">Clear checked</button><button id="cancelPhoneChecked" type="button">Cancel</button></div></section>
-<h2 class="editorHeading">Edit list</h2>
+<section class="liveList"><div class="liveHead"><h2 id="phoneListTitle">Current checklist</h2><span id="phoneSyncInfo" class="syncInfo" role="status">Connecting…</span></div><p class="organizeHint">Tap name for timer · tap circle to check · drag ≡ to reorder · swipe left to delete</p><div id="compactListToolbar" class="compact-only"><button id="compactEdit" type="button">＋ Add / edit</button><button id="compactListMenu" type="button" aria-label="List actions">···</button></div><div id="phoneTasks"></div><button id="clearCheckedPhone" class="secondary" type="button" disabled>Clear checked items</button><div id="phoneCheckedConfirm" class="resetConfirm" hidden><p>Remove the checked tasks? Unfinished tasks and extra accomplishments will stay.</p><button id="confirmPhoneChecked" type="button">Clear checked</button><button id="cancelPhoneChecked" type="button">Cancel</button></div></section>
+<div id="phoneEditorFields"><h2 class="editorHeading">Edit list</h2>
 <label for="title">List name</label>
 <input id="title" maxlength="60" placeholder="Today's tasks">
 <label for="tasks">Tasks</label>
 <textarea id="tasks" placeholder="Take out the trash&#10;Pack work bag&#10;Call Mom"></textarea>
 <button id="send" class="primary" type="button">Send to watch</button>
-<button id="load" class="secondary" type="button">Load current checklist</button>
+<button id="load" class="secondary" type="button">Load current checklist</button></div>
 <button id="resetPhone" class="secondary" type="button">Reset completion</button>
 <div id="phoneResetConfirm" class="resetConfirm" hidden><p>Uncheck every task? Your list will stay.</p><button id="confirmPhoneReset" type="button">Reset all</button><button id="cancelPhoneReset" type="button">Cancel</button></div>
 <button id="clearPhone" class="secondary" type="button">Clear list</button>
 <div id="phoneClearConfirm" class="resetConfirm" hidden><p>Delete all tasks from the synced list and the editor? The list name will stay.</p><button id="confirmPhoneClear" type="button">Delete all</button><button id="cancelPhoneClear" type="button">Cancel</button></div>
-<div id="phoneStatus" class="status"></div>
+<div id="phoneStatus" class="status" role="status"></div>
 <a id="watchLink" class="link" hidden>Watch pairing link</a>
+<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone display<small>Appearance and controls by panel</small></span><b>›</b></button><div id="compactStudioSlot"></div><div id="compactSyncSlot"></div><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v36</p></div></div></section>
+<section id="compactEditorSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactEditorTitle" hidden><div class="compactSheetBody"><header><h2 id="compactEditorTitle">Edit checklist</h2><button class="compactClose" type="button" aria-label="Close editor">×</button></header><div class="compactSheetContent"><div id="compactEditorSlot"></div><div id="compactEditorFeedback"></div></div></div></section>
+<section id="compactActionsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactActionsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactActionsTitle">List actions</h2><button class="compactClose" type="button" aria-label="Close list actions">×</button></header><div class="compactSheetContent"><div id="compactListActionsSlot"></div><div id="compactActionsFeedback"></div><p class="compactHelp">Tap a name to time it, a circle to check it. Drag the handle to reorder; swipe left to delete.</p></div></div></section>
 <section id="phoneChecklistFlow" class="checklistFlow" role="dialog" aria-modal="true" aria-label="Flow visual timer. Hold to return." tabindex="0" hidden><div class="flowLiquid"></div><canvas class="flowRewards" aria-hidden="true"></canvas><div class="flowHint">Hold to return</div></section>
 <section id="phoneAssistant" class="assistantPanel" role="dialog" aria-modal="true" aria-label="Flow Assistant" hidden></section><section id="phoneRoutines" class="routinePanel" role="dialog" aria-modal="true" aria-label="Daily routines" hidden></section><nav class="quickNav" id="phoneQuickNav" aria-label="Quick navigation"><button class="qList" type="button">List</button><button class="qNext" type="button">Next</button><button class="qDaily" type="button">Daily</button><button class="qMore" type="button">Settings</button></nav><section id="phoneRankPanel" class="rankPanel" role="dialog" aria-modal="true" aria-label="Rank" hidden></section>
 <section id="watchSetupPanel" role="dialog" aria-modal="true" aria-label="Watch Studio" hidden>
@@ -1277,7 +1355,7 @@ function drawBonus(ctx,x,y,r,n,pulse){
 function renderPhoneBonus(n,animate){
   var el=$("phoneBonus");el.hidden=phoneDisplay.reward===false;el.setAttribute("aria-label",n+" stars earned today");
   var style=rewardStyle(phoneDisplay),tokens=bonusTokens(n);el.innerHTML="";
- if(style!=="legacy"){var timed=rewardBlocks(),blocks=orbitBlocks(style,timed,n),minutes=timed*5,extra=Math.max(0,n-timed);el.className="bonusReward"+(animate?" bonusPop":"");el.textContent=minutes+" min earned"+(blocks>=12?" · "+Math.floor(blocks/12)+(isOrbit(style)?" reactor":" complete clock")+(blocks>=24?"s":""):"")+(extra?" · "+extra+" bonus ★":"");el.setAttribute("aria-label",el.textContent);return;}
+ if(style!=="legacy"){var timed=rewardBlocks(),blocks=orbitBlocks(style,timed,n),minutes=timed*5,extra=Math.max(0,n-timed);el.className="bonusReward"+(animate?" bonusPop":"");el.textContent=(compactPhone()&&phoneDisplay.rank!==false?(blocks>=12||extra?"":" "):minutes+" min earned")+(blocks>=12?" · "+Math.floor(blocks/12)+(isOrbit(style)?" reactor":" complete clock")+(blocks>=24?"s":""):"")+(extra?" · "+extra+" bonus ★":"");if(compactPhone()&&phoneDisplay.rank!==false)el.textContent=el.textContent.replace(/^\s*·\s*/,"").trim();el.setAttribute("aria-label",el.textContent);return;}
   if(!tokens.length){el.className="bonusReward emptyBonus";el.textContent="Earn stars with extra tasks or free work";return;}
   el.className="bonusReward"+(animate?" bonusPop":"");
   tokens.forEach(function(type){var e=document.createElement("span");e.className=type==="royal"?"bonusRoyal":type==="gem"?"bonusGem":"bonusStar";e.textContent=type==="star"?"✦":"◆";e.setAttribute("aria-hidden","true");el.appendChild(e);});
@@ -1290,7 +1368,7 @@ function applyPhoneDisplay(){
   $("extraPhone").parentNode.hidden=phoneDisplay.extraAdd===false&&phoneDisplay.extraCount===false&&phoneDisplay.extraUndo===false;
   $("phoneBonus").hidden=phoneDisplay.reward===false;$("resetPhone").hidden=phoneDisplay.reset===false;$("clearPhone").hidden=phoneDisplay.clear===false;$("clearCheckedPhone").hidden=phoneDisplay.checked===false;$("load").hidden=phoneDisplay.sync===false;$("phoneListTitle").hidden=phoneDisplay.title===false;$("phoneSyncInfo").hidden=phoneDisplay.status===false;
   var graphic=phoneDisplay.ring===true||fillMode(phoneDisplay)!=="off"||(phoneDisplay.reward!==false&&rewardStyle(phoneDisplay)!=="legacy");$("phoneProgressCircle").hidden=!graphic;
-  $("phoneSummary").hidden=!graphic&&phoneDisplay.progress===false&&phoneDisplay.reward===false&&$("extraPhone").parentNode.hidden;
+  $("phoneSummary").hidden=!graphic&&phoneDisplay.progress===false&&phoneDisplay.reward===false&&$("extraPhone").parentNode.hidden&&!(compactPhone()&&phoneDisplay.rank!==false);compactUpdate();
 }
 function drawRing(){
  var c=$(phone?"phoneProgressCircle":"progressRing"),w=c.clientWidth,h=c.clientHeight;if(!w||!h||!c.getContext)return;
@@ -1869,12 +1947,13 @@ if(!validToken(token)){status("Pair first.");return;}
 setPhoneBusy(true);status("Sending…");
 flushPending().then(function(){return endpoint("flow_checklist_get",{});}).then(function(latest){
 var old=planned(latest),extra=extras(latest);
+if(compactPhone()&&((latest.title||"Checklist")!==baselineTitle||old.map(function(t){return t.text;}).join("\n")!==baselineTasks))throw new Error("The list changed on another device. Reload before saving to avoid overwriting it.");
 if(lines.length+extra.length>50)throw new Error("List and extra accomplishments exceed 50. Reset completion first.");
 var tasks=lines.map(function(text){for(var i=0;i<old.length;i++){if(old[i].text===text)return old.splice(i,1)[0];}return {id:newId(),text:text,done:false};});
 return endpoint("flow_checklist_put",{p_title:title,p_tasks:tasks.concat(extra)});
-}).then(function(result){state=result;applyPending();baselineTitle=originalTitle;baselineTasks=originalTasks;phoneRender(false);syncStatus("Synced");status("Sent. Your watch will receive it on its next sync.");},function(e){status(e.message);}).then(function(){setPhoneBusy(false);});
+}).then(function(result){state=result;applyPending();baselineTitle=originalTitle;baselineTasks=originalTasks;phoneRender(false);syncStatus("Synced");status(compactPhone()?"Saved · synced":"Sent. Your watch will receive it on its next sync.");if(compactPhone()&&compactSheet==="compactEditorSheet"&&!hasDraft())compactCloseSheet(true);},function(e){status(e.message);}).then(function(){setPhoneBusy(false);});
 }
-function updatePhoneControls(){["send","load","resetPhone","confirmPhoneReset","clearPhone","confirmPhoneClear","pairButton","confirmPhoneChecked"].forEach(function(id){$(id).disabled=phoneBusy||busy;});$("clearCheckedPhone").disabled=phoneBusy||busy||!counts().done;}
+function updatePhoneControls(){["send","load","resetPhone","confirmPhoneReset","clearPhone","confirmPhoneClear","pairButton","confirmPhoneChecked"].forEach(function(id){$(id).disabled=phoneBusy||busy;});$("clearCheckedPhone").disabled=phoneBusy||busy||!counts().done;compactUpdate();}
 function setPhoneBusy(value){phoneBusy=value;updatePhoneControls();phoneLive();}
 function resetPhone(){
 if(phoneBusy||busy)return;
@@ -1938,7 +2017,7 @@ function drawPhoneDisplayOptions(){
  var choices=flowOptionList(f[0]);if(choices){addSelect(p,f[1],choices,flowSetting(phoneDisplay,f[0]),function(v){phoneDisplay[f[0]]=v;refreshPhone();});return;}
  if(f[0]==="centerFill"){addSelect(p,f[1],modeOptions,fillMode(phoneDisplay),function(v){phoneDisplay.centerFill=v;refreshPhone();});return;}
  if(true){
- var label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");label.className="displayLine";span.textContent=f[1];input.type="checkbox";input.checked=f[0]==="focusMode"?phoneDisplay.focusMode===true:f[0]==="ring"?phoneDisplay.ring===true:phoneDisplay[f[0]]!==false;input.onchange=function(){if(f[0]==="focusMode"){focusSetMode(input.checked);return;}phoneDisplay[f[0]]=input.checked;refreshPhone();};label.appendChild(span);label.appendChild(input);p.appendChild(label);}
+ var label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");label.className="displayLine";span.textContent=f[1]+(f[0]==="quickNav"&&compactPhone()?" (Classic layout)":"");input.type="checkbox";input.checked=f[0]==="focusMode"?phoneDisplay.focusMode===true:f[0]==="ring"?phoneDisplay.ring===true:phoneDisplay[f[0]]!==false;input.onchange=function(){if(f[0]==="focusMode"){focusSetMode(input.checked);return;}phoneDisplay[f[0]]=input.checked;refreshPhone();};label.appendChild(span);label.appendChild(input);p.appendChild(label);}
  });drawSetupControls();
 }
 function sendDisplay(){
@@ -2058,7 +2137,7 @@ function routineDue(r){return !!(routineToday(r)&&r.reminder&&routineData.day&&r
 function routineDueCount(){routineLoadCache();return routineData.routines.filter(routineDue).length;}
 function quickNavVisible(){
  if(focusEnabled())return true;
- if(phone)return phoneDisplay.quickNav!==false;
+ if(phone)return compactPhone()||phoneDisplay.quickNav!==false;
  if(typeof watchDisplay.quickNav==='boolean')return watchDisplay.quickNav;
  return !(watchDisplay.settings===false&&watchDisplay.assistant===false&&watchDisplay.title===false&&watchDisplay.progress===false);
 }
@@ -2068,7 +2147,7 @@ function applyQuickNav(){
  if(phone)document.body.classList.toggle('quick-phone',!n.hidden);
  else $('watchScreen').classList.toggle('quick-nav-on',!n.hidden);
  var due=routineDueCount(),b=n.querySelector('.qDaily');
- b.textContent=due?'Daily '+due:'Daily';b.setAttribute('aria-label',due?due+' daily routines due':'Daily routines');updateFocusNow();
+ b.textContent=due?'Daily '+due:'Daily';b.setAttribute('aria-label',due?due+' daily routines due':'Daily routines');compactNav();updateFocusNow();
 }
 function routineStatus(message){routineNotice=message||'';if(routineOpen)re('routineStatus').textContent=routineNotice;}
 function routineRequest(action,data){
@@ -2185,9 +2264,9 @@ function initWatchPreview(){
    flowPrefs=getFlowPrefs();flowHost.hidden=false;flowPaint(.58);flowHost.querySelector('.flowHint').textContent='Hold to return';paintFlowRewards(.58,false);
   }
  }
- window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin||!e.data||e.data.type!=='checklist-preview-v35')return;show(e.data);});
+ window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin||!e.data||e.data.type!=='checklist-preview-v36')return;show(e.data);});
  window.addEventListener('resize',fitWatchViewport);fitWatchViewport();
- if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v35'},location.origin);
+ if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v36'},location.origin);
 }
 var setupOpen=false,setupTab='general',setupView='list',setupCompare='draft',setupSample=false,setupBase={},setupConfirmed=false,setupOwner='',setupSnapshotBusy=false,setupReportBusy=false,setupReportedFingerprint='',setupFrameReady=false;
 var PANEL_KEYS={
@@ -2317,7 +2396,7 @@ function setupPreview(){
  var frame=$('watchPreviewFrame'),sample=setupSample||!planned(state).length,settings=setupCompare==='current'?setupResolved(setupBase):setupEffective();
  var tasks=sample?[{id:'p1',text:'Morning walk',done:false,routine_category:'Health'},{id:'p2',text:'Tidy the living room',done:false,routine_category:'Home',priority:true},{id:'p3',text:'Read 5 minutes',done:false,routine_category:'Learning'},{id:'p4',text:'Pack work bag',done:true,routine_category:'Work'},{id:'p5',text:'Water the plants',done:true,routine_category:'Home'},{id:'e87ac0de-preview',text:'Extra accomplishment',done:true}]:state.tasks;
  var totals=rewardState?rewardTotals():{total:0,today:0},mom=rewardState?momentumTotals():{today:0};
- frame.contentWindow.postMessage({type:'checklist-preview-v35',settings:settings,title:sample?'Today':state.title,tasks:tasks,view:setupView,total:sample?74:totals.total,today:sample?8:totals.today,blocks:sample?6:mom.today,routines:sample?null:routineData},location.origin);
+ frame.contentWindow.postMessage({type:'checklist-preview-v36',settings:settings,title:sample?'Today':state.title,tasks:tasks,view:setupView,total:sample?74:totals.total,today:sample?8:totals.today,blocks:sample?6:mom.today,routines:sample?null:routineData},location.origin);
 }
 function drawSetupControls(){
  if(!phone)return;
@@ -2369,7 +2448,7 @@ function initWatchSetup(){
  Array.prototype.forEach.call($('setupPresets').querySelectorAll('button[data-preset]'),function(b){b.onclick=function(){setupPreset(b.getAttribute('data-preset'));};});
  $('setupSaveBackup').onclick=function(){write(setupStorageKey('backup'),setupResolved(setupBase));phoneDisplayStatus('Current look saved');drawSetupControls();};
  $('setupRestore').onclick=function(){setupPreset('backup');};
- window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===$('watchPreviewFrame').contentWindow&&e.data&&e.data.type==='checklist-preview-ready-v35'){setupFrameReady=true;setupPreview();}});
+ window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===$('watchPreviewFrame').contentWindow&&e.data&&e.data.type==='checklist-preview-ready-v36'){setupFrameReady=true;setupPreview();}});
  setInterval(function(){if(setupOpen&&!document.hidden)setupRefresh();},5000);
  window.addEventListener('online',setupRefresh);
 }
@@ -2384,7 +2463,7 @@ function fe(cls){return focusHost().querySelector('.'+cls);}
 function focusSessionLoad(){
  if(focusSessionOwner===token)return;
  focusSessionOwner=token;focusSession=read('flowFocusSession-v1:'+token,null);
- focusSkipped={};focusStuck=false;focusDoneOpen=false;focusPage='now';focusLastKey='';
+ focusSkipped={};focusStuck=false;focusDoneOpen=false;focusPage=compactPhone()?'list':'now';focusLastKey='';
 }
 function focusSessionSave(){write('flowFocusSession-v1:'+token,focusSession);}
 function focusActiveId(){
@@ -2440,7 +2519,7 @@ function focusApply(){
  var on=focusEnabled(),host=focusHost();
  host.hidden=(!on&&!viewNowOverride)||focusPage!=='now'||!validToken(token);
  if(!phone){$('watchScreen').classList.toggle('focus-mode',on&&validToken(token));$('watchFocusListHead').hidden=!on||!validToken(token)||!panelOn(watchDisplay,'listSummary')||panelOn(watchDisplay,'listFocusHud');$('watchScreen').classList.toggle('list-full-hud',panelOn(watchDisplay,'listFocusHud'));$('watchFocusToggle').textContent=on?'Use Classic mode':'Use Focus mode';$('watchQuickNav').querySelector('.qList').hidden=!on;$('watchQuickNav').querySelector('.qNext').textContent=on?'Now':'Next';}
- else{$('focusPhoneLaunch').textContent=on?'Open Focus · Now':'Try Focus mode';$('phoneQuickNav').querySelector('.qNext').textContent=on?'Now':'Next';}
+ else{$('focusPhoneLaunch').textContent=on?'Open Focus · Now':'Try Focus mode';$('phoneQuickNav').querySelector('.qNext').textContent=on?'Now':'Next';compactNav();}
  updateFocusNow();
 }
 function focusSetMode(on){
@@ -2451,7 +2530,7 @@ function focusSetMode(on){
 }
 function focusShow(page){
  focusSessionLoad();if(page!=='now')viewNowOverride=false;focusPage=page;focusStuck=false;focusLastKey='';
- focusApply();if(phone){if(page==='list'){phoneLive();document.querySelector('.liveList').scrollIntoView();}}else render();
+ focusApply();if(phone){if(page==='list'){phoneLive();if(compactPhone())window.scrollTo(0,0);else document.querySelector('.liveList').scrollIntoView();}}else render();
 }
 function focusOrderedList(tasks){
  if(!focusEnabled())return tasks;
@@ -2664,7 +2743,7 @@ function viewMirrorShow(v,r){
  viewMirrorPaint();
 }
 function viewProtected(){
- if(setupOpen||displayOpen||phone&&$('phoneDisplayPanel').open||routineEditing||routineBusy||assistantBusy||phoneBusy||clearing||drag||swipe||resetArmed||clearArmed||checkedArmed||organizing)return true;
+ if(setupOpen||displayOpen||phone&&(compactSheet||$('phoneDisplayPanel').open)||routineEditing||routineBusy||assistantBusy||phoneBusy||clearing||drag||swipe||resetArmed||clearArmed||checkedArmed||organizing)return true;
  if(phone&&(!$('phoneResetConfirm').hidden||!$('phoneClearConfirm').hidden||!$('phoneCheckedConfirm').hidden||hasDraft()))return true;
  var a=document.activeElement;return !!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable));
 }
@@ -2729,9 +2808,79 @@ function initViewSync(){
  document.addEventListener('visibilitychange',function(){if(!document.hidden){viewPollAt=0;viewStep();}});
 }
 
+
+/* Compact phone layout: relocate existing live controls, never fork task/reward state. */
+var compactAnchors={},compactSheet='',compactEnabled=false;
+function compactPhone(){return phone&&compactEnabled;}
+function compactMove(el,slot){if(!el||!slot)return;var key=el.id;if(!key)return;if(!compactAnchors[key]){var a=document.createComment('classic '+key);el.parentNode.insertBefore(a,el);compactAnchors[key]=a;}slot.appendChild(el);}
+function compactRestore(id){var a=compactAnchors[id];if(a&&a.parentNode)a.parentNode.insertBefore($(id),a.nextSibling);}
+function compactStatusHome(){compactRestore('phoneStatus');}
+function compactCloseSheet(force){
+ if(!compactSheet)return true;
+ if(phoneBusy&&!force)return false;
+ if(compactSheet==='compactSettingsSheet'&&!compactPhone())['watchSetupLaunch','phoneSyncView','watchLink'].forEach(compactRestore);
+ if(compactSheet==='compactEditorSheet'&&hasDraft()&&!force){
+  if(!window.confirm('Discard unsaved checklist edits?'))return false;
+  phoneRender(true);
+ }
+ if(compactSheet==='compactActionsSheet'){dismissPhoneChecked();$('phoneResetConfirm').hidden=true;$('phoneClearConfirm').hidden=true;}
+ $(compactSheet).hidden=true;compactSheet='';compactStatusHome();return true;
+}
+function compactOpenSheet(id){
+ if(!compactCloseSheet(false))return;
+ compactSheet=id;$(id).hidden=false;
+ if(id==='compactEditorSheet'){compactMove($('phoneStatus'),$('compactEditorFeedback'));$('phoneStatus').textContent='';}
+ else if(id==='compactActionsSheet'){compactMove($('phoneStatus'),$('compactActionsFeedback'));$('phoneStatus').textContent='';}
+ else if(id==='compactSettingsSheet'){
+  $('compactLayoutValue').textContent=compactPhone()?'Compact · switch to Classic':'Classic · switch to Compact';
+  if(!compactPhone())['watchSetupLaunch','phoneSyncView','watchLink'].forEach(function(k){compactMove($(k),$(k==='watchSetupLaunch'?'compactStudioSlot':k==='phoneSyncView'?'compactSyncSlot':'compactLinkSlot'));});
+ }
+}
+function compactSettingsClose(){if(!compactPhone())['watchSetupLaunch','phoneSyncView','watchLink'].forEach(compactRestore);compactCloseSheet(true);}
+function compactLayout(on){
+ compactEnabled=!!on;document.documentElement.classList.toggle('compact-phone',compactEnabled);write('flowPhoneCompact-v1',compactEnabled);
+ var moves=[['pairPanel','compactPairSlot'],['phoneSummary','compactProgressSlot'],['assistantPhone','compactActions'],['freePhone','compactActions'],['rankPhone','compactRankSlot'],['watchSetupLaunch','compactStudioSlot'],['phoneSyncView','compactSyncSlot'],['watchLink','compactLinkSlot'],['phoneEditorFields','compactEditorSlot'],['clearCheckedPhone','compactListActionsSlot'],['phoneCheckedConfirm','compactListActionsSlot'],['resetPhone','compactListActionsSlot'],['phoneResetConfirm','compactListActionsSlot'],['clearPhone','compactListActionsSlot'],['phoneClearConfirm','compactListActionsSlot']];
+ moves.forEach(function(m){if(on)compactMove($(m[0]),$(m[1]));else compactRestore(m[0]);});
+ $('send').textContent=on?'Save & sync':'Send to watch';$('load').textContent=on?'Reload from watch':'Load current checklist';
+ if(on){$('phoneDisplayPanel').open=false;$('phoneDisplayPanel').classList.remove('phone-settings-overlay');}else{$('compactSummaryTop').hidden=false;$('compactSummaryDetails').hidden=false;renderPhoneBonus(rewardVisualTotal(),false);}
+}
+function compactNav(){
+ if(!phone)return;
+ var nav=$('phoneQuickNav'),now=focusReady&&!focusHost().hidden;
+ if(compactPhone()){nav.querySelector('.qNext').textContent='Now';nav.querySelector('.qList').setAttribute('aria-current',now?'false':'page');nav.querySelector('.qNext').setAttribute('aria-current',now?'page':'false');}
+ else {nav.querySelector('.qList').removeAttribute('aria-current');nav.querySelector('.qNext').removeAttribute('aria-current');}
+}
+function compactUpdate(){
+ if(!compactPhone())return;
+ $('compactActions').hidden=$('assistantPhone').hidden&&$('freePhone').hidden;
+ $('compactSummaryTop').hidden=$('phoneProgressCircle').hidden&&$('rankPhone').hidden&&$('phoneCount').parentNode.hidden;
+ $('compactSummaryDetails').hidden=$('rankPhone').hidden&&$('phoneCount').parentNode.hidden;
+ $('compactListMenu').hidden=$('clearCheckedPhone').hidden&&$('resetPhone').hidden&&$('clearPhone').hidden;
+ $('compactEdit').disabled=!validToken(token)||phoneBusy||busy;
+}
+function initCompactPhone(){
+ if(!phone)return;
+ compactLayout(read('flowPhoneCompact-v1',true)!==false);
+ $('compactEdit').onclick=function(){if(validToken(token))compactOpenSheet('compactEditorSheet');};
+ $('compactListMenu').onclick=function(){compactOpenSheet('compactActionsSheet');};
+ ['compactEditorSheet','compactActionsSheet','compactSettingsSheet'].forEach(function(id){
+  $(id).querySelector('.compactClose').onclick=function(){if(id==='compactSettingsSheet')compactSettingsClose();else compactCloseSheet(false);};
+ });
+ $('compactPhoneDisplay').onclick=function(){compactSettingsClose();openPanelSettings('list');};
+ $('watchSetupLaunch').onclick=function(){if(compactSheet==='compactSettingsSheet')compactSettingsClose();openWatchSetup();};
+ $('compactLayoutToggle').onclick=function(){compactSettingsClose();compactLayout(!compactPhone());applyPhoneDisplay();applyQuickNav();phoneLive();focusApply();window.scrollTo(0,0);drawRing();};$('classicReturnCompact').onclick=function(){closePhoneSettings();compactLayout(true);focusShow('list');applyPhoneDisplay();applyQuickNav();drawRing();};
+ var nav=$('phoneQuickNav');
+ nav.querySelector('.qMore').onclick=function(){compactOpenSheet('compactSettingsSheet');};
+ var oldNext=nav.querySelector('.qNext').onclick,oldList=nav.querySelector('.qList').onclick;
+ nav.querySelector('.qNext').onclick=function(){if(!compactPhone()){oldNext();return;}if(!validToken(token)){status('Pair your checklist first.');return;}viewNowOverride=!focusEnabled();focusShow('now');};
+ nav.querySelector('.qList').onclick=function(){if(!compactPhone()){oldList();return;}focusShow('list');};
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&compactSheet){if(compactSheet==='compactSettingsSheet')compactSettingsClose();else compactCloseSheet(false);}});
+ window.addEventListener('resize',drawRing);
+}
+
 if(previewMode){initWatchPreview();return;}
 migratePanelSettings(watchDisplay,false);migratePanelSettings(phoneDisplay,true);write("flowChecklistWatchDisplay-v1",watchDisplay);write("flowChecklistPhoneDisplay-v1",phoneDisplay);
-initTaskTimer();initRewards();initFlow();initAssistant();initRoutines();initWatchSetup();initFocus();
+initTaskTimer();initRewards();initFlow();initAssistant();initRoutines();initWatchSetup();initFocus();initCompactPhone();if(compactPhone()){focusPage="list";focusApply();}
 var pulseTicker;
 function refreshPulseTicker(){
  var enabled=(rankPanelOpen?isPulseStyle(rankVisualStyle()):pulseMode())&&pulseActive()&&!flowOpen&&(rankPanelOpen||((phone?phoneDisplay:watchDisplay).reward!==false&&!timerTaskId&&!displayOpen));
