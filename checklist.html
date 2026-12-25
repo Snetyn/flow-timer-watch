@@ -2104,7 +2104,7 @@ function setupSet(k,v){
 }
 function setupPreset(name){
  var p=setupResolved({}),base=setupCurrent();
- if(name==='focus'){p=setupClone(base);p.focusMode=true;p.focusPrompts=true;setupView='now';
+ if(name==='focus'){setupView='now';setupSet('focusMode',true);setupSet('focusPrompts',true);return;
  }else if(name==='minimal'){
   Object.keys(p).forEach(function(k){if(typeof p[k]==='boolean')p[k]=false;});
   p.ring=true;p.routineIcons=true;p.quickNav=true;p.centerFill='off';p.flowAuto=true;p.focusMode=false;p.focusPrompts=true;
