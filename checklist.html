@@ -941,6 +941,18 @@ html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{disp
 #phoneTaskTimer .customBudgetQuick button,#phoneTaskTimer .customBudgetActions button{min-height:44px;font-size:15px!important}
 @media(max-height:440px){#phoneTaskTimer .customDialCenter{gap:4px}#phoneTaskTimer .customDialCenter .customDuration{height:42px;width:120px;font-size:34px}#phoneTaskTimer .customBalanceSide strong{font-size:23px}#phoneTaskTimer .customEndButton{min-height:29px!important;font-size:12px!important}#phoneTaskTimer .customDialActions button{min-height:32px}#phoneTaskTimer .customBudgetBody{gap:6px}}
 @media(prefers-reduced-motion:reduce){.customDialFace .customDialArc,.customDialFace .customDialTrack{transition:none}}
+
+/* V44 watch only: the app, not the browser, owns all touch movement. */
+html.watch-locked,html.watch-locked body,html.watch-locked #watchScreen{
+ overscroll-behavior:none!important;touch-action:none!important;
+ -ms-touch-action:none!important;-webkit-touch-callout:none;
+ -webkit-overflow-scrolling:auto;
+}
+html.watch-locked #watchScreen *{touch-action:none!important;-ms-touch-action:none!important;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+html.watch-locked #watchScreen input,html.watch-locked #watchScreen textarea{
+ -webkit-user-select:text;user-select:text;
+}
+html.watch-locked #watchScreen input:not(.customDuration):not(.customBudgetInput):not([type=checkbox]):not([type=radio]),html.watch-locked #watchScreen textarea,html.watch-locked #watchScreen select{font-size:16px}
 </style>
 </head>
 <body>
@@ -1024,6 +1036,7 @@ var PUBLIC_KEY="sb_publishable_bbGjSflkJlu_-oWvzsZNWQ_ctPGUdow";
 var previewMode=/(?:\?|&)preview=1(?:&|$)/.test(location.search)||/checklist-preview-v31\.html$/.test(location.pathname);
 var phone=!previewMode&&/(?:\?|&)phone=1(?:&|$)/.test(location.search);
 if(phone)document.documentElement.classList.add("phone-mode");
+else{var watchViewportMeta=document.querySelector('meta[name="viewport"]');if(watchViewportMeta)watchViewportMeta.setAttribute("content","width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover");}
 var $=function(id){return document.getElementById(id);};
 function read(key,fallback){if(previewMode)return fallback;try{var value=localStorage.getItem(key);return value?JSON.parse(value):fallback;}catch(e){return fallback;}}
 function write(key,value){if(previewMode)return;try{localStorage.setItem(key,JSON.stringify(value));}catch(e){}}
@@ -1067,6 +1080,7 @@ function drawProgressVisual(ctx,x,y,s,fraction,ring,mode,reserveBonus,fullBleed)
  if(fraction>0){ctx.strokeStyle=fraction>=.9999?"#c4ffe0":"#8cebc2";ctx.beginPath();ctx.arc(x,y,r,start,start+Math.PI*2*fraction);ctx.stroke();}}
 }
 var watchFitFrame=0,watchTouch=null,watchSuppressClickUntil=0;
+var watchViewportFrame=0,watchViewportSettle=0,watchViewportScale=1,watchPinching=false,watchTapCandidate=null,watchLastTap=null,watchIgnoreClick=null,watchSyntheticClick=false;
 function watchCircleWidth(top,bottom,ring,bonusCount,style,showClock){
  var distance=Math.max(Math.abs(top-180),Math.abs(bottom-180)),radius=ring?(bonusCount||showClock?149:160):174;
  var width=Math.min(ring?316:348,2*Math.sqrt(Math.max(0,radius*radius-distance*distance)));
@@ -1088,32 +1102,114 @@ for(var j=0;j<rows.length;j++)if(widths[j]!==null)rows[j].style.width=widths[j]+
 }
 function scheduleWatchFit(){if(phone||watchFitFrame)return;watchFitFrame=window.requestAnimationFrame?window.requestAnimationFrame(fitTaskRows):setTimeout(fitTaskRows,16);}
 function fitWatchViewport(){
-if(phone)return;var vv=window.visualViewport,w=vv?vv.width:document.documentElement.clientWidth,h=vv?vv.height:document.documentElement.clientHeight;
-if(!w||!h)return;var side=Math.min(w,h),scale=side/360,x=(vv?vv.offsetLeft:0)+(w-side)/2,y=(vv?vv.offsetTop:0)+(h-side)/2;
-$("watchScreen").style.transform="translate("+x+"px,"+y+"px) scale("+scale+")";
-if(window.scrollX||window.scrollY)window.scrollTo(0,0);
-scheduleWatchFit();drawRing();
+ if(phone)return;var vv=window.visualViewport,root=document.documentElement;
+ var w=Number(vv&&vv.width)||window.innerWidth||root.clientWidth,h=Number(vv&&vv.height)||window.innerHeight||root.clientHeight;
+ if(!(w>0&&h>0))return;
+ var pageX=window.pageXOffset||window.scrollX||0,pageY=window.pageYOffset||window.scrollY||0;
+ if(pageX||pageY)try{window.scrollTo(0,0);}catch(e){}
+ var visualScale=Number(vv&&vv.scale)||1;
+ // An accessibility zoom override can bypass the viewport meta tag. Compensate
+ // in CSS coordinates and anchor the circle to the actual visible rectangle.
+ if(Math.abs(visualScale-watchViewportScale)>.015&&customDialDrag)cancelCustomDialGesture();
+ watchViewportScale=visualScale;
+ var side=Math.min(w,h),scale=side/360,x=(Number(vv&&vv.offsetLeft)||0)+(w-side)/2,y=(Number(vv&&vv.offsetTop)||0)+(h-side)/2,screen=$("watchScreen");
+ var transform="translate("+x.toFixed(3)+"px,"+y.toFixed(3)+"px) scale("+scale.toFixed(6)+")";
+ if(screen.style.transform!==transform)screen.style.transform=transform;
+ scheduleWatchFit();drawRing();
 }
-function scrollingParent(target){while(target&&target!==$("watchScreen")){if(target.id==="watchTasks"||target.id==="watchDisplayOptions"||target.classList&&target.classList.contains("assistantScroll")||target.tagName==="TEXTAREA")return target;target=target.parentNode;}return null;}
+function watchRefitSoon(){
+ if(phone)return;
+ if(!watchViewportFrame){var cb=function(){watchViewportFrame=0;fitWatchViewport();};watchViewportFrame=window.requestAnimationFrame?window.requestAnimationFrame(cb):setTimeout(cb,16);}
+ clearTimeout(watchViewportSettle);watchViewportSettle=setTimeout(function(){watchViewportSettle=0;fitWatchViewport();},100);
+}
+function watchActionTarget(target){
+ var screen=$("watchScreen");
+ while(target&&target!==screen){var tag=String(target.tagName||"").toUpperCase();if(tag==="BUTTON"||tag==="A")return target;target=target.parentNode;}return null;
+}
+function watchEditable(target){
+ var screen=$("watchScreen");
+ while(target&&target!==screen){var tag=String(target.tagName||"").toUpperCase();if(/^(INPUT|TEXTAREA|SELECT|OPTION)$/.test(tag)||target.isContentEditable)return true;target=target.parentNode;}return false;
+}
+function scrollingParent(target){
+ while(target&&target!==$("watchScreen")){
+  if(target.id==="watchTasks"||target.id==="watchDisplayOptions"||target.classList&&(target.classList.contains("assistantScroll")||target.classList.contains("routineScroll")||target.classList.contains("orgContent"))||target.tagName==="TEXTAREA")return target;
+  if(target.nodeType===1&&target.scrollHeight>target.clientHeight+1){var st=window.getComputedStyle&&window.getComputedStyle(target);if(st&&/auto|scroll/.test(st.overflowY))return target;}
+  target=target.parentNode;
+ }return null;
+}
+function watchCancelPointer(e){
+ watchTouch=null;watchTapCandidate=null;watchLastTap=null;watchSuppressClickUntil=Date.now()+450;
+ if(customDialDrag)cancelCustomDialGesture();
+ if(flowHold)cancelFlowHold();
+ if(swipe)cancelSwipe(e);
+ if(drag)cancelDrag(e);
+}
 function lockWatchGestures(){
-document.documentElement.classList.add("watch-locked");
-var screen=$("watchScreen"),options={passive:false};
-document.addEventListener("touchstart",function(e){if(e.touches.length!==1){watchTouch=null;watchSuppressClickUntil=Date.now()+500;if(e.cancelable!==false)e.preventDefault();return;}watchSuppressClickUntil=0;var t=e.touches[0];watchTouch={x:t.clientX,y:t.clientY,lastY:t.clientY,scroller:scrollingParent(e.target),moved:false};},options);
-document.addEventListener("touchmove",function(e){if(e.cancelable!==false)e.preventDefault();if(!watchTouch||e.touches.length!==1){watchSuppressClickUntil=Date.now()+500;return;}var t=e.touches[0],dx=t.clientX-watchTouch.x,dy=t.clientY-watchTouch.y;
-if(!watchTouch.moved&&Math.max(Math.abs(dx),Math.abs(dy))>=6)watchTouch.moved=true;
-if(watchTouch.moved){watchSuppressClickUntil=Date.now()+350;var scale=screen.getBoundingClientRect().width/360||1;if(watchTouch.scroller&&Math.abs(dy)>=Math.abs(dx)*.8)watchTouch.scroller.scrollTop+=(watchTouch.lastY-t.clientY)/scale;}
-watchTouch.lastY=t.clientY;
-},options);
-function endTouch(){if(watchTouch&&watchTouch.moved)watchSuppressClickUntil=Date.now()+350;watchTouch=null;}
-document.addEventListener("touchend",endTouch,options);document.addEventListener("touchcancel",endTouch,options);
-screen.addEventListener("click",function(e){if(Date.now()<watchSuppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.addEventListener("gesturestart",function(e){e.preventDefault();},options);
-document.addEventListener("gesturechange",function(e){e.preventDefault();},options);
-$("watchTasks").addEventListener("scroll",scheduleWatchFit);
-window.addEventListener("resize",fitWatchViewport);window.addEventListener("orientationchange",fitWatchViewport);
-if(window.visualViewport){window.visualViewport.addEventListener("resize",fitWatchViewport);window.visualViewport.addEventListener("scroll",fitWatchViewport);}
-fitWatchViewport();
+ document.documentElement.classList.add("watch-locked");
+ var screen=$("watchScreen"),options={passive:false},capture={capture:true,passive:false};
+ function block(e){if(e.cancelable!==false)e.preventDefault();}
+ // Capture multi-finger gestures even when target-level dial/swipe handlers
+ // stop propagation. Keep blocking until every finger has been lifted.
+ function pinchGuard(e){
+  var count=e.touches?e.touches.length:0;
+  if(count>1||watchPinching){
+   if(!watchPinching){watchPinching=true;watchCancelPointer(e);}
+   block(e);e.stopImmediatePropagation();
+   watchSuppressClickUntil=Date.now()+450;
+   if(!count){watchPinching=false;watchRefitSoon();}
+  }
+ }
+ ["touchstart","touchmove","touchend","touchcancel"].forEach(function(type){document.addEventListener(type,pinchGuard,capture);});
+ // Double tap is native zoom in old WebKit/Chromium builds despite touch-action.
+ // Block only a nearby second tap, not a held/dragged finger or an editor tap.
+ // For an actual button, deliver the second click once without native zoom.
+ document.addEventListener("touchstart",function(e){
+  watchIgnoreClick=null;if(e.touches.length!==1||watchEditable(e.target)){watchTapCandidate=null;watchLastTap=null;return;}
+  var t=e.touches[0];watchTapCandidate={x:t.clientX,y:t.clientY,at:Date.now(),target:e.target,moved:false};
+ },capture);
+ document.addEventListener("touchmove",function(e){
+  var c=watchTapCandidate,t=e.touches&&e.touches[0];if(c&&t&&Math.max(Math.abs(t.clientX-c.x),Math.abs(t.clientY-c.y))>8)c.moved=true;
+ },capture);
+ document.addEventListener("touchend",function(e){
+  var c=watchTapCandidate,now=Date.now();watchTapCandidate=null;if(e.touches.length||!c||c.moved||now-c.at>400||customDialDrag||drag||swipe&&swipe.axis==="x"){watchLastTap=null;return;}
+  var prior=watchLastTap;watchLastTap={x:c.x,y:c.y,at:now};
+  if(!prior||now-prior.at>340||Math.max(Math.abs(prior.x-c.x),Math.abs(prior.y-c.y))>26)return;
+  block(e);watchLastTap=null;
+  var target=watchActionTarget(c.target);
+  if(target&&typeof target.click==="function"&&!target.disabled){
+   watchIgnoreClick={target:target,until:now+450};
+   setTimeout(function(){if(!target.disabled&&(typeof target.isConnected==="undefined"||target.isConnected)){watchSyntheticClick=true;try{target.click();}finally{watchSyntheticClick=false;}}},0);
+  }
+  watchRefitSoon();
+ },capture);
+ document.addEventListener("touchcancel",function(){watchTapCandidate=null;watchLastTap=null;watchRefitSoon();},capture);
+ // Keep one-finger scrolling local to the intended list/menu. A page-level
+ // move is always consumed; dial/swipe handlers continue to own their gestures.
+ document.addEventListener("touchstart",function(e){if(e.touches.length!==1)return;watchSuppressClickUntil=0;var t=e.touches[0];watchTouch={x:t.clientX,y:t.clientY,lastY:t.clientY,scroller:scrollingParent(e.target),moved:false};},options);
+ document.addEventListener("touchmove",function(e){block(e);if(!watchTouch||e.touches.length!==1){watchSuppressClickUntil=Date.now()+500;return;}var t=e.touches[0],dx=t.clientX-watchTouch.x,dy=t.clientY-watchTouch.y;
+  if(!watchTouch.moved&&Math.max(Math.abs(dx),Math.abs(dy))>=6)watchTouch.moved=true;
+  if(watchTouch.moved){watchSuppressClickUntil=Date.now()+350;var scale=screen.getBoundingClientRect().width/360||1;if(watchTouch.scroller&&Math.abs(dy)>=Math.abs(dx)*.8)watchTouch.scroller.scrollTop+=(watchTouch.lastY-t.clientY)/scale;}
+  watchTouch.lastY=t.clientY;
+ },options);
+ function endTouch(){if(watchTouch&&watchTouch.moved){watchSuppressClickUntil=Date.now()+350;watchRefitSoon();}watchTouch=null;}
+ document.addEventListener("touchend",endTouch,options);document.addEventListener("touchcancel",endTouch,options);
+ screen.addEventListener("click",function(e){
+  if(watchSyntheticClick)return;
+  var ignored=watchIgnoreClick;if(ignored&&Date.now()<ignored.until&&(e.target===ignored.target||ignored.target.contains&&ignored.target.contains(e.target))){block(e);e.stopImmediatePropagation();watchIgnoreClick=null;return;}
+  if(Date.now()<watchSuppressClickUntil){block(e);e.stopImmediatePropagation();}
+ },true);
+ ["gesturestart","gesturechange","gestureend"].forEach(function(type){document.addEventListener(type,function(e){block(e);e.stopImmediatePropagation();if(type==="gesturestart")watchCancelPointer(e);watchRefitSoon();},capture);});
+ document.addEventListener("dblclick",function(e){if(!watchEditable(e.target)){block(e);watchRefitSoon();}},capture);
+ document.addEventListener("dragstart",function(e){if(!watchEditable(e.target))block(e);},capture);
+ document.addEventListener("wheel",function(e){if(e.ctrlKey||e.metaKey||!scrollingParent(e.target)){block(e);watchRefitSoon();}},capture);
+ document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&(/^(\+|=|-|0|Add|Subtract)$/.test(e.key||"")||[61,107,109,173,187,189,48,96].indexOf(e.keyCode)>=0)){block(e);watchRefitSoon();}},capture);
+ $("watchTasks").addEventListener("scroll",scheduleWatchFit);
+ window.addEventListener("resize",watchRefitSoon);window.addEventListener("orientationchange",watchRefitSoon);window.addEventListener("scroll",watchRefitSoon,{passive:true});
+ window.addEventListener("focus",watchRefitSoon);document.addEventListener("focusout",watchRefitSoon);
+ if(window.visualViewport){window.visualViewport.addEventListener("resize",watchRefitSoon);window.visualViewport.addEventListener("scroll",watchRefitSoon);}
+ fitWatchViewport();
 }
+
 function pulseSummary(){
  var el=$("watchTasks").querySelector(".empty");if(!el)return;
  var show=pulseMode()&&visible("reward")&&validToken(token)&&rewardState;
@@ -1822,9 +1918,9 @@ function initCustomPicker(){
  customPicker=timerHost.querySelector('.customTimerPicker');customDialInput=customPicker.querySelector('.customDuration');customBudgetPicker=timerHost.querySelector('.customBudgetPicker');customBudgetInput=customBudgetPicker.querySelector('.customBudgetInput');var dial=customPicker.querySelector('svg'),ticks=customPicker.querySelector('.customDialTicks'),face=customPicker.querySelector('.customDialFace');
  for(var i=0;i<12;i++){var a=i*Math.PI/6-Math.PI/2,t=document.createElementNS('http://www.w3.org/2000/svg','line');t.setAttribute('x1',180+144*Math.cos(a));t.setAttribute('y1',180+144*Math.sin(a));t.setAttribute('x2',180+151*Math.cos(a));t.setAttribute('y2',180+151*Math.sin(a));ticks.appendChild(t);}
  function apply(value){if(!freeBudget().end&&customDialUnit==='percent')customDialSetPercent(value);else customDialSet(value);}
- function start(e){if(e.type==='mousedown'&&e.button!==0)return;var p=e.touches?e.touches[0]:e,pos=customDialAngle(p,dial);if(pos.radius<.63)return;e.stopPropagation();if(e.cancelable)e.preventDefault();var budget=!!freeBudget().end,pct=!budget&&customDialUnit==='percent',max=budget?customDialMax(Date.now()):pct?100:CUSTOM_MAX_MINUTES,scale=budget?max:pct?100:60,raw=pos.angle*scale/(Math.PI*2),nearest=budget?(raw<.5&&customDialMinutes>max/2?max:raw):pct?(raw<.5&&customDialPercent>50?100:raw):raw+Math.round((customDialMinutes-raw)/60)*60;if(nearest<1&&!pct&&!budget)nearest=raw<.5?1:raw;customDialDrag={angle:pos.angle,value:Math.max(budget?0:1,Math.min(max,nearest)),scale:scale,max:max,min:budget?0:1};face.classList.add('dialDragging');apply(customDialDrag.value);}
- function move(e){if(!customDialDrag)return;var p=e.touches?e.touches[0]:e;if(!p)return;e.stopPropagation();if(e.cancelable)e.preventDefault();var a=customDialAngle(p,dial).angle,delta=a-customDialDrag.angle;if(delta>Math.PI)delta-=2*Math.PI;if(delta< -Math.PI)delta+=2*Math.PI;customDialDrag.angle=a;customDialDrag.value=Math.max(customDialDrag.min,Math.min(customDialDrag.max,customDialDrag.value+delta*customDialDrag.scale/(2*Math.PI)));apply(customDialDrag.value);}
- function end(e){if(!customDialDrag)return;customDialDrag=null;face.classList.remove('dialDragging');if(e){e.stopPropagation();if(e.cancelable)e.preventDefault();}}
+ function start(e){if(e.type==='mousedown'&&e.button!==0)return;if(!phone&&e.touches&&e.touches.length!==1){if(e.cancelable)e.preventDefault();cancelCustomDialGesture();return;}var p=e.touches?e.touches[0]:e,pos=customDialAngle(p,dial);if(pos.radius<.63)return;e.stopPropagation();if(e.cancelable)e.preventDefault();var budget=!!freeBudget().end,pct=!budget&&customDialUnit==='percent',max=budget?customDialMax(Date.now()):pct?100:CUSTOM_MAX_MINUTES,scale=budget?max:pct?100:60,raw=pos.angle*scale/(Math.PI*2),nearest=budget?(raw<.5&&customDialMinutes>max/2?max:raw):pct?(raw<.5&&customDialPercent>50?100:raw):raw+Math.round((customDialMinutes-raw)/60)*60;if(nearest<1&&!pct&&!budget)nearest=raw<.5?1:raw;customDialDrag={angle:pos.angle,value:Math.max(budget?0:1,Math.min(max,nearest)),scale:scale,max:max,min:budget?0:1,touchId:e.touches?p.identifier:null};face.classList.add('dialDragging');apply(customDialDrag.value);}
+ function move(e){if(!customDialDrag)return;var p=e.touches?e.touches[0]:e;if(!p)return;if(!phone&&e.touches&&(e.touches.length!==1||p.identifier!==customDialDrag.touchId)){if(e.cancelable)e.preventDefault();cancelCustomDialGesture();watchRefitSoon();return;}e.stopPropagation();if(e.cancelable)e.preventDefault();var a=customDialAngle(p,dial).angle,delta=a-customDialDrag.angle;if(delta>Math.PI)delta-=2*Math.PI;if(delta< -Math.PI)delta+=2*Math.PI;customDialDrag.angle=a;customDialDrag.value=Math.max(customDialDrag.min,Math.min(customDialDrag.max,customDialDrag.value+delta*customDialDrag.scale/(2*Math.PI)));apply(customDialDrag.value);}
+ function end(e){if(!customDialDrag)return;cancelCustomDialGesture();if(!phone)watchRefitSoon();if(e){e.stopPropagation();if(e.cancelable)e.preventDefault();}}
  dial.addEventListener('touchstart',start,{passive:false});dial.addEventListener('touchmove',move,{passive:false});dial.addEventListener('touchend',end,{passive:false});dial.addEventListener('touchcancel',end,{passive:false});dial.addEventListener('mousedown',start);window.addEventListener('mousemove',move);window.addEventListener('mouseup',end);
  dial.onkeydown=function(e){var delta=e.key==='ArrowRight'||e.key==='ArrowUp'?1:e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:0;if(delta){e.preventDefault();apply((!freeBudget().end&&customDialUnit==='percent'?customDialPercent:customDialMinutes)+delta);}};
  customPicker.querySelector('.customEndButton').onclick=openBudgetPicker;customPicker.querySelector('.customUnitMinutes').onclick=function(){customDialUnitSet('minutes');};customPicker.querySelector('.customUnitPercent').onclick=function(){customDialUnitSet('percent');};
@@ -1848,7 +1944,8 @@ function openCustomPicker(){
  customDialSet(c?Math.max(1,Math.ceil((customRemaining(now)||c.duration)/60000)):Math.max(1,customDialMinutes));
  customPicker.querySelector('.customStart').textContent=rewardState.free.start?'Apply':'Start';customPicker.hidden=false;
 }
-function closeCustomPicker(){customDialDrag=null;if(customPicker){customPicker.hidden=true;customPicker.querySelector('.customDialFace').classList.remove('dialDragging');}closeBudgetPicker();}
+function cancelCustomDialGesture(){customDialDrag=null;if(customPicker)customPicker.querySelector('.customDialFace').classList.remove('dialDragging');}
+function closeCustomPicker(){cancelCustomDialGesture();if(customPicker)customPicker.hidden=true;closeBudgetPicker();}
 
 function freeFraction(now){return momentumFraction(now);}
 function settleFree(now,force){if(!rewardState||!rewardState.free.start)return;momentumTick(now,force);}
