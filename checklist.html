@@ -495,7 +495,7 @@ html.watch-locked #watchScreen.ringless.footless{padding-bottom:22px}
 .setupPreviewArea{flex-shrink:0;padding:8px 14px 10px;background:radial-gradient(ellipse at 50% 35%,#1a3339,#101e26 72%);text-align:center;border-bottom:1px solid #2b4446}
 .setupPreviewSurface{width:218px;width:min(235px,59vw,33dvh);aspect-ratio:1;position:relative;margin:0 auto 8px;border-radius:50%;padding:5px;background:#23363b;border:1px solid #50636a;box-shadow:0 5px 16px #0006}
 .setupPreviewSurface:after{content:'';position:absolute;inset:5px;border:1px solid #78919444;border-radius:50%;pointer-events:none}
-#watchPreviewFrame{width:100%;height:100%;display:block;border:0;border-radius:50%;background:#0b1115;pointer-events:none}
+#watchPreviewFrame{width:100%;height:100%;display:block;border:0;border-radius:50%;background:#0b1115;pointer-events:auto}
 .setupPreviewControls{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
 .setupSegment{display:inline-flex;gap:2px;padding:2px;background:#0d1b20;border:1px solid #31494d;border-radius:11px}
 #watchSetupPanel .setupSegment button{border:0;padding:7px 10px;background:transparent;font-size:12px}
@@ -1468,10 +1468,21 @@ applyWatchDisplay();focusApply();drawRing();
 }
 
 var timerTaskId="",timerResetArmed=false,taskTimers=Object.create(null),timerHost=$(phone?"phoneTaskTimer":"watchTaskTimer");
+var taskWorkQueue=[],taskWorkBusy=false,taskWorkQueueOwner="",taskWorkRevision=-1,taskWorkLocalVersion=0;
 function taskTimerKey(){return "flowChecklistTaskTimers-v1:"+token;}
-function loadTaskTimers(){var saved=read(taskTimerKey(),{});taskTimers=Object.create(null);if(saved&&typeof saved==="object")Object.keys(saved).forEach(function(id){var v=saved[id];if(v&&typeof v==="object")taskTimers[id]={elapsed:Math.max(0,Number(v.elapsed)||0),startedAt:Math.max(0,Number(v.startedAt)||0),goal:typeof v.goal==="number"?Math.max(0,v.goal):600000};});}
+function taskTimerQueueKey(){return "flowChecklistTaskTimerQueue-v1:"+token;}
+function taskTimerDeviceId(){var key="flowChecklistTimerDevice-v1:"+token,id=read(key,"");if(!/^[0-9a-f]{32}$/.test(id)){id=newId().toLowerCase();write(key,id);}return id;}
+function taskWorkLoadQueue(){if(taskWorkQueueOwner===token)return;taskWorkQueueOwner=token;var q=read(taskTimerQueueKey(),[]);taskWorkQueue=Array.isArray(q)?q.filter(function(x){return x&&typeof x.action==="string"&&x.data&&typeof x.data==="object";}):[];}
+function taskWorkSaveQueue(){write(taskTimerQueueKey(),taskWorkQueue);}
+function loadTaskTimers(){var saved=read(taskTimerKey(),{});taskTimers=Object.create(null);if(saved&&typeof saved==="object")Object.keys(saved).forEach(function(id){var v=saved[id];if(v&&typeof v==="object")taskTimers[id]={elapsed:Math.max(0,Number(v.elapsed)||0),startedAt:Math.max(0,Number(v.startedAt)||0),goal:typeof v.goal==="number"?Math.max(0,v.goal):600000,startedBy:typeof v.startedBy==="string"?v.startedBy:""};});}
 function saveTaskTimers(){write(taskTimerKey(),taskTimers);}
-function taskTimer(id,create){if(!taskTimers[id]&&create)taskTimers[id]={elapsed:0,startedAt:0,goal:600000};return taskTimers[id]||null;}
+function taskTimerSnapshot(){var out={},now=Date.now();Object.keys(taskTimers).forEach(function(id){var t=taskTimers[id];out[id]={elapsed:Math.floor(elapsedWork(t,now)),goal:t.goal||0,running:!!t.startedAt};});return out;}
+function taskWorkApply(result){var work=result&&result.task_work;if(!work||!work.timers||typeof work.timers!=="object")return;var revision=Number(work.revision)||0;if(revision<taskWorkRevision)return;var remote=work.timers,next=Object.create(null),now=Date.now();Object.keys(remote).forEach(function(id){var v=remote[id];if(!v||typeof v!=="object")return;var running=v.running===true;next[id]={elapsed:Math.max(0,Number(v.elapsed_ms)||0),startedAt:running?now:0,goal:Math.max(0,Number(v.goal_ms)||0),startedBy:running?String(v.started_by||""):""};});var momentum=rewardState&&rewardState.momentum,oldActive=momentum&&momentum.active,oldRemote=oldActive&&next[oldActive];if(oldActive&&(!oldRemote||!oldRemote.startedAt||oldRemote.startedBy!==taskTimerDeviceId()))momentumStop(now);taskTimers=next;taskWorkRevision=revision;saveTaskTimers();var own=Object.keys(next).filter(function(id){return next[id].startedAt&&next[id].startedBy===taskTimerDeviceId();})[0];if(own&&rewardState&&rewardState.momentum&&!rewardState.momentum.active)momentumStart(own,now);reconcileTaskTimers();if(timerTaskId)updateTimerPanel();refreshTaskTimeRows();}
+function taskWorkEnqueue(action,id,data){if(previewMode||!validToken(token))return;taskWorkLoadQueue();taskWorkQueue.push({action:action,id:id||"",data:data||{}});taskWorkLocalVersion++;taskWorkSaveQueue();taskWorkProcess();}
+function taskWorkProcess(){if(taskWorkBusy||!taskWorkQueue.length||!validToken(token)||!configured())return;taskWorkLoadQueue();var op=taskWorkQueue[0],version=taskWorkLocalVersion;taskWorkBusy=true;endpoint("flow_checklist_task_timers",{p_action:op.action,p_id:op.id||"",p_data:op.data||{},p_device:taskTimerDeviceId()}).then(function(result){if(taskWorkQueue[0]===op){taskWorkQueue.shift();taskWorkSaveQueue();}if(!taskWorkQueue.length&&version===taskWorkLocalVersion)taskWorkApply(result);},function(){}).then(function(){taskWorkBusy=false;if(taskWorkQueue.length)setTimeout(taskWorkProcess,900);});}
+function taskWorkSync(){if(previewMode||!validToken(token)||!configured())return;taskWorkLoadQueue();if(taskWorkQueue.length){taskWorkProcess();return;}if(taskWorkBusy)return;var version=taskWorkLocalVersion;taskWorkBusy=true;endpoint("flow_checklist_task_timers",{p_action:"get",p_id:"",p_data:{},p_device:taskTimerDeviceId()}).then(function(result){if(!taskWorkQueue.length&&version===taskWorkLocalVersion)taskWorkApply(result);},function(){}).then(function(){taskWorkBusy=false;if(taskWorkQueue.length)taskWorkProcess();});}
+function startTaskTimerSync(){taskWorkLoadQueue();taskWorkEnqueue("merge","",{timers:taskTimerSnapshot()});setInterval(taskWorkSync,5000);window.addEventListener("online",taskWorkSync);document.addEventListener("visibilitychange",function(){if(!document.hidden)taskWorkSync();});}
+function taskTimer(id,create){if(!taskTimers[id]&&create)taskTimers[id]={elapsed:0,startedAt:0,goal:600000,startedBy:""};return taskTimers[id]||null;}
 function elapsedWork(t,now){return t?Math.max(0,t.elapsed+(t.startedAt?Math.max(0,now-t.startedAt):0)):0;}
 function stopWork(t,now){if(t&&t.startedAt){if(rewardState&&rewardState.momentum&&taskTimers[rewardState.momentum.active]===t)momentumStop(now);t.elapsed=elapsedWork(t,now);t.startedAt=0;return true;}return false;}
 function getTask(id){return planned(state).filter(function(t){return t.id===id;})[0]||null;}
@@ -1479,7 +1490,7 @@ function formatWork(ms){var sec=Math.floor(Math.max(0,ms)/1000),m=Math.floor(sec
 function workFraction(t,now){return t&&t.goal>0?Math.min(1,elapsedWork(t,now)/t.goal):0;}
 function reconcileTaskTimers(){
  var changed=false,now=Date.now();
- Object.keys(taskTimers).forEach(function(id){var t=taskTimers[id],task=getTask(id);if(t.startedAt&&(!task||task.done)){changed=stopWork(t,now)||changed;}});
+ Object.keys(taskTimers).forEach(function(id){var t=taskTimers[id],task=getTask(id);if(t.startedAt&&(!task||task.done)){var stopped=stopWork(t,now);t.startedBy="";if(stopped){taskWorkEnqueue("pause",id,{elapsed:Math.floor(t.elapsed),goal:t.goal});changed=true;}}});
  if(changed)saveTaskTimers();
  if(timerTaskId&&timerTaskId!==FREE_WORK&&!getTask(timerTaskId)){closeTaskTimer();}
  if(timerTaskId)updateTimerPanel();
@@ -1497,7 +1508,7 @@ function toggleTaskCompletion(id,forceDone){
  var task=getTask(id);if(!task||clearing||phone&&phoneBusy)return;
  if(!phone){armReset(false);armClear(false);armChecked(null);}
  task.done=forceDone===true?true:!task.done;pending[task.id]=task.done;
- if(task.done&&stopWork(taskTimer(task.id,false),Date.now()))saveTaskTimers();
+ if(task.done){var timer=taskTimer(task.id,false);if(stopWork(timer,Date.now())){timer.startedBy="";saveTaskTimers();taskWorkEnqueue("pause",task.id,{elapsed:Math.floor(timer.elapsed),goal:timer.goal});}}
  storage();if(phone){phoneLive();syncStatus("Saved locally");}else{render();status("Saved locally");}syncWatch();
 }
 function buildTaskActions(row,task){
@@ -1534,13 +1545,13 @@ function initTaskTimer(){
  timerEl("ttToggle").onclick=function(){
  if(timerTaskId===FREE_WORK){toggleFree();if(rewardState.free.start){focusEnsureSession(FREE_WORK);if(flowAuto())openFlow();}return;}
  var id=timerTaskId,task=getTask(id);if(!task||task.done)return;var t=taskTimer(id,true),now=Date.now();timerResetArmed=false;
- if(t.startedAt)stopWork(t,now);else{pauseFree(now);Object.keys(taskTimers).forEach(function(k){if(k!==id)stopWork(taskTimers[k],now);});t.startedAt=now;momentumStart(id,now);focusEnsureSession(id);}
- saveTaskTimers();updateTimerPanel();refreshTaskTimeRows();if(t.startedAt&&t.goal>0&&flowAuto())openFlow();
+ var action=t.startedAt?"pause":"start";if(t.startedAt){stopWork(t,now);t.startedBy="";}else{pauseFree(now);Object.keys(taskTimers).forEach(function(k){if(k!==id)stopWork(taskTimers[k],now);});t.startedAt=now;t.startedBy=taskTimerDeviceId();momentumStart(id,now);focusEnsureSession(id);}
+ saveTaskTimers();taskWorkEnqueue(action,id,{elapsed:Math.floor(elapsedWork(t,Date.now())),goal:t.goal});updateTimerPanel();refreshTaskTimeRows();if(t.startedAt&&t.goal>0&&flowAuto())openFlow();
  };
  timerEl("ttDone").onclick=function(){if(timerTaskId===FREE_WORK){pauseFree(Date.now());closeTaskTimer();return;}var id=timerTaskId;if(!id||clearing||phone&&phoneBusy)return;closeTaskTimer();toggleTaskCompletion(id,true);};
  timerEl("ttSettings").onclick=function(){openPanelSettings("flow");};timerEl("ttBack").onclick=closeTaskTimer;timerEl("ttFlow").onclick=openFlow;
- timerEl("ttReset").onclick=function(){if(!timerTaskId)return;if(timerTaskId===FREE_WORK){resetFree();return;}if(!timerResetArmed){timerResetArmed=true;updateTimerPanel();return;}var t=taskTimer(timerTaskId,true);stopWork(t,Date.now());t.elapsed=0;t.startedAt=0;if(focusSession&&focusSession.id===timerTaskId){focusSession=null;focusSessionSave();}timerResetArmed=false;saveTaskTimers();updateTimerPanel();refreshTaskTimeRows();};
- var buttons=timerHost.querySelectorAll("[data-goal]");for(var i=0;i<buttons.length;i++)buttons[i].onclick=function(){if(!timerTaskId)return;if(timerTaskId===FREE_WORK){setFreeInterval(Number(this.getAttribute("data-goal")));return;}var t=taskTimer(timerTaskId,true);t.goal=Number(this.getAttribute("data-goal"))*60000;if(focusSession&&focusSession.id===timerTaskId){focusSession=null;focusSessionSave();}if(t.startedAt)focusEnsureSession(timerTaskId);timerResetArmed=false;saveTaskTimers();updateTimerPanel();refreshTaskTimeRows();};
+ timerEl("ttReset").onclick=function(){if(!timerTaskId)return;if(timerTaskId===FREE_WORK){resetFree();return;}if(!timerResetArmed){timerResetArmed=true;updateTimerPanel();return;}var id=timerTaskId,t=taskTimer(id,true);stopWork(t,Date.now());t.elapsed=0;t.startedAt=0;t.startedBy="";if(focusSession&&focusSession.id===id){focusSession=null;focusSessionSave();}timerResetArmed=false;saveTaskTimers();taskWorkEnqueue("reset",id,{});updateTimerPanel();refreshTaskTimeRows();};
+ var buttons=timerHost.querySelectorAll("[data-goal]");for(var i=0;i<buttons.length;i++)buttons[i].onclick=function(){if(!timerTaskId)return;if(timerTaskId===FREE_WORK){setFreeInterval(Number(this.getAttribute("data-goal")));return;}var t=taskTimer(timerTaskId,true);t.goal=Number(this.getAttribute("data-goal"))*60000;if(focusSession&&focusSession.id===timerTaskId){focusSession=null;focusSessionSave();}if(t.startedAt)focusEnsureSession(timerTaskId);timerResetArmed=false;saveTaskTimers();taskWorkEnqueue("goal",timerTaskId,{goal:t.goal});updateTimerPanel();refreshTaskTimeRows();};
  setInterval(function(){if(!document.hidden){if(timerTaskId)updateTimerPanel();refreshTaskTimeRows();}},1000);
  document.addEventListener("visibilitychange",function(){if(!document.hidden){if(timerTaskId)updateTimerPanel();refreshTaskTimeRows();}});
  window.addEventListener("storage",function(e){if(e.key===taskTimerKey()){loadTaskTimers();reconcileTaskTimers();refreshTaskTimeRows();}});
@@ -2311,9 +2322,9 @@ function initRoutines(){
 /* Read-only watch preview. Same renderer, no pairing, storage, network or timer activity. */
 function initWatchPreview(){
  document.documentElement.classList.add('watch-locked','preview-mode');focusInitMarkup();focusReady=true;
- rewardState=emptyRewards();rewardState.momentum={carry:120000,active:'',at:0};initRewards();initRoutines();initAssistant();
+ rewardState=emptyRewards();rewardState.momentum={carry:120000,active:'',at:0};initRewards();initRoutines();initAssistant();var previewPanel='general';function previewTell(view){if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-view-v38',view:view},location.origin);}
  function show(data){
-  watchDisplay=migratePanelSettings(cleanDisplayPatch(data.settings||{}),false);
+  watchDisplay=migratePanelSettings(cleanDisplayPatch(data.settings||{}),false);previewPanel=(typeof PANEL_KEYS!=='undefined'&&PANEL_KEYS[data.panel])?data.panel:'general';
   state={title:String(data.title||'Today').slice(0,60),tasks:Array.isArray(data.tasks)?data.tasks.slice(0,50):[]};
   rewardState.summary={total:Math.max(0,Number(data.total)||0),today:Math.max(0,Number(data.today)||0),day:rewardDay(Date.now()),days:[],momentum_today:Math.max(0,Number(data.blocks)||0)};
   routineOwner=token;var day=rewardDay(Date.now());routineData={day:day,clock:'12:00',routines:[{id:'d1',text:'Morning walk',category:'Health',reminder:'08:00',next_day:day},{id:'d2',text:'Water the plants',category:'Home',next_day:day},{id:'d3',text:'Read five minutes',category:'Learning',next_day:day,added_day:day}]};
@@ -2325,7 +2336,9 @@ function initWatchPreview(){
   if(data.view==='flow'){
    flowPrefs=getFlowPrefs();flowHost.hidden=false;flowPaint(.58);flowHost.querySelector('.flowHint').textContent='Hold to return';paintFlowRewards(.58,false);
   }
+  if(data.view==='more'){showWatchDisplay();watchSettingsGroup=previewPanel;drawDisplayOptions();}
  }
+ var nav=$('watchQuickNav');nav.querySelector('.qList').onclick=function(){focusShow('list');previewTell('list');};nav.querySelector('.qNext').onclick=function(){assistantOpenPanel();if(assistantOpen)assistantTab('next');previewTell('assistant');};nav.querySelector('.qDaily').onclick=function(){openRoutines();previewTell('daily');};nav.querySelector('.qMore').onclick=function(){showWatchDisplay();watchSettingsGroup=previewPanel;drawDisplayOptions();previewTell('more');};$('closeWatchDisplay').onclick=function(){closeWatchDisplay();previewTell('list');};routineHost().querySelector('.routineClose').onclick=function(){closeRoutines();previewTell('list');};
  window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin||!e.data||e.data.type!=='checklist-preview-v38')return;show(e.data);});
  window.addEventListener('resize',fitWatchViewport);fitWatchViewport();
  if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38'},location.origin);
@@ -2383,10 +2396,10 @@ function closePhoneSettings(){var detail=$('phoneDisplayPanel');detail.classList
 
 var SETUP_GROUPS=PANEL_KEYS;
 var SETUP_HELP={
- focusMode:'Start on one action, with a simpler List and Flow',focusPrompts:'Offer another five minutes at the end of a Focus block',quickNav:'Keep Now, Daily and More in sight',routineIcons:'Small symbols beside activities',title:'Show the checklist name',progress:'Show completed / total',assistant:'Assistant shortcut in the header',settings:'Settings shortcut in the header',freeTimer:'Quick untitled work timer',rank:'Show rank and daily momentum',
+ focusMode:'Start on one action, with a simpler List and Flow',focusPrompts:'Offer another five minutes at the end of a Focus block',quickNav:'Keep List, Now, Daily and More in reach; More opens watch settings',routineIcons:'Small symbols beside activities',title:'Show the checklist name',progress:'Show completed / total',assistant:'Header shortcut; when Quick navigation is on, use More',settings:'Gear shortcut; when Quick navigation is on, use More',freeTimer:'Quick untitled work timer',rank:'Show rank and daily momentum',
  ring:'Progress around the watch edge',centerFill:'Progress in the middle behind tasks',reward:'Earned blocks and bonus visuals',rewardStyle:'Choose the reward pattern',extraAdd:'Record an unplanned action',extraCount:'Show extra accomplishments',extraUndo:'Undo the last extra',
  flowLayout:'Full display, large circle, or the exact original visual timer',flowRing:'Perimeter ring (full-screen and circle layouts)',flowRank:'Rank label in the modern Flow HUD',flowTitle:'Task name in the modern Flow HUD',flowProgress:'Elapsed percentage and today’s minutes in the modern HUD',flowExtraCount:'Extra action count in the modern HUD',flowReward:'Show the selected Flow reward style',flowRewardStyle:'Independent of List and Rank',dailyIcons:'Independent of checklist icons',rankStyle:'Independent of List and Flow',flowHud:'Show countdown, information and buttons; off = visual only. Hold to exit.',flowAuto:'Open the visual timer when starting',flowMode:'Fill or empty the timer',flowAxis:'Direction of the liquid',flowColor:'Timer fill color',flowRewards:'Show reward visuals during Flow',
- sync:'Manual refresh',reset:'Uncheck items',checked:'Remove checked items',clear:'Clear the current list',status:'Connection status'
+ sync:'List footer · shown while paired',reset:'List footer · appears when checked items or extras can be reset',checked:'List footer · appears only when a task is checked',clear:'List footer · appears only while the list has tasks',status:'List footer · may hide when there is no status to show'
 };
 function setupStorageKey(part){return 'flowWatchStudio:'+part+':'+token;}
 function setupClone(p){var out={};Object.keys(p||{}).forEach(function(k){out[k]=p[k];});return out;}
@@ -2458,7 +2471,7 @@ function setupPreview(){
  var frame=$('watchPreviewFrame'),sample=setupSample||!planned(state).length,settings=setupCompare==='current'?setupResolved(setupBase):setupEffective();
  var tasks=sample?[{id:'p1',text:'Morning walk',done:false,routine_category:'Health'},{id:'p2',text:'Tidy the living room',done:false,routine_category:'Home',priority:true},{id:'p3',text:'Read 5 minutes',done:false,routine_category:'Learning'},{id:'p4',text:'Pack work bag',done:true,routine_category:'Work'},{id:'p5',text:'Water the plants',done:true,routine_category:'Home'},{id:'e87ac0de-preview',text:'Extra accomplishment',done:true}]:state.tasks;
  var totals=rewardState?rewardTotals():{total:0,today:0},mom=rewardState?momentumTotals():{today:0};
- frame.contentWindow.postMessage({type:'checklist-preview-v38',settings:settings,title:sample?'Today':state.title,tasks:tasks,view:setupView,total:sample?74:totals.total,today:sample?8:totals.today,blocks:sample?6:mom.today,routines:sample?null:routineData},location.origin);
+ frame.contentWindow.postMessage({type:'checklist-preview-v38',settings:settings,title:sample?'Today':state.title,tasks:tasks,view:setupView,panel:setupTab,total:sample?74:totals.total,today:sample?8:totals.today,blocks:sample?6:mom.today,routines:sample?null:routineData},location.origin);
 }
 function drawSetupControls(){
  if(!phone)return;
@@ -2486,7 +2499,7 @@ function drawSetupControls(){
  $('setupDiscard').disabled=!num;
  $('setupSource').textContent=displayAwait?'Waiting for watch':setupConfirmed?'Watch-reported settings':'Preview uses defaults / last sent';
  $('setupRestore').disabled=!read(setupStorageKey('backup'),null);$('setupSaveBackup').disabled=!setupConfirmed;
- $('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||'List')+' preview';setupButtonState('setupCurrent',setupCompare==='current');setupButtonState('setupDraft',setupCompare==='draft');
+ $('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||'List')+' · tap watch nav';setupButtonState('setupCurrent',setupCompare==='current');setupButtonState('setupDraft',setupCompare==='draft');
  $('setupSample').textContent=setupSample||!planned(state).length?'Sample list':'Your list';$('setupSample').disabled=!planned(state).length;
  Array.prototype.forEach.call($('setupTabs').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-tab')===setupTab?'true':'false');});
  setupPreview();
@@ -2510,7 +2523,7 @@ function initWatchSetup(){
  Array.prototype.forEach.call($('setupPresets').querySelectorAll('button[data-preset]'),function(b){b.onclick=function(){setupPreset(b.getAttribute('data-preset'));};});
  $('setupSaveBackup').onclick=function(){write(setupStorageKey('backup'),setupResolved(setupBase));phoneDisplayStatus('Current look saved');drawSetupControls();};
  $('setupRestore').onclick=function(){setupPreset('backup');};
- window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===$('watchPreviewFrame').contentWindow&&e.data&&e.data.type==='checklist-preview-ready-v38'){setupFrameReady=true;setupPreview();}});
+ window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==$('watchPreviewFrame').contentWindow||!e.data)return;if(e.data.type==='checklist-preview-ready-v38'){setupFrameReady=true;setupPreview();}else if(e.data.type==='checklist-preview-view-v38'&&PANEL_NAMES[e.data.view]){setupView=e.data.view;$('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||'List')+' · tap watch nav';}});
  setInterval(function(){if(setupOpen&&!document.hidden)setupRefresh();},5000);
  window.addEventListener('online',setupRefresh);
 }
@@ -3079,7 +3092,7 @@ function initMenuExitFallbacks(){
 
 if(previewMode){initWatchPreview();return;}
 migratePanelSettings(watchDisplay,false);migratePanelSettings(phoneDisplay,true);write("flowChecklistWatchDisplay-v1",watchDisplay);write("flowChecklistPhoneDisplay-v1",phoneDisplay);
-initTaskTimer();initRewards();initFlow();initAssistant();initRoutines();initWatchSetup();initFocus();initCompactPhone();initOrg();initMenuExitFallbacks();if(compactPhone()){focusPage="list";focusApply();}
+initTaskTimer();initRewards();startTaskTimerSync();initFlow();initAssistant();initRoutines();initWatchSetup();initFocus();initCompactPhone();initOrg();initMenuExitFallbacks();if(compactPhone()){focusPage="list";focusApply();}
 var pulseTicker;
 function refreshPulseTicker(){
  var enabled=(rankPanelOpen?isPulseStyle(rankVisualStyle()):pulseMode())&&pulseActive()&&!flowOpen&&(rankPanelOpen||((phone?phoneDisplay:watchDisplay).reward!==false&&!timerTaskId&&!displayOpen));
