@@ -2945,18 +2945,18 @@ function orgNotice(msg){orgEl('orgStatus').textContent=msg||'';}
 function orgRenderHome(){if(!previewMode){if(phone)phoneLive();else render();}}
 function orgAccept(r,owner){
  if(owner!==token||!r||!Array.isArray(r.folders)||!r.assignments||typeof r.assignments!=='object'||!Number.isFinite(Number(r.revision)))return false;
- var next={folders:r.folders,assignments:r.assignments,revision:Number(r.revision)},changed=JSON.stringify(next)!==JSON.stringify(orgData);if(next.revision<Number(orgData.revision||0))return false;
+ var wasKnown=orgKnown,wasOffline=orgOffline,next={folders:r.folders,assignments:r.assignments,revision:Number(r.revision)},changed=JSON.stringify(next)!==JSON.stringify(orgData);if(next.revision<Number(orgData.revision||0))return false;
  orgData=next;orgKnown=true;orgOffline=false;write(orgCacheKey(),orgData);
  if(orgFilter.indexOf('f:')===0&&!orgFolder(orgFilter.slice(2)))orgSetFilter('all',false);
  if(changed&&!drag&&!swipe&&!clearing)orgRenderHome();else orgButtons();
- if(orgOpen==='filters')orgRenderFilters();return true;
+ if(orgOpen==='filters'&&(changed||!wasKnown||wasOffline))orgRenderFilters();return true;
 }
 function orgRpc(action,data){return displayRpc('flow_checklist_organization',{p_token:token,p_action:action,p_data:data||{}});}
 function refreshOrg(){
  if(previewMode)return;orgLoad();if(!validToken(token)||orgBusy||orgReading||drag||swipe||document.hidden)return;
- var owner=token;orgReading=true;orgRpc('get',{}).then(function(r){orgAccept(r,owner);},function(){if(owner===token){orgOffline=true;if(orgOpen==='filters')orgRenderFilters();}}).then(function(){if(owner===token)orgReading=false;});
+ var owner=token;orgReading=true;orgRpc('get',{}).then(function(r){orgAccept(r,owner);},function(){if(owner===token){var wasOffline=orgOffline;orgOffline=true;if(orgOpen==='filters'&&!wasOffline)orgRenderFilters();}}).then(function(){if(owner===token)orgReading=false;});
 }
-function orgClose(){if(orgBusy)return false;orgHost().hidden=true;orgOpen='';return true;}
+function orgClose(){if(orgBusy)return false;var active=document.activeElement;if(active&&orgHost().contains(active)&&active.blur)active.blur();orgHost().hidden=true;orgOpen='';return true;}
 function orgShow(kind){if(!validToken(token)){status('Pair your checklist first.');return false;}if(phone&&compactSheet&&!compactCloseSheet(false))return false;if(!phone&&displayOpen)closeWatchDisplay();orgLoad();orgOpen=kind;orgHost().hidden=false;orgNotice('');return true;}
 function orgButton(text,className,fn){var b=document.createElement('button');b.type='button';b.textContent=text;b.className=className;b.onclick=fn;return b;}
 function orgHeading(parent,text){var d=document.createElement('div');d.className='orgSectionLabel';d.textContent=text;parent.appendChild(d);}
@@ -2978,7 +2978,7 @@ function orgInput(id,value,placeholder,max){var i=document.createElement('input'
 function orgFormStart(title){orgOpen='edit';var c=orgEl('orgContent');c.innerHTML='';orgEl('orgTitle').textContent=title;orgNotice('');return c;}
 function orgFormFooter(c,saveLabel,fn,back){var row=document.createElement('div');row.className='orgActionRow';var cancel=orgButton('Cancel','secondary',back||orgClose),save=orgButton(saveLabel,'primary',fn);row.appendChild(cancel);row.appendChild(save);c.appendChild(row);return save;}
 function orgSetBusy(on){orgBusy=on;var els=orgHost().querySelectorAll('button,input,select');for(var i=0;i<els.length;i++)els[i].disabled=on;}
-function orgMessage(e){var msg=e&&e.message||'Sync failed';return msg==='Offline'?'Connect to save changes.':msg.indexOf('Sync error')===0?'Could not save. Check the connection and try again.':msg;}
+function orgMessage(e){var msg=e&&e.message||'Sync failed';return msg==='Offline'?'Connect to save changes.':/sync error/i.test(msg)?'Could not save. Check the connection and try again.':msg;}
 function orgWrite(action,data,after){
  if(orgBusy||!validToken(token))return;var owner=token;orgSetBusy(true);orgNotice('Saving…');
  orgRpc(action,data).then(function(r){if(owner!==token)return;if(!orgAccept(r,owner))throw new Error('Invalid response');orgSetBusy(false);orgNotice('Saved');after(r);}).catch(function(e){if(owner===token){orgSetBusy(false);orgNotice(orgMessage(e));}});
