@@ -889,6 +889,57 @@ html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{disp
 #watchChecklistFlow.customAdjustable .ffControls{left:15%;width:70%;gap:4px}
 #watchChecklistFlow.customAdjustable .ffControls button{font-size:13px;padding:5px 2px}
 @media(max-height:440px){#phoneTaskTimer .customDialCenter{gap:4px}#phoneTaskTimer .customDialCenter .customDuration,#phoneTaskTimer .customDialCenter .customEndTime{height:44px;font-size:30px;width:150px}#phoneTaskTimer .customDialModes button,#phoneTaskTimer .customDialUnits button{height:30px;min-height:30px!important;font-size:12px!important}}
+
+/* V43: one independent end time, one work/free allocation dial. */
+.customDialFace{isolation:isolate}
+.customDialFace .customDialTrack{transition:stroke .22s ease,stroke-width .16s ease}
+.customDialFace .customDialArc{transition:stroke-dasharray .12s ease-out,stroke .2s ease;filter:drop-shadow(0 0 3px #8cebc244)}
+.customDialFace.budgetActive .customDialTrack{stroke:#8c91db;stroke-width:11}
+.customDialFace.budgetActive .customDialArc{stroke-width:11}
+.customDialFace.budgetActive .customDialTicks{opacity:.38}
+.customDialFace.budgetEmpty .customDialTrack{stroke:#344248;stroke-width:8}
+.customDialFace.budgetEmpty .customDialKnob{opacity:.4}
+.customDialFace.budgetActive .customDialKnob{filter:drop-shadow(0 0 7px #8cebc288)}
+.customDialFace.dialDragging .customDialKnob{stroke:#e3fff2;stroke-width:4}
+.customDialCenter{gap:7px}
+.customEndButton{pointer-events:auto;font-size:13px!important;font-weight:650!important;min-height:32px!important;padding:5px 12px!important;border-radius:20px!important;color:#cdd0ff!important;background:#222944!important;border-color:#626b98!important;white-space:nowrap;max-width:205px}
+.customDialCenter .customDuration{height:58px;font-size:47px;width:144px;text-align:center;padding:3px 4px}
+.customDialCenter .customUnit{font-size:12px;line-height:15px;margin-top:-3px;color:#b4d2cc}
+.customBalance{display:flex;width:62%;align-items:center;text-align:center;margin:2px 0 2px;gap:8px}
+.customBalanceSide{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0;gap:2px}
+.customBalanceSide strong{font-size:27px;font-weight:700;letter-spacing:-.7px;line-height:1;font-variant-numeric:tabular-nums}
+.customBalanceSide small{font-size:11px;line-height:14px;white-space:nowrap;color:#c2d7d4}
+.customBalanceWork strong{color:#8cebc2}
+.customBalanceFree strong{color:#babaff}
+.customBalanceDivider{height:31px;width:1px;background:#46605b;flex-shrink:0}
+.customDialCenter .customHint{text-align:center}
+.customDialActions{margin-top:0;width:62%}
+.customBudgetPicker{position:absolute;inset:0;z-index:6;background:#101e21;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#edf5f2}
+.customBudgetBody{display:flex;flex-direction:column;align-items:center;gap:8px;width:68%;max-width:360px;text-align:center}
+.customBudgetBody h2{margin:0;font-size:20px;font-weight:650;line-height:1.15}
+.customBudgetBody input{width:180px;max-width:100%;height:64px;border:1px solid #676e9a;background:#202842;color:#d4d5ff;border-radius:13px;font-size:34px;font-weight:700;text-align:center;color-scheme:dark;appearance:none;-webkit-appearance:none;padding:4px}
+.customBudgetBody input::-webkit-calendar-picker-indicator{opacity:.75;width:18px}
+.customBudgetInfo{font-size:12px;line-height:15px;color:#b8c5d5;min-height:15px;white-space:nowrap}
+.customBudgetQuick,.customBudgetActions{display:flex;align-items:center;justify-content:center;width:100%;gap:5px}
+.customBudgetQuick button,.customBudgetActions button{flex:1;min-width:0;min-height:35px;padding:5px 3px!important;font-size:13px!important;white-space:nowrap}
+.customBudgetActions .customBudgetSave{background:#8cebc2;color:#10271d;border-color:#8cebc2}
+.customBudgetActions .customBudgetClear{background:transparent;color:#bfc4d8}
+.customBudgetSave:disabled,.customStart:disabled{opacity:.42}
+#watchTaskTimer .customBudgetPicker{border-radius:50%}
+#watchTaskTimer .customBudgetBody{width:62%;max-width:224px}
+#watchTaskTimer .customBudgetBody input{height:57px}
+#phoneTaskTimer .customBudgetPicker{position:fixed;inset:0}
+#phoneTaskTimer .customDialCenter .customDuration{height:65px;font-size:54px;width:165px}
+#phoneTaskTimer .customBalanceSide strong{font-size:33px}
+#phoneTaskTimer .customBalanceSide small{font-size:12px}
+#phoneTaskTimer .customEndButton{font-size:15px!important;min-height:38px!important}
+#phoneTaskTimer .customBudgetBody{gap:13px}
+#phoneTaskTimer .customBudgetBody h2{font-size:25px}
+#phoneTaskTimer .customBudgetBody input{height:74px;width:220px;font-size:40px}
+#phoneTaskTimer .customBudgetInfo{font-size:15px}
+#phoneTaskTimer .customBudgetQuick button,#phoneTaskTimer .customBudgetActions button{min-height:44px;font-size:15px!important}
+@media(max-height:440px){#phoneTaskTimer .customDialCenter{gap:4px}#phoneTaskTimer .customDialCenter .customDuration{height:42px;width:120px;font-size:34px}#phoneTaskTimer .customBalanceSide strong{font-size:23px}#phoneTaskTimer .customEndButton{min-height:29px!important;font-size:12px!important}#phoneTaskTimer .customDialActions button{min-height:32px}#phoneTaskTimer .customBudgetBody{gap:6px}}
+@media(prefers-reduced-motion:reduce){.customDialFace .customDialArc,.customDialFace .customDialTrack{transition:none}}
 </style>
 </head>
 <body>
@@ -918,7 +969,7 @@ html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{disp
 <h1>Flow Checklist</h1>
 <p id="phoneIntro">Send a checklist to your watch. Enter one task on each line.</p>
 <div id="compactHeader" class="compact-only"><span>Flow</span></div><div id="compactPairSlot"></div><div id="compactProgressSlot"></div><div id="compactActions" class="compact-only"></div>
-<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v38</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
+<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v43</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
 <button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
@@ -1629,16 +1680,17 @@ function momentumTotals(){
 function momentumFraction(now){var m=rewardState.momentum;return Math.min(1,(m.carry+(m.active?Math.max(0,now-m.at):0))/300000);}
 function momentumTick(now,force){
  if(!rewardState||!validToken(token))return;var m=rewardState.momentum,c=customFree(),f=rewardState.free;
- if(c&&c.deadline&&now>=c.deadline&&!f.start&&!c.completed){c.completed=true;saveRewards();if(flowOpen&&timerTaskId===FREE_WORK&&!viewMirror&&flowPrefs)flowSignal();}
+ if(c&&(c.deadline||c.limit)&&now>=(c.deadline||c.limit)&&!f.start&&!c.completed){c.completed=true;saveRewards();if(flowOpen&&timerTaskId===FREE_WORK&&!viewMirror&&flowPrefs)flowSignal();}
  if(!m||!m.active||!m.at)return;
- var finish=!!(c&&f.start&&m.active===FREE_WORK&&(c.deadline?now>=c.deadline:f.elapsed+Math.max(0,now-f.start)>=c.target));
- if(finish){now=c.deadline?Math.max(f.start,c.deadline):f.start+Math.max(0,c.target-f.elapsed);force=true;}
+ var cutoff=c&&f.start?c.deadline||Math.min(f.start+Math.max(0,c.target-f.elapsed),c.limit||Infinity):Infinity;
+ var finish=!!(c&&f.start&&m.active===FREE_WORK&&now>=cutoff);
+ if(finish){now=Math.max(f.start,cutoff);force=true;}
  var delta=Math.max(0,now-m.at),combined=m.carry+delta,n=Math.floor(combined/300000);if(!force&&!n)return;
  var first=m.at+300000-m.carry,groups={};
  for(var i=0;i<n;i++){var at=Math.max(m.at,Math.min(now,first+i*300000)),day=rewardDay(at);if(!groups[day])groups[day]={at:at,stars:0};groups[day].stars++;groups[day].at=at;}
  Object.keys(groups).forEach(function(day){var g=groups[day],left=g.stars;while(left){var count=Math.min(1000,left);rewardState.queue.push({id:"mom_"+newId(),stars:count,source:"timer",at:new Date(g.at).toISOString()});left-=count;}});
  m.carry=combined-n*300000;m.at=Math.max(m.at,now);if(m.active===FREE_WORK)rewardState.free.earned+=n;
- if(finish){f.elapsed=c.deadline?f.elapsed+Math.max(0,now-f.start):c.target;f.start=0;c.completed=true;m.active="";m.at=0;}
+ if(finish){f.elapsed+=Math.max(0,now-f.start);if(!c.deadline)f.elapsed=Math.min(f.elapsed,c.target);f.start=0;c.completed=true;m.active="";m.at=0;}
  saveRewards();if(n||finish){updateRewardUI();if(n)rewardSync();}
  if(finish&&flowOpen&&timerTaskId===FREE_WORK&&!viewMirror&&flowPrefs)flowSignal();
 }
@@ -1698,104 +1750,109 @@ function rewardSync(){
 }
 var CUSTOM_MAX_MINUTES=1500;
 function customFree(){var f=rewardState&&rewardState.free,c=f&&f.custom;return c&&isFinite(c.base)&&isFinite(c.target)&&c.target>c.base&&c.target-c.base<=CUSTOM_MAX_MINUTES*60000?c:null;}
-function customMirror(v){return v&&(v.sub==='custom'||v.sub==='custom-clock');}
+function customMirror(v){return v&&(v.sub==='custom'||v.sub==='custom-clock'||/^custom-budget:/.test(v.sub||''));}
 function customFlowActive(){return viewMirror?viewMirror.data.task===FREE_WORK&&customMirror(viewMirror.data):timerTaskId===FREE_WORK&&!!customFree();}
-function freeElapsed(now){var f=rewardState.free,c=customFree();if(c&&c.deadline)now=Math.min(now,c.deadline);var e=f.elapsed+(f.start?Math.max(0,now-f.start):0);return c&&f.start&&!c.deadline?Math.min(e,c.target):e;}
-function customRemaining(now){var c=customFree();return c?Math.max(0,c.deadline?c.deadline-now:c.target-freeElapsed(now)):0;}
+function freeElapsed(now){var f=rewardState.free,c=customFree();if(c&&(c.deadline||c.limit))now=Math.min(now,c.deadline||c.limit);var e=f.elapsed+(f.start?Math.max(0,now-f.start):0);return c&&f.start&&!c.deadline?Math.min(e,c.target):e;}
+function customRemaining(now){var c=customFree();if(!c||c.completed)return 0;return Math.max(0,c.deadline?c.deadline-now:Math.min(c.target-freeElapsed(now),c.limit?c.limit-now:Infinity));}
 function customProgress(now){var c=customFree();return c?Math.max(0,Math.min(1,1-customRemaining(now)/c.duration)):0;}
+function customBudgetMissed(){var c=customFree();return !!(c&&c.limit&&c.completed&&rewardState.free.elapsed<c.target);}
 function countdownText(ms){return formatWork(Math.ceil(Math.max(0,ms)/1000)*1000);}
 function customClockText(ts){var d=new Date(ts);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 function customClockDay(ts,now){var d=new Date(ts),n=new Date(now);return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate()?'Today':'Tomorrow';}
 function customNextClock(value,now){var m=/^(\d{1,2}):(\d{2})$/.exec(String(value||'').trim());if(!m||+m[1]>23||+m[2]>59)return 0;var d=new Date(now);d.setHours(+m[1],+m[2],0,0);if(d.getTime()<=now)d.setDate(d.getDate()+1);return d.getTime();}
 function customFreeClear(){if(rewardState&&rewardState.free)delete rewardState.free.custom;if(focusSession&&focusSession.id===FREE_WORK){focusSession=null;focusSessionSave();}saveRewards();}
-function customFreeRestart(){var c=customFree();if(c&&customRemaining(Date.now())===0){if(c.deadline)return false;var base=rewardState.free.elapsed,d=c.target-c.base;rewardState.free.custom={id:FREE_WORK,base:base,target:base+d,duration:d,custom:true};saveRewards();}return true;}
-function startCustomFree(minutes,deadline){
+function customFreeRestart(){var c=customFree();if(c&&customRemaining(Date.now())===0){if(c.deadline||c.limit)return false;var base=rewardState.free.elapsed,d=c.target-c.base;rewardState.free.custom={id:FREE_WORK,base:base,target:base+d,duration:d,custom:true};saveRewards();}return true;}
+function startCustomFree(minutes,deadline,limit){
  if(!validToken(token)||!rewardState)return false;
  var now=Date.now(),d=deadline?deadline-now:Math.max(1,Math.min(CUSTOM_MAX_MINUTES,Math.round(Number(minutes)||5)))*60000;
- if(!(d>0&&d<=CUSTOM_MAX_MINUTES*60000))return false;
+ if(!(d>0&&d<=CUSTOM_MAX_MINUTES*60000)||limit&&limit-now<d)return false;
  pauseFree(now);customFreeClear();
- var f=rewardState.free,base=f.elapsed;f.custom={id:FREE_WORK,base:base,target:base+d,duration:d,custom:true};if(deadline)f.custom.deadline=deadline;
+ var f=rewardState.free,base=f.elapsed;f.custom={id:FREE_WORK,base:base,target:base+d,duration:d,custom:true};if(deadline)f.custom.deadline=deadline;if(limit)f.custom.limit=limit;
  saveRewards();closeCustomPicker();openFreeTimer();toggleFree();if(f.start&&!flowOpen)openFlow();return true;
 }
-var customDialMinutes=10,customDialDrag=null,customDialInput=null,customPicker=null,customTimeInput=null;
-var customDialMode='duration',customDialUnit='minutes',customDialOrigin=0,customDialEnd=0,customDialRef=10,customDialPercent=100;
-function customDialClamp(n){return Math.max(1,Math.min(CUSTOM_MAX_MINUTES,Math.round(Number(n)||1)));}
-function customDialSet(n,resetRef){
- customDialMinutes=customDialClamp(n);
- if(customDialMode==='clock')customDialEnd=customDialOrigin+customDialMinutes*60000;
- if(resetRef!==false){customDialRef=customDialMinutes;customDialPercent=100;}
- customDialPaint(true);
-}
-function customDialSetPercent(n){
- customDialPercent=Math.max(1,Math.min(100,Math.round(Number(n)||1)));
- customDialSet(customDialRef*customDialPercent/100,false);
-}
-function customDialSetClock(ts){
- customDialOrigin=Math.floor(Date.now()/60000)*60000;
- customDialEnd=ts;customDialMinutes=customDialClamp((ts-customDialOrigin)/60000);customDialRef=customDialMinutes;customDialPercent=100;
- customDialPaint(true);
-}
-function customDialModeSet(mode){
- if(mode===customDialMode)return;
- if(customDialMode==='clock')customDialMinutes=customDialClamp(Math.ceil((customDialEnd-Date.now())/60000));
- customDialMode=mode;customDialUnit='minutes';customDialOrigin=Math.floor(Date.now()/60000)*60000;
- customDialMinutes=customDialClamp(customDialMinutes);
- if(mode==='clock')customDialEnd=customDialOrigin+customDialMinutes*60000;
- customDialRef=customDialMinutes;customDialPercent=100;customDialPaint(true);
-}
+/* Budget is independent of task and reward data. The optional existing screen-sync view
+   also carries the budget's revision to another paired v43 client. */
+var freeBudgetOwner='',freeBudgetLocal=null;
+function freeBudget(){if(freeBudgetOwner!==token||!freeBudgetLocal){freeBudgetOwner=token;var b=read('flowFreeBudget-v1:'+token,null);freeBudgetLocal=b&&isFinite(b.end)&&isFinite(b.modified)?{end:Number(b.end),modified:Number(b.modified)}:{end:0,modified:0};}return freeBudgetLocal;}
+function freeBudgetStore(end,modified){var b=freeBudget();if(modified<=b.modified)return false;freeBudgetLocal={end:Math.max(0,Number(end)||0),modified:modified};write('flowFreeBudget-v1:'+token,freeBudgetLocal);return true;}
+function freeBudgetSet(end){return freeBudgetStore(end,Math.max(Date.now(),freeBudget().modified+1));}
+function freeBudgetSub(custom,limit){var b=freeBudget();return (custom?'custom-':'')+'budget:'+b.end+':'+b.modified+':'+(limit||0);}
+function freeBudgetMeta(v){if(!v||v.task!==FREE_WORK)return null;var m=/^(custom-)?budget:(\d{1,13}):(\d{1,13}):(\d{1,13})$/.exec(v.sub||'');return m?{end:Number(m[2]),modified:Number(m[3]),limit:Number(m[4])}:null;}
+function freeBudgetAccept(v){var b=freeBudgetMeta(v);if(b&&b.modified>0)freeBudgetStore(b.end,b.modified);}
+function freeBudgetBalance(end,now,requested){var total=Math.max(0,Math.floor((end-now)/60000)),work=Math.max(0,Math.min(total,Math.round(Number(requested)||0))),ratio=total?work/total:0,percent=Math.round(ratio*100);return {total:total,work:work,free:total-work,ratio:ratio,workPercent:percent,freePercent:total?100-percent:0};}
+function freeBudgetSpan(minutes){return minutes>=60?Math.floor(minutes/60)+'h'+(minutes%60?' '+minutes%60+'m':''):minutes+'m';}
+var customDialMinutes=10,customDialDrag=null,customDialInput=null,customPicker=null,customBudgetPicker=null,customBudgetInput=null,customBudgetDraft=0;
+var customDialUnit='minutes',customDialRef=10,customDialPercent=100;
+function customDialMax(now){var end=freeBudget().end;return end?Math.min(CUSTOM_MAX_MINUTES,freeBudgetBalance(end,now||Date.now(),0).total):CUSTOM_MAX_MINUTES;}
+function customDialClamp(n){var end=freeBudget().end,min=end?0:1;return Math.max(min,Math.min(customDialMax(Date.now()),Math.round(Number(n)||0)));}
+function customDialSet(n,resetRef){customDialMinutes=customDialClamp(n);if(resetRef!==false){customDialRef=customDialMinutes;customDialPercent=100;}customDialPaint(true);}
+function customDialSetPercent(n){customDialPercent=Math.max(1,Math.min(100,Math.round(Number(n)||1)));customDialSet(customDialRef*customDialPercent/100,false);}
 function customDialUnitSet(unit){if(customDialUnit===unit)return;customDialUnit=unit;if(unit==='percent'){customDialRef=customDialMinutes;customDialPercent=100;}customDialPaint(true);}
 function customDialPaint(updateInputs){
- var clock=customDialMode==='clock',pct=customDialUnit==='percent',n=customDialMinutes,value=pct?customDialPercent:n,turn=pct?value/100:(value%60||60)/60,angle=turn*Math.PI*2-Math.PI/2,ring=customPicker.querySelector('.customDialArc'),knob=customPicker.querySelector('.customDialKnob'),length=2*Math.PI*160,now=Date.now();
- ring.setAttribute('stroke-dasharray',(length*turn)+' '+length);knob.setAttribute('cx',180+160*Math.cos(angle));knob.setAttribute('cy',180+160*Math.sin(angle));
- customDialInput.hidden=clock;customTimeInput.hidden=!clock;
- if(updateInputs){customDialInput.value=String(n);if(clock)customTimeInput.value=customClockText(customDialEnd);}
- customPicker.querySelector('.customModeDuration').setAttribute('aria-pressed',String(!clock));customPicker.querySelector('.customModeClock').setAttribute('aria-pressed',String(clock));
- customPicker.querySelector('.customUnitMinutes').setAttribute('aria-pressed',String(!pct));customPicker.querySelector('.customUnitPercent').setAttribute('aria-pressed',String(pct));
- var remaining=clock?Math.max(0,Math.ceil((customDialEnd-now)/60000)):n,ends=clock?customDialEnd:now+n*60000;
- customPicker.querySelector('.customUnit').textContent=clock?remaining+' min · '+customClockDay(ends,now):'minutes · ends '+customClockText(ends);
- customPicker.querySelector('.customDialTurns').textContent=pct?customDialPercent+'% of '+customDialRef+' min'+(Math.abs(customDialRef*customDialPercent/100-n)>.001?' · rounded':''):n>=60?'Drag · '+Math.floor(n/60)+'h '+n%60+'m':'Drag outer ring · 60 min/turn';
- var dial=customPicker.querySelector('svg');dial.setAttribute('aria-valuemax',pct?100:CUSTOM_MAX_MINUTES);dial.setAttribute('aria-valuenow',value);dial.setAttribute('aria-valuetext',pct?value+' percent':n+' minutes');dial.setAttribute('aria-label',pct?'Percentage of selected interval':'Timer minutes');
+ var end=freeBudget().end,now=Date.now(),budget=!!end,pct=!budget&&customDialUnit==='percent',max=customDialMax(now);
+ if(budget&&customDialMinutes>max){customDialMinutes=max;if(document.activeElement!==customDialInput)updateInputs=true;}
+ var n=customDialMinutes,bal=budget?freeBudgetBalance(end,now,n):null,value=pct?customDialPercent:n,turn=budget?bal.ratio:pct?value/100:(value%60||60)/60,angle=turn*Math.PI*2-Math.PI/2,ring=customPicker.querySelector('.customDialArc'),knob=customPicker.querySelector('.customDialKnob'),length=2*Math.PI*160,face=customPicker.querySelector('.customDialFace');
+ face.classList.toggle('budgetActive',budget);face.classList.toggle('budgetEmpty',budget&&!bal.total);ring.setAttribute('stroke-dasharray',(length*turn)+' '+length);ring.style.opacity=turn>0?'1':'0';knob.setAttribute('cx',180+160*Math.cos(angle));knob.setAttribute('cy',180+160*Math.sin(angle));
+ customDialInput.min=budget?'0':'1';customDialInput.max=String(max);
+ if(updateInputs)customDialInput.value=String(n);
+ customPicker.querySelector('.customEndButton').textContent=budget?(end<=now?'Ended ':'End time · ')+customClockText(end):'+ End time';
+ customPicker.querySelector('.customUnit').textContent=budget?'minutes of work · '+freeBudgetSpan(bal.total)+' available':'minutes · ends '+customClockText(now+n*60000);
+ customPicker.querySelector('.customDialUnits').hidden=budget;customPicker.querySelector('.customUnitMinutes').setAttribute('aria-pressed',String(!pct));customPicker.querySelector('.customUnitPercent').setAttribute('aria-pressed',String(pct));
+ customPicker.querySelector('.customBalance').hidden=!budget;
+ if(budget){customPicker.querySelector('.customWorkPct').textContent=bal.workPercent+'%';customPicker.querySelector('.customFreePct').textContent=bal.freePercent+'%';customPicker.querySelector('.customWorkSpan').textContent='Work · '+freeBudgetSpan(bal.work);customPicker.querySelector('.customFreeSpan').textContent='Free · '+freeBudgetSpan(bal.free);}
+ customPicker.querySelector('.customDialTurns').textContent=budget?(bal.total?'Drag to divide time':end<=now?'Set a new end time':'Less than 1 min left'):pct?customDialPercent+'% of '+customDialRef+' min'+(Math.abs(customDialRef*customDialPercent/100-n)>.001?' · rounded':''):n>=60?'Drag · '+freeBudgetSpan(n):'Drag outer ring · 60 min/turn';
+ customPicker.querySelector('.customStart').disabled=budget&&(!bal.total||!bal.work);
+ var dial=customPicker.querySelector('svg');dial.setAttribute('aria-valuemin',budget?'0':'1');dial.setAttribute('aria-valuemax',pct?100:max);dial.setAttribute('aria-valuenow',value);dial.setAttribute('aria-valuetext',budget?bal.work+' minutes work, '+bal.free+' minutes free':pct?value+' percent':n+' minutes');dial.setAttribute('aria-label',budget?'Divide available time between work and free time':pct?'Percentage of selected interval':'Timer minutes');
 }
 function customDialAngle(p,dial){var r=dial.getBoundingClientRect(),x=p.clientX-r.left-r.width/2,y=p.clientY-r.top-r.height/2;return {angle:(Math.atan2(y,x)+Math.PI/2+Math.PI*2)%(Math.PI*2),radius:Math.sqrt(x*x+y*y)/(Math.min(r.width,r.height)/2)};}
+function budgetDraftPaint(update){
+ if(update)customBudgetInput.value=customClockText(customBudgetDraft);
+ var now=Date.now(),left=Math.max(0,Math.floor((customBudgetDraft-now)/60000));
+ customBudgetPicker.querySelector('.customBudgetInfo').textContent=customBudgetDraft>now?customClockDay(customBudgetDraft,now)+' · '+freeBudgetSpan(left)+' available':'Choose a future time';
+ customBudgetPicker.querySelector('.customBudgetSave').disabled=customBudgetDraft<=now;
+ customBudgetPicker.querySelector('.customBudgetClear').hidden=!freeBudget().end;
+}
+function budgetQuick(minutes){customBudgetDraft=Math.ceil(Date.now()/60000)*60000+minutes*60000;budgetDraftPaint(true);}
+function openBudgetPicker(){if(!customBudgetPicker)return;var end=freeBudget().end;customBudgetDraft=end>Date.now()?end:Math.ceil(Date.now()/60000)*60000+60*60000;budgetDraftPaint(true);customBudgetPicker.hidden=false;}
+function closeBudgetPicker(){if(customBudgetPicker)customBudgetPicker.hidden=true;}
+function budgetApply(end){freeBudgetSet(end);closeBudgetPicker();if(customPicker&&!customPicker.hidden){customDialUnit='minutes';customDialSet(Math.max(1,customDialMinutes));}if(timerTaskId===FREE_WORK)updateFreePanel();}
 function initCustomPicker(){
- timerHost.insertAdjacentHTML('beforeend','<section class="customTimerPicker" role="dialog" aria-modal="true" aria-label="Custom Free Work timer" hidden><div class="customDialFace"><svg viewBox="0 0 360 360" role="slider" tabindex="0" aria-label="Timer minutes" aria-valuemin="1" aria-valuemax="1500"><circle cx="180" cy="180" r="160" fill="none" stroke="#284b49" stroke-width="8"/><circle class="customDialArc" cx="180" cy="180" r="160" fill="none" stroke="#8cebc2" stroke-width="8" stroke-linecap="round" transform="rotate(-90 180 180)"/><g class="customDialTicks" stroke="#a9d8ca" stroke-width="2" opacity=".8"></g><circle class="customDialKnob" r="10" fill="#d5ffec" stroke="#478471" stroke-width="3"/></svg><div class="customDialCenter"><div class="customDialModes" role="group" aria-label="Timer type"><button type="button" class="customModeDuration">Duration</button><button type="button" class="customModeClock">End at</button></div><input class="customDuration" type="number" min="1" max="1500" step="1" inputmode="numeric" aria-label="Duration in minutes"><input class="customEndTime" type="time" step="60" aria-label="Exact end time" placeholder="HH:MM" hidden><div class="customUnit"></div><div class="customDialUnits" role="group" aria-label="Dial adjustment"><button type="button" class="customUnitMinutes">Minutes</button><button type="button" class="customUnitPercent">Percent</button></div><div class="customHint customDialTurns"></div><div class="customDialActions"><button type="button" class="customCancel">‹ Back</button><button type="button" class="customStart">Start</button></div></div></div></section>');
- customPicker=timerHost.querySelector('.customTimerPicker');customDialInput=customPicker.querySelector('.customDuration');customTimeInput=customPicker.querySelector('.customEndTime');var dial=customPicker.querySelector('svg'),ticks=customPicker.querySelector('.customDialTicks');
+ timerHost.insertAdjacentHTML('beforeend','<section class="customTimerPicker" role="dialog" aria-modal="true" aria-label="Custom Free Work timer" hidden><div class="customDialFace"><svg viewBox="0 0 360 360" role="slider" tabindex="0" aria-label="Timer minutes" aria-valuemin="1" aria-valuemax="1500"><circle class="customDialTrack" cx="180" cy="180" r="160" fill="none" stroke="#284b49" stroke-width="8"/><circle class="customDialArc" cx="180" cy="180" r="160" fill="none" stroke="#8cebc2" stroke-width="8" stroke-linecap="round" transform="rotate(-90 180 180)"/><g class="customDialTicks" stroke="#a9d8ca" stroke-width="2" opacity=".8"></g><circle class="customDialKnob" r="10" fill="#d5ffec" stroke="#478471" stroke-width="3"/></svg><div class="customDialCenter"><button type="button" class="customEndButton" aria-label="Set independent end time">+ End time</button><input class="customDuration" type="number" min="1" max="1500" step="1" inputmode="numeric" aria-label="Minutes of work"><div class="customUnit"></div><div class="customBalance" hidden><div class="customBalanceSide customBalanceWork"><strong class="customWorkPct"></strong><small class="customWorkSpan"></small></div><i class="customBalanceDivider"></i><div class="customBalanceSide customBalanceFree"><strong class="customFreePct"></strong><small class="customFreeSpan"></small></div></div><div class="customDialUnits" role="group" aria-label="Dial adjustment"><button type="button" class="customUnitMinutes">Minutes</button><button type="button" class="customUnitPercent">Percent</button></div><div class="customHint customDialTurns"></div><div class="customDialActions"><button type="button" class="customCancel">‹ Back</button><button type="button" class="customStart">Start</button></div></div></div></section><section class="customBudgetPicker" role="dialog" aria-modal="true" aria-label="End time" hidden><div class="customBudgetBody"><h2>End time</h2><input class="customBudgetInput" type="time" step="60" aria-label="Exact time to stop" placeholder="HH:MM"><div class="customBudgetInfo"></div><div class="customBudgetQuick"><button type="button" class="customBudget30">+30 min</button><button type="button" class="customBudget60">+1 hour</button></div><div class="customBudgetActions"><button type="button" class="customBudgetBack">‹ Back</button><button type="button" class="customBudgetClear">Clear</button><button type="button" class="customBudgetSave">Set</button></div></div></section>');
+ customPicker=timerHost.querySelector('.customTimerPicker');customDialInput=customPicker.querySelector('.customDuration');customBudgetPicker=timerHost.querySelector('.customBudgetPicker');customBudgetInput=customBudgetPicker.querySelector('.customBudgetInput');var dial=customPicker.querySelector('svg'),ticks=customPicker.querySelector('.customDialTicks'),face=customPicker.querySelector('.customDialFace');
  for(var i=0;i<12;i++){var a=i*Math.PI/6-Math.PI/2,t=document.createElementNS('http://www.w3.org/2000/svg','line');t.setAttribute('x1',180+144*Math.cos(a));t.setAttribute('y1',180+144*Math.sin(a));t.setAttribute('x2',180+151*Math.cos(a));t.setAttribute('y2',180+151*Math.sin(a));ticks.appendChild(t);}
- function apply(value){if(customDialUnit==='percent')customDialSetPercent(value);else customDialSet(value);}
- function start(e){if(e.type==='mousedown'&&e.button!==0)return;var p=e.touches?e.touches[0]:e,pos=customDialAngle(p,dial);if(pos.radius<.63)return;e.stopPropagation();if(e.cancelable)e.preventDefault();var pct=customDialUnit==='percent',scale=pct?100:60,raw=pos.angle*scale/(Math.PI*2),nearest=pct?(raw<.5&&customDialPercent>50?100:raw):raw+Math.round((customDialMinutes-raw)/60)*60;if(nearest<1&&!pct)nearest=raw<.5?1:raw;customDialDrag={angle:pos.angle,value:Math.max(1,Math.min(pct?100:CUSTOM_MAX_MINUTES,nearest))};apply(customDialDrag.value);}
- function move(e){if(!customDialDrag)return;var p=e.touches?e.touches[0]:e;if(!p)return;e.stopPropagation();if(e.cancelable)e.preventDefault();var a=customDialAngle(p,dial).angle,delta=a-customDialDrag.angle,pct=customDialUnit==='percent';if(delta>Math.PI)delta-=2*Math.PI;if(delta< -Math.PI)delta+=2*Math.PI;customDialDrag.angle=a;customDialDrag.value=Math.max(1,Math.min(pct?100:CUSTOM_MAX_MINUTES,customDialDrag.value+delta*(pct?100:60)/(2*Math.PI)));apply(customDialDrag.value);}
- function end(e){if(!customDialDrag)return;customDialDrag=null;if(e){e.stopPropagation();if(e.cancelable)e.preventDefault();}}
+ function apply(value){if(!freeBudget().end&&customDialUnit==='percent')customDialSetPercent(value);else customDialSet(value);}
+ function start(e){if(e.type==='mousedown'&&e.button!==0)return;var p=e.touches?e.touches[0]:e,pos=customDialAngle(p,dial);if(pos.radius<.63)return;e.stopPropagation();if(e.cancelable)e.preventDefault();var budget=!!freeBudget().end,pct=!budget&&customDialUnit==='percent',max=budget?customDialMax(Date.now()):pct?100:CUSTOM_MAX_MINUTES,scale=budget?max:pct?100:60,raw=pos.angle*scale/(Math.PI*2),nearest=budget?(raw<.5&&customDialMinutes>max/2?max:raw):pct?(raw<.5&&customDialPercent>50?100:raw):raw+Math.round((customDialMinutes-raw)/60)*60;if(nearest<1&&!pct&&!budget)nearest=raw<.5?1:raw;customDialDrag={angle:pos.angle,value:Math.max(budget?0:1,Math.min(max,nearest)),scale:scale,max:max,min:budget?0:1};face.classList.add('dialDragging');apply(customDialDrag.value);}
+ function move(e){if(!customDialDrag)return;var p=e.touches?e.touches[0]:e;if(!p)return;e.stopPropagation();if(e.cancelable)e.preventDefault();var a=customDialAngle(p,dial).angle,delta=a-customDialDrag.angle;if(delta>Math.PI)delta-=2*Math.PI;if(delta< -Math.PI)delta+=2*Math.PI;customDialDrag.angle=a;customDialDrag.value=Math.max(customDialDrag.min,Math.min(customDialDrag.max,customDialDrag.value+delta*customDialDrag.scale/(2*Math.PI)));apply(customDialDrag.value);}
+ function end(e){if(!customDialDrag)return;customDialDrag=null;face.classList.remove('dialDragging');if(e){e.stopPropagation();if(e.cancelable)e.preventDefault();}}
  dial.addEventListener('touchstart',start,{passive:false});dial.addEventListener('touchmove',move,{passive:false});dial.addEventListener('touchend',end,{passive:false});dial.addEventListener('touchcancel',end,{passive:false});dial.addEventListener('mousedown',start);window.addEventListener('mousemove',move);window.addEventListener('mouseup',end);
- dial.onkeydown=function(e){var delta=e.key==='ArrowRight'||e.key==='ArrowUp'?1:e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:0;if(delta){e.preventDefault();apply((customDialUnit==='percent'?customDialPercent:customDialMinutes)+delta);}};
- customPicker.querySelector('.customModeDuration').onclick=function(){customDialModeSet('duration');};customPicker.querySelector('.customModeClock').onclick=function(){customDialModeSet('clock');};
- customPicker.querySelector('.customUnitMinutes').onclick=function(){customDialUnitSet('minutes');};customPicker.querySelector('.customUnitPercent').onclick=function(){customDialUnitSet('percent');};
- customDialInput.oninput=function(){var n=Number(this.value);if(this.value!==''&&isFinite(n)&&n>=1&&n<=CUSTOM_MAX_MINUTES){customDialMinutes=Math.round(n);customDialRef=customDialMinutes;customDialPercent=100;customDialPaint(false);}};
- customDialInput.onchange=function(){customDialSet(this.value||customDialMinutes);};
- customTimeInput.onchange=function(){var ts=customNextClock(this.value,Date.now());if(ts)customDialSetClock(ts);};
- function enter(e){if(e.key==='Enter'){e.preventDefault();customPicker.querySelector('.customStart').click();}}
- customDialInput.onkeydown=enter;customTimeInput.onkeydown=enter;
+ dial.onkeydown=function(e){var delta=e.key==='ArrowRight'||e.key==='ArrowUp'?1:e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:0;if(delta){e.preventDefault();apply((!freeBudget().end&&customDialUnit==='percent'?customDialPercent:customDialMinutes)+delta);}};
+ customPicker.querySelector('.customEndButton').onclick=openBudgetPicker;customPicker.querySelector('.customUnitMinutes').onclick=function(){customDialUnitSet('minutes');};customPicker.querySelector('.customUnitPercent').onclick=function(){customDialUnitSet('percent');};
+ customDialInput.oninput=function(){var n=Number(this.value);if(this.value!==''&&isFinite(n)){customDialMinutes=customDialClamp(n);customDialRef=customDialMinutes;customDialPercent=100;customDialPaint(false);}};
+ customDialInput.onchange=function(){customDialSet(this.value===''?customDialMinutes:this.value);};
+ customDialInput.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();customPicker.querySelector('.customStart').click();}};
  customPicker.querySelector('.customCancel').onclick=closeCustomPicker;
  customPicker.querySelector('.customStart').onclick=function(){
-  var isClock=customDialMode==='clock',n=Number(customDialInput.value),ts=customDialEnd;
-  if(isClock){
-   var v=customTimeInput.value;if(v!==customClockText(ts)){ts=customNextClock(v,Date.now());if(ts)customDialSetClock(ts);}
-   if(!ts||ts<=Date.now()){customPicker.querySelector('.customDialTurns').textContent='Choose a future end time';customTimeInput.focus();return;}
-  }else if(!isFinite(n)||n<1||n>CUSTOM_MAX_MINUTES||n%1){customDialInput.focus();return;}
-  startCustomFree(n,isClock?ts:0);
+  var n=Number(customDialInput.value),max=customDialMax(Date.now()),end=freeBudget().end;
+  if(!isFinite(n)||n<1||n>max||n%1){customDialSet(n);customDialInput.focus();return;}
+  if(!startCustomFree(n,0,end)){customDialPaint(true);}
  };
+ customBudgetInput.onchange=function(){var v=this.value,ts=customNextClock(v,Date.now());if(ts){customBudgetDraft=ts;budgetDraftPaint(true);}else{customBudgetDraft=0;budgetDraftPaint(false);}};
+ customBudgetInput.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();customBudgetPicker.querySelector('.customBudgetSave').click();}};
+ customBudgetPicker.querySelector('.customBudget30').onclick=function(){budgetQuick(30);};customBudgetPicker.querySelector('.customBudget60').onclick=function(){budgetQuick(60);};
+ customBudgetPicker.querySelector('.customBudgetBack').onclick=closeBudgetPicker;customBudgetPicker.querySelector('.customBudgetClear').onclick=function(){budgetApply(0);};
+ customBudgetPicker.querySelector('.customBudgetSave').onclick=function(){var v=customBudgetInput.value,ts=customBudgetDraft;if(v!==customClockText(ts))ts=customNextClock(v,Date.now());if(ts>Date.now()){budgetApply(ts);}else{budgetDraftPaint(false);}};
 }
 function openCustomPicker(){
- if(!customPicker)return;var now=Date.now(),c=customFree();customDialMode=c&&c.deadline?'clock':'duration';customDialUnit='minutes';customDialOrigin=Math.floor(now/60000)*60000;
- if(c&&c.deadline&&c.deadline>now)customDialSetClock(c.deadline);
- else customDialSet(c?Math.max(1,Math.ceil((customRemaining(now)||c.duration)/60000)):customDialMinutes);
+ if(!customPicker)return;var now=Date.now(),c=customFree();customDialUnit='minutes';
+ customDialSet(c?Math.max(1,Math.ceil((customRemaining(now)||c.duration)/60000)):Math.max(1,customDialMinutes));
  customPicker.querySelector('.customStart').textContent=rewardState.free.start?'Apply':'Start';customPicker.hidden=false;
 }
-function closeCustomPicker(){customDialDrag=null;if(customPicker)customPicker.hidden=true;}
+function closeCustomPicker(){customDialDrag=null;if(customPicker){customPicker.hidden=true;customPicker.querySelector('.customDialFace').classList.remove('dialDragging');}closeBudgetPicker();}
 
 function freeFraction(now){return momentumFraction(now);}
 function settleFree(now,force){if(!rewardState||!rewardState.free.start)return;momentumTick(now,force);}
 function pauseFree(now){if(!rewardState||!rewardState.free.start)return;var f=rewardState.free,e=freeElapsed(now);momentumStop(now);f.elapsed=e;f.start=0;saveRewards();updateRewardUI();}
-function setFreeInterval(min){if(min===-1){openCustomPicker();return;}if(min===5){momentumTick(Date.now(),false);customFreeClear();updateFreePanel();}}
+function setFreeInterval(min){if(min===-2){openBudgetPicker();return;}if(min===-1){openCustomPicker();return;}if(min===5){momentumTick(Date.now(),false);customFreeClear();updateFreePanel();}}
 function toggleFree(){
  if(!validToken(token))return;var now=Date.now(),f=rewardState.free;timerResetArmed=false;
  if(f.start)pauseFree(now);else{if(!customFreeRestart()){if(flowOpen)closeFlow();openCustomPicker();return;}Object.keys(taskTimers).forEach(function(k){stopWork(taskTimers[k],now);});saveTaskTimers();f.start=now;momentumStart(FREE_WORK,now);saveRewards();}
@@ -1807,17 +1864,17 @@ function openFreeTimer(){
  if(!validToken(token)){if(phone)status("Connect your checklist first.");else status("Pair your checklist first.");return;}
  if(!phone){armReset(false);armClear(false);armChecked(null);}
  closeCustomPicker();timerTaskId=FREE_WORK;timerResetArmed=false;
- var buttons=timerHost.querySelectorAll("[data-goal]");[5,-1,15,25].forEach(function(m,i){buttons[i].hidden=i>1;buttons[i].setAttribute("data-goal",m);buttons[i].textContent=i===0?"5m blocks":"Custom";buttons[i].setAttribute("aria-label",i===0?"Standard Free Work":"Set a custom countdown");});
+ var buttons=timerHost.querySelectorAll("[data-goal]");[5,-1,-2,25].forEach(function(m,i){buttons[i].hidden=i>2;buttons[i].setAttribute("data-goal",m);buttons[i].textContent=i===0?"5m blocks":i===1?"Custom":"End time";buttons[i].setAttribute("aria-label",i===0?"Standard Free Work":i===1?"Set a custom countdown":"Set independent end time");});
  timerEl("ttDone").textContent="■ Stop";timerHost.hidden=false;updateFreePanel();
 }
 function updateFreePanel(){
  if(timerTaskId!==FREE_WORK)return;var now=Date.now();momentumTick(now,false);var f=rewardState.free,c=customFree(),elapsed=freeElapsed(now),left=customRemaining(now),timeText=c?countdownText(left):formatWork(elapsed),timeEl=timerEl("ttTime");
  timerEl("ttTitle").textContent=c?"Custom Free Work":"Free work · "+f.earned+" blocks";timeEl.textContent=timeText;timeEl.classList.toggle("longTime",timeText.length>5);timeEl.classList.toggle("veryLongTime",timeText.length>8);
- timerEl("ttStatus").textContent=c?(c.deadline?"Ends "+customClockText(c.deadline):Math.ceil(c.duration/60000)+"m")+" · "+(!left?"Complete":f.start?"Remaining":"Paused"):"5m / block · "+(f.start?"Working":elapsed?"Paused":"Ready");
+ timerEl("ttStatus").textContent=c?(c.deadline?"Ends "+customClockText(c.deadline):Math.ceil(c.duration/60000)+"m")+" · "+(!left?(customBudgetMissed()?"End reached":"Complete"):f.start?"Remaining":"Paused"):"5m / block · "+(f.start?"Working":elapsed?"Paused":"Ready");
  timerEl("ttProgress").hidden=false;timerEl("ttProgress").firstChild.style.width=(100*(c?customProgress(now):freeFraction(now)))+"%";
- timerEl("ttToggle").textContent=f.start?"Pause":c&&!left?(c.deadline?"Set time":"Restart"):elapsed?"Resume":"Start";timerEl("ttToggle").disabled=false;timerEl("ttFlow").disabled=false;timerEl("ttDone").disabled=!f.start;
+ timerEl("ttToggle").textContent=f.start?"Pause":c&&!left?(c.deadline||c.limit?"Set time":"Restart"):elapsed?"Resume":"Start";timerEl("ttToggle").disabled=false;timerEl("ttFlow").disabled=false;timerEl("ttDone").disabled=!f.start;
  timerEl("ttReset").textContent=timerResetArmed?"Sure?":"Reset";timerEl("ttReset").disabled=!(elapsed||f.start);
- var buttons=timerHost.querySelectorAll("[data-goal]");for(var i=0;i<buttons.length;i++)buttons[i].setAttribute("aria-pressed",Number(buttons[i].getAttribute("data-goal"))===(c?-1:5)?"true":"false");
+ var buttons=timerHost.querySelectorAll("[data-goal]"),budget=freeBudget().end;for(var i=0;i<buttons.length;i++){var v=Number(buttons[i].getAttribute("data-goal"));buttons[i].setAttribute("aria-pressed",v===(c?-1:5)||v===-2&&budget>Date.now()?"true":"false");if(v===-2)buttons[i].textContent=budget>now?"End "+customClockText(budget):"End time";}
 }
 function initRewards(){
  if(!previewMode)loadRewards();rankPanel.innerHTML='<div class="rankGlyph">◆</div><h2>Bronze I</h2><div class="rankLabel rankLifetime"></div><div class="rankTrack rankLifetimeTrack"><i></i></div><div class="rankLabel rankNext"></div><div class="rankToday"></div><canvas class="reactorCanvas" hidden aria-label="Daily reactor and permanent rank"></canvas><div class="momentumGrid" aria-label="Five minute blocks"></div><div class="momentumMilestones"></div><div class="rankLabel rankDailyLabel"></div><div class="rankTrack rankDailyTrack"><i></i></div><div class="rankStatus"></div><div class="rankNav"><button type="button" class="rankBack">‹ List</button><button type="button" class="rankSettings panelGear" aria-label="Rank display settings">⚙</button></div>';
@@ -1825,7 +1882,7 @@ function initRewards(){
  function openRank(){rankPanelOpen=true;rankPanel.hidden=false;updateRewardUI();rewardSync();}
  rankPanel.querySelector(".rankSettings").onclick=function(){openPanelSettings("rank");};rankPanel.querySelector(".rankBack").onclick=function(){rankPanelOpen=false;rankPanel.hidden=true;};
  $("rankWatch").onclick=openRank;$("rankPhone").onclick=openRank;$("freeWatch").onclick=openFreeTimer;$("freePhone").onclick=openFreeTimer;
- updateRewardUI();rewardSync();setInterval(function(){if(!document.hidden){momentumTick(Date.now(),false);if(timerTaskId===FREE_WORK)updateFreePanel();if(customPicker&&!customPicker.hidden)customDialPaint(false);updateRewardUI();}},1000);
+ updateRewardUI();rewardSync();setInterval(function(){if(!document.hidden){momentumTick(Date.now(),false);if(timerTaskId===FREE_WORK)updateFreePanel();if(customPicker&&!customPicker.hidden)customDialPaint(false);if(customBudgetPicker&&!customBudgetPicker.hidden)budgetDraftPaint(false);updateRewardUI();}},1000);
  setInterval(rewardSync,5000);window.addEventListener("online",rewardSync);document.addEventListener("visibilitychange",function(){if(!document.hidden){momentumTick(Date.now(),false);updateRewardUI();rewardSync();}});
 }
 
@@ -2848,7 +2905,7 @@ function paintFocusFlow(progress,running){
  hud.querySelector('.ffPrompt').textContent=session&&session.duration===120000?"2 min done · keep going?":"Block reached · continue?";hud.querySelector('.ffPrompt').hidden=!reached;hud.querySelector('.ffContinue').hidden=!reached;
  hud.querySelector('.ffDone').hidden=!!viewMirror||!!reached||timerTaskId===FREE_WORK;hud.querySelector('.ffBack').textContent=viewMirror?'‹ List':running||preview?'Pause':'Back';hud.querySelector('.ffBack').disabled=preview;hud.querySelector('.ffDone').disabled=preview||!!viewMirror;if(viewMirror&&!note.hidden)note.textContent=(running?'Remaining':'Paused')+' · '+Math.round(progress*100)+'% · mirrored';
  flowHost.classList.toggle('customAdjustable',custom&&!viewMirror);hud.querySelector('.ffAdjust').hidden=!custom||!!viewMirror;
- if(custom){var local=customFree(),clockDeadline=viewMirror&&viewMirror.data.sub==='custom-clock'?viewMirror.localAt-viewMirror.age+viewMirror.data.remaining:!viewMirror&&local&&local.deadline;note.hidden=false;note.textContent=left<=0?'Complete':clockDeadline?(running?'Ends ':'Paused · ')+customClockText(clockDeadline):running?'Remaining':'Paused';if(viewMirror)note.textContent+=' · mirrored';hud.querySelector('.ffBack').textContent=viewMirror?'‹ List':left<=0?'Done':running?'Pause':'Resume';hud.querySelector('.ffDone').hidden=!!viewMirror;hud.querySelector('.ffDone').textContent='‹ List';}else hud.querySelector('.ffDone').textContent='Done';
+ if(custom){var local=customFree(),clockDeadline=viewMirror&&viewMirror.data.sub==='custom-clock'?viewMirror.localAt-viewMirror.age+viewMirror.data.remaining:!viewMirror&&local&&local.deadline;note.hidden=false;note.textContent=left<=0?(!viewMirror&&customBudgetMissed()?'End time reached':'Complete'):clockDeadline?(running?'Ends ':'Paused · ')+customClockText(clockDeadline):running?'Remaining':'Paused';if(viewMirror)note.textContent+=' · mirrored';hud.querySelector('.ffBack').textContent=viewMirror?'‹ List':left<=0?'Done':running?'Pause':'Resume';hud.querySelector('.ffDone').hidden=!!viewMirror;hud.querySelector('.ffDone').textContent='‹ List';}else hud.querySelector('.ffDone').textContent='Done';
  var style=rewardStyle(display),blocks=orbitBlocks(style,m.today,r.today),partial=reactorPartial();
  var key=['focus40',layout,c.clientWidth,c.clientHeight,Math.min(window.devicePixelRatio||1,2),m.today,r.total,r.today,dailyGoal(m),Math.floor(progress*450),Math.round(pulse*8),flowPrefs.color,flowPrefs.axis,flowPrefs.direction,ring,rewards,rankOn,hudOn,style,Math.floor(partial*100),rewards&&isPulseStyle(style)&&pulseActive()?Math.floor(now/150):0].join(':');
  if(key===flowRewardKey)return;flowRewardKey=key;
@@ -2923,13 +2980,13 @@ function viewSnapshot(){
   var now=Date.now(),id=timerTaskId,free=id===FREE_WORK,t=free?rewardState.free:taskTimer(id,false),s=focusSessionForTimer(),m=rewardState.momentum;
   if(!id||!t)return {data:{panel:'list',source:viewSource()},key:'list'};
   var elapsed=free?freeElapsed(now):elapsedWork(t,now),duration=s?s.target-s.base:free?300000:t.goal,remaining=free&&customFree()?customRemaining(now):s?Math.max(0,s.target-elapsed):free?Math.max(0,300000*(1-freeFraction(now))):Math.max(0,t.goal-elapsed);
-  v.task=id;v.elapsed=Math.round(Math.max(0,elapsed));v.remaining=Math.round(Math.max(0,remaining));v.duration=Math.round(Math.max(0,duration));v.running=!!(free?t.start:t.startedAt);v.cycle=free&&!s;if(free&&customFree()){v.sub=customFree().deadline?'custom-clock':'custom';key+=':'+v.sub+':'+(customFree().deadline||0);}
+  v.task=id;v.elapsed=Math.round(Math.max(0,elapsed));v.remaining=Math.round(Math.max(0,remaining));v.duration=Math.round(Math.max(0,duration));v.running=!!(free?t.start:t.startedAt);v.cycle=free&&!s;if(free){var ct=customFree(),bd=freeBudget();if(ct&&ct.deadline)v.sub='custom-clock';else if(bd.modified||ct&&ct.limit)v.sub=freeBudgetSub(!!ct,ct&&ct.limit);else if(ct)v.sub='custom';if(v.sub)key+=':'+v.sub+':'+(ct&&ct.deadline||0);}
   key+=':'+id+':'+[free?t.start:t.startedAt,t.elapsed,free?m.at:t.goal,free?m.carry:0,s?s.base:0,s?s.target:0].join(':');
  }
  return {data:v,key:key};
 }
 function viewClock(m,now){
- var v=m.data,delta=v.running||v.sub==='custom-clock'?Math.max(0,now-m.localAt+m.age):0;if(customMirror(v))delta=Math.min(delta,v.remaining);var elapsed=v.elapsed+(v.running?delta:0),remaining=Math.max(0,v.remaining-delta),duration=v.duration;
+ var v=m.data,delta=v.running||v.sub==='custom-clock'?Math.max(0,now-m.localAt+m.age):0,meta=freeBudgetMeta(v),limit=meta&&meta.limit;if(customMirror(v))delta=Math.min(delta,v.remaining,limit?Math.max(0,limit-(m.localAt-m.age)):Infinity);var elapsed=v.elapsed+(v.running?delta:0),remaining=Math.max(0,v.remaining-delta),duration=v.duration;if(limit)remaining=Math.min(remaining,Math.max(0,limit-now));
  if(v.cycle&&duration>0&&delta>v.remaining)remaining=duration-((delta-v.remaining)%duration);
  return {elapsed:elapsed,remaining:remaining,progress:duration?Math.max(0,Math.min(1,1-remaining/duration)):0,running:v.running&&!(customMirror(v)&&remaining===0)};
 }
@@ -2965,13 +3022,13 @@ function viewMirrorShow(v,r){
  viewMirrorPaint();
 }
 function viewProtected(){
- if(customPicker&&!customPicker.hidden)return true;
+ if(customPicker&&!customPicker.hidden||customBudgetPicker&&!customBudgetPicker.hidden)return true;
  if(orgOpen||orgBusy||setupOpen||displayOpen||phone&&(compactSheet||$('phoneDisplayPanel').open)||routineEditing||routineBusy||assistantBusy||phoneBusy||clearing||drag||swipe||resetArmed||clearArmed||checkedArmed||organizing)return true;
  if(phone&&(!$('phoneResetConfirm').hidden||!$('phoneClearConfirm').hidden||!$('phoneCheckedConfirm').hidden||hasDraft()))return true;
  var a=document.activeElement;return !!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable));
 }
 function viewApply(r){
- var v=r&&r.view;if(!v)return;
+ var v=r&&r.view;if(!v)return;freeBudgetAccept(v);
  if(viewMirror&&v.source!==viewSource()&&(v.panel==='timer'||v.panel==='flow')&&viewMirror.data.panel===v.panel&&viewMirror.data.task===v.task){viewMirrorShow(v,r);return;}
  viewMirrorClear();closeTaskTimer();if(rankPanelOpen){rankPanelOpen=false;rankPanel.hidden=true;}if(routineOpen)closeRoutines();if(assistantOpen)assistantClose();
  if(v.panel==='list'&&orgEnabled())orgSetFilter(v.sub||'all',false);viewNowOverride=v.panel==='now'&&!focusEnabled();focusShow(v.panel==='now'?'now':'list');
@@ -3209,6 +3266,7 @@ function menuIsOpen(){
  return false;
 }
 function closeTopMenu(){
+ if(customBudgetPicker&&!customBudgetPicker.hidden){closeBudgetPicker();return true;}
  if(customPicker&&!customPicker.hidden){closeCustomPicker();return true;}
  if(compactSheet){if(compactSheet==='compactSettingsSheet')compactSettingsClose();else compactCloseSheet(true);return true;}
  if(orgOpen&& !orgHost().hidden){orgClose();return true;}
