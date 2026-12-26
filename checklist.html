@@ -992,7 +992,7 @@ html.watch-locked #watchScreen input:not(.customDuration):not(.customBudgetInput
 <h1>Flow Checklist</h1>
 <p id="phoneIntro">Send a checklist to your watch. Enter one task on each line.</p>
 <div id="compactHeader" class="compact-only"><span>Flow</span></div><div id="compactPairSlot"></div><div id="compactProgressSlot"></div><div id="compactActions" class="compact-only"></div>
-<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v47</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
+<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v48</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
 <button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
@@ -1931,10 +1931,14 @@ function customDialSetPercent(n){customDialPercent=Math.max(1,Math.min(100,Math.
 function customDialUnitSet(unit){if(customDialUnit===unit)return;customDialUnit=unit;if(unit==='percent'){customDialRef=customDialMinutes;customDialPercent=100;}customDialPaint(true);}
 function customRingRadius(){return phone?160:144;}
 function customScrubModel(budget,pct,max,minutes,percent){
- return {min:budget?0:1,max:pct?100:max,value:pct?percent:minutes,step:budget?Math.max(1,max/100):1};
+ return {min:budget?0:1,max:pct?100:max,value:pct?percent:minutes};
 }
 function customScrubValue(model,dx,scale){
- return Math.max(model.min,Math.min(model.max,Math.round(model.value+dx/(Math.max(.1,scale)*2.3)*model.step)));
+ // The first part of a drag stays fine-grained even with a long end-time budget.
+ // At larger distances, increase sensitivity gradually without a discontinuity.
+ var distance=Math.abs(dx)/Math.max(.1,scale),fine=Math.min(distance,24)/7,coarse=Math.max(0,distance-24)/5;
+ var delta=Math.round(fine+coarse)*(dx<0?-1:1);
+ return Math.max(model.min,Math.min(model.max,model.value+delta));
 }
 function customDialPaint(updateInputs){
  var end=freeBudget().end,now=Date.now(),budget=!!end,pct=!budget&&customDialUnit==='percent',max=customDialMax(now);
