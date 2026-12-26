@@ -897,7 +897,7 @@ html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{disp
 <div id="phoneClearConfirm" class="resetConfirm" hidden><p>Delete all tasks from the synced list and the editor? The list name will stay.</p><button id="confirmPhoneClear" type="button">Delete all</button><button id="cancelPhoneClear" type="button">Cancel</button></div>
 <div id="phoneStatus" class="status" role="status"></div>
 <a id="watchLink" class="link" hidden>Watch pairing link</a>
-<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone display<small>Appearance and controls by panel</small></span><b>›</b></button><div id="compactStudioSlot"></div><div id="compactSyncSlot"></div><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v38</p></div></div></section>
+<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone display<small>Appearance and controls by panel</small></span><b>›</b></button><div id="compactStudioSlot"></div><div id="compactSyncSlot"></div><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v40</p></div></div></section>
 <section id="compactEditorSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactEditorTitle" hidden><div class="compactSheetBody"><header><h2 id="compactEditorTitle">Edit checklist</h2><button class="compactClose" type="button" aria-label="Close editor">×</button></header><div class="compactSheetContent"><div id="compactEditorSlot"></div><div id="compactEditorFeedback"></div></div></div></section>
 <section id="compactActionsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactActionsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactActionsTitle">List actions</h2><button class="compactClose" type="button" aria-label="Close list actions">×</button></header><div class="compactSheetContent"><button id="orgBulkEdit" class="secondary" type="button">Bulk edit all tasks</button><div id="compactListActionsSlot"></div><div id="compactActionsFeedback"></div><p class="compactHelp">Tap a name to time it, a circle to check it. Drag the handle to reorder; swipe left to delete.</p></div></div></section>
 <section id="orgPhoneSheet" class="compactSheet" role="dialog" aria-modal="true" aria-label="Organize tasks" hidden><div class="compactSheetBody"><header><h2 class="orgTitle">Folders &amp; tags</h2><button class="compactClose orgClose" type="button" aria-label="Close">×</button></header><div class="compactSheetContent"><div class="orgContent"></div><div class="orgStatus" role="status"></div></div></div></section><section id="phoneChecklistFlow" class="checklistFlow" role="dialog" aria-modal="true" aria-label="Flow visual timer. Hold to return." tabindex="0" hidden><div class="flowLiquid"></div><canvas class="flowRewards" aria-hidden="true"></canvas><div class="flowHint">Hold to return</div></section>
@@ -941,7 +941,7 @@ var state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]}),pending
 var layoutPending=read(layoutKey(),{priorities:{},order:null}),deletePending=read(deleteKey(),[]),organizing=false,drag=null,dragTimer=0,swipe=null,swipeId="",swipeSuppressUntil=0;
 var displayFields=[
 ["focusMode","Focus Mode"],["focusPrompts","Continuation prompts"],["quickNav","Quick navigation"],["routineIcons","Routine category icons"],["ring","Outer progress ring"],["centerFill","Center fill"],["flowAuto","Flow on start"],["flowLayout","Flow appearance"],["flowHud","Flow timer HUD"],["flowMode","Flow fill / drain"],["flowAxis","Flow direction"],["flowColor","Flow color"],["freeTimer","Free work timer"],["rank","Rank and Momentum"],["assistant","Flow Assistant"],
-["title","List title"],["progress","Done count"],["extraAdd","Extra +"],["extraCount","Extra count"],["extraUndo","Extra −"],["reward","Reward markers"],["rewardStyle","Reward marker style"],["flowRewards","Rewards in Flow"],
+["title","List title"],["progress","Done count"],["extraAdd","Extra +"],["extraCount","Extra count"],["extraUndo","Extra −"],["reward","Reward markers"],["rewardStyle","Reward marker style"],
 ["sync","Sync button"],["reset","Reset button"],["checked","Clear checked"],["clear","Clear all"],["status","Sync status"],["settings","Settings shortcut"]
 ,["listDensity","Row size"],["listCompleted","Completed tasks"],["listFocusHud","Full list controls in Focus"],["listSummary","Focus list summary"],["nowRing","Daily effort ring"],["nowRewards","Reward dots"],["nowRank","Rank badge"],["nowMinutes","Minutes today"],["nowContext","Task context"],["nowExtra","Extra action"],["nowFree","Free work"],["nowAssistant","Clear head"],["nowDaily","Daily shortcut"],["nowFeedback","Feedback / routine status"],["flowRing","Flow perimeter ring"],["flowReward","Flow reward markers"],["flowRewardStyle","Flow reward style"],["flowRank","Flow rank"],["flowTitle","Flow task name"],["flowProgress","Flow progress details"],["flowExtraCount","Flow extra count"],["dailyDensity","Routine row size"],["dailyIcons","Daily category icons"],["dailyDetails","Schedule and category details"],["dailyStatus","Daily sync status"],["dailyAdded","Show already added routines"],["dailyFilter","Category selector"],["rankStyle","Rank visual style"],["rankLifetime","Lifetime progress details"],["rankDaily","Daily progress details"],["rankStatus","Rank sync status"],["assistantHints","Assistant explanations"],["assistantStatus","Assistant sync status"]],watchDisplay=read("flowChecklistWatchDisplay-v1",{}),displayOpen=false;
 if(!watchDisplay||typeof watchDisplay!=="object")watchDisplay={};
@@ -1711,7 +1711,7 @@ function paintFlowRewards(progress,running){
  var display=scopedFlowDisplay(),style=rewardStyle(display),c=flowHost.querySelector(".flowRewards");if(!c)return;
  if(modernFlow(display)){paintFocusFlow(progress,running);return;}
  flowHost.classList.remove("focusVisual","focusCircle","focusFull");var focusHud=flowHost.querySelector(".focusFlowHud");if(focusHud)focusHud.hidden=true;
- var on=display.reward!==false&&display.flowRewards!==false;c.hidden=!on;var crystal=on&&style==="crystal";flowHost.classList.toggle("crystalFlow",crystal);if(!on)return;
+ var on=display.reward!==false;c.hidden=!on;var crystal=on&&style==="crystal";flowHost.classList.toggle("crystalFlow",crystal);if(!on)return;
  var w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
  var n=rewardVisualTotal(),blocks=orbitBlocks(style,rewardBlocks(),n),pulse=Math.max(0,(bonusPulseUntil-Date.now())/600),d=Math.min(window.devicePixelRatio||1,2),k=[w,h,d,style,blocks,n,isOrbit(style)?Math.floor(reactorPartial()*300):0,isPulseStyle(style)&&pulseActive()?Math.floor(Date.now()/100):0,crystal?Math.floor(progress*300):0,crystal?rewardTotals().total:0,crystal?running:0,pulse>0?Math.round(pulse*8):0].join(":");if(k===flowRewardKey)return;flowRewardKey=k;
  var cw=Math.round(w*d),ch=Math.round(h*d);if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;var ctx=c.getContext("2d");if(!ctx)return;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
@@ -2074,7 +2074,7 @@ function displayRpc(name,data){
  x.onerror=x.ontimeout=function(){reject(new Error("Offline"));};x.send(JSON.stringify(data));
  });
 }
-function cleanDisplayPatch(p){var out={};if(p&&typeof p==="object")displayFields.forEach(function(f){if(f[0]==="centerFill"){if(fillModes.indexOf(p[f[0]])>=0)out[f[0]]=p[f[0]];}else if(flowOptionList(f[0])){if(flowOptionList(f[0]).some(function(o){return o[0]===p[f[0]];}))out[f[0]]=p[f[0]];}else if(typeof p[f[0]]==="boolean")out[f[0]]=p[f[0]];});return out;}
+function cleanDisplayPatch(p){var out={};if(p&&typeof p==="object")displayFields.forEach(function(f){if(f[0]==="centerFill"){if(fillModes.indexOf(p[f[0]])>=0)out[f[0]]=p[f[0]];}else if(flowOptionList(f[0])){if(flowOptionList(f[0]).some(function(o){return o[0]===p[f[0]];}))out[f[0]]=p[f[0]];}else if(typeof p[f[0]]==="boolean")out[f[0]]=p[f[0]];});if(!Object.prototype.hasOwnProperty.call(out,"flowReward")&&p&&typeof p.flowRewards==="boolean")out.flowReward=p.flowRewards;return out;}
 function displayCommand(r){var c=r&&r.session&&r.session.options&&r.session.options.checklistDisplay;return c&&c.version===1&&typeof c.id==="string"&&c.patch&&typeof c.patch==="object"?c:null;}
 function phoneDisplayStatus(msg){$("watchDisplaySync").textContent=msg;}
 function drawPhoneDisplayOptions(){
@@ -2348,7 +2348,7 @@ var PANEL_KEYS={
  general:['focusMode','quickNav','settings'],
  list:['listDensity','listCompleted','listFocusHud','listSummary','routineIcons','title','progress','ring','centerFill','reward','rewardStyle','extraAdd','extraCount','extraUndo','freeTimer','rank','assistant','sync','reset','checked','clear','status'],
  now:['nowRing','nowRewards','nowRank','nowMinutes','nowContext','nowExtra','nowFree','nowAssistant','nowDaily','nowFeedback'],
- flow:['flowLayout','flowHud','flowMode','flowAxis','flowColor','flowRing','flowRewards','flowReward','flowRewardStyle','flowRank','flowTitle','flowProgress','flowExtraCount','focusPrompts','flowAuto'],
+ flow:['flowLayout','flowHud','flowMode','flowAxis','flowColor','flowRing','flowReward','flowRewardStyle','flowRank','flowTitle','flowProgress','flowExtraCount','focusPrompts','flowAuto'],
  daily:['dailyDensity','dailyIcons','dailyDetails','dailyAdded','dailyFilter','dailyStatus'],
  rank:['rankStyle','rankLifetime','rankDaily','rankStatus'],
  assistant:['assistantHints','assistantStatus']
@@ -2357,6 +2357,7 @@ var PANEL_NAMES={general:'General',list:'List',now:'Now',flow:'Flow',daily:'Dail
 var PANEL_FALLBACK={flowRing:'ring',flowReward:'reward',flowRewardStyle:'rewardStyle',flowRank:'rank',flowTitle:'title',flowProgress:'progress',flowExtraCount:'extraCount',rankStyle:'rewardStyle',dailyIcons:'routineIcons'};
 var PANEL_DEFAULTS={listDensity:'normal',listCompleted:'auto',listFocusHud:false,listSummary:true,nowRing:true,nowRewards:true,nowRank:true,nowMinutes:true,nowContext:true,nowExtra:true,nowFree:true,nowAssistant:true,nowDaily:true,nowFeedback:true,dailyDensity:'normal',dailyDetails:true,dailyStatus:true,dailyAdded:true,dailyFilter:true,rankLifetime:true,rankDaily:true,rankStatus:true,assistantHints:true,assistantStatus:true};
 function panelDefault(d,k,devicePhone){
+ if(k==="flowReward"&&typeof d.flowRewards==="boolean")return d.flowRewards;
  if(Object.prototype.hasOwnProperty.call(PANEL_DEFAULTS,k))return PANEL_DEFAULTS[k];
  var old=PANEL_FALLBACK[k];if(old==='rewardStyle')return rewardStyle(d);
  if(old==='ring'&&devicePhone)return d.ring===true;
@@ -2685,7 +2686,7 @@ function focusFlowProgress(now,fallback){var s=focusSessionForTimer();return s?M
 function paintFocusFlow(progress,running){
  var display=scopedFlowDisplay(),layout=resolvedFlowLayout(display),circle=layout==="circle",hudOn=display.flowHud!==false;
  var c=flowHost.querySelector('.flowRewards'),hud=flowHost.querySelector('.focusFlowHud'),session=focusSessionForTimer(),now=Date.now();
- var rewards=display.reward!==false&&display.flowRewards!==false,ring=display.ring!==false,rankOn=hudOn&&display.rank!==false;
+ var rewards=display.reward!==false,ring=display.ring!==false,rankOn=hudOn&&display.rank!==false;
  c.hidden=!(circle||rewards||ring||rankOn);hud.hidden=!hudOn;flowHost.classList.add('focusVisual');flowHost.classList.toggle('focusCircle',circle);flowHost.classList.toggle('focusFull',!circle);flowHost.classList.remove('crystalFlow');
  var m=momentumTotals(),r=rewardTotals(),rank=rankFor(r.total),pulse=Math.max(0,(bonusPulseUntil-now)/600),task=getTask(timerTaskId),preview=previewMode;
  var left=preview?Math.round((1-progress)*300000):session?Math.max(0,session.target-focusElapsed(session.id,now)):timerTaskId===FREE_WORK?Math.max(0,300000*(1-freeFraction(now))):task?Math.max(0,taskTimer(task.id,true).goal-elapsedWork(taskTimer(task.id,true),now)):0;
@@ -2703,10 +2704,10 @@ function paintFocusFlow(progress,running){
  hud.querySelector('.ffPrompt').textContent=session&&session.duration===120000?"2 min done · keep going?":"Block reached · continue?";hud.querySelector('.ffPrompt').hidden=!reached;hud.querySelector('.ffContinue').hidden=!reached;
  hud.querySelector('.ffDone').hidden=!!viewMirror||!!reached||timerTaskId===FREE_WORK;hud.querySelector('.ffBack').textContent=viewMirror?'‹ List':running||preview?'Pause':'Back';hud.querySelector('.ffBack').disabled=preview;hud.querySelector('.ffDone').disabled=preview||!!viewMirror;if(viewMirror&&!note.hidden)note.textContent=(running?'Remaining':'Paused')+' · '+Math.round(progress*100)+'% · mirrored';
  var style=rewardStyle(display),blocks=orbitBlocks(style,m.today,r.today),partial=reactorPartial();
- var key=['focus33',layout,c.clientWidth,c.clientHeight,m.today,r.total,r.today,dailyGoal(m),Math.floor(progress*450),Math.round(pulse*8),flowPrefs.color,flowPrefs.axis,flowPrefs.direction,ring,rewards,rankOn,hudOn,style,Math.floor(partial*100),rewards&&isPulseStyle(style)&&pulseActive()?Math.floor(now/150):0].join(':');
+ var key=['focus40',layout,c.clientWidth,c.clientHeight,Math.min(window.devicePixelRatio||1,2),m.today,r.total,r.today,dailyGoal(m),Math.floor(progress*450),Math.round(pulse*8),flowPrefs.color,flowPrefs.axis,flowPrefs.direction,ring,rewards,rankOn,hudOn,style,Math.floor(partial*100),rewards&&isPulseStyle(style)&&pulseActive()?Math.floor(now/150):0].join(':');
  if(key===flowRewardKey)return;flowRewardKey=key;
  focusCanvas(c,function(ctx,w,h){
-  var size=Math.min(w,h),cx=w/2,cy=h/2,rad=size*((ring||rewards)? .435 : .475),orbit=size*.46;
+  var size=Math.min(w,h),cx=w/2,cy=h/2,rad=size*((ring||rewards)? .435 : .475),orbit=size*(ring ? .445 : .46);
   if(circle){
    ctx.save();ctx.beginPath();ctx.arc(cx,cy,rad,0,Math.PI*2);ctx.clip();ctx.fillStyle='#13242d';ctx.fillRect(cx-rad,cy-rad,rad*2,rad*2);
    var fill=flowPrefs.direction==='drain'?1-progress:progress;
