@@ -713,7 +713,7 @@ body.list-large .liveItem .taskTimerOpen{padding:14px 10px;font-size:20px}
 .view-mirror .ttNavActions{justify-content:center}
 .view-mirror .ttBack{min-width:80px}
 
-/* V37: compact phone home. Watch and Classic phone styles remain independent. */
+/* V38: compact phone home. Watch and Classic phone styles remain independent. */
 html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{display:none!important}
 .compact-phone #phoneBonus:empty,.compact-phone #studioSyncView{display:none!important}
 #compactSummaryTop,#compactSummaryDetails,#phoneEditorFields{display:contents}
@@ -787,7 +787,7 @@ html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{disp
 @media(min-width:650px){.compactSheet{align-items:center;padding:20px}.compactSheetBody{border-radius:20px;max-height:90%;}}
 
 
-/* v37: simple folders and tags. Compact home and round watch filter. */
+/* v38: simple folders and tags. Compact home and round watch filter. */
 .compact-phone #compactListToolbar{gap:6px}
 .compact-phone #orgPhoneFilter{min-width:0;max-width:49%;padding:8px 10px;min-height:42px;border:1px solid #38574d;border-radius:10px;background:#1a302b;color:#cae9dd;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .compact-phone #compactEdit{flex:1;text-align:center;padding:8px 10px}
@@ -825,6 +825,28 @@ html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{disp
 .phone .orgRemove{color:#f2b5a6;background:#302422;border:1px solid #684139}
 .phone .orgTagsExisting{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
 .phone .orgTagsExisting button{padding:5px 9px;min-height:33px;background:#233b37;color:#ace4d1;border:1px solid #406059;font-size:12px}
+
+/* V38: menus keep their exit control visible while content scrolls. */
+#phoneDisplayPanel.phone-settings-overlay .phonePanelPicker{
+ position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:8px;
+ margin:-20px 0 10px;padding:12px 0 10px;background:#102328;
+ border-bottom:1px solid #2d4944;
+}
+#phoneDisplayPanel.phone-settings-overlay .phonePanelPicker select{flex:1;min-width:0;max-width:none}
+#phoneDisplayPanel.phone-settings-overlay #phoneLocalDone{
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+ min-width:88px;min-height:44px;padding:9px 13px;border:1px solid #8cebc2;
+ border-radius:11px;background:#8cebc2;color:#123629;font-size:14px;font-weight:700;
+}
+.phonePanelPicker #phoneLocalDone:focus-visible,.routineClose:focus-visible,
+.compactClose:focus-visible,.orgClose:focus-visible{outline:3px solid #d5ffe8;outline-offset:2px}
+.routineClose{width:38px;min-width:38px;height:38px;min-height:38px;padding:0!important;
+ display:flex;align-items:center;justify-content:center;border-radius:50%!important;
+ background:#203b35!important;color:#d8f6e8!important;font-size:23px!important;line-height:1}
+#watchRoutines .routineClose{display:none}
+#phoneRoutines .routineHead{gap:7px}
+#phoneRoutines .routineHead h2{flex:1;min-width:0}
+
 </style>
 </head>
 <body>
@@ -841,7 +863,7 @@ html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{disp
 <div id="watchFocusListHead" class="focusListHead" hidden></div><button id="orgWatchFilter" type="button" aria-label="Folders and tags" hidden>All tasks ▾</button><div id="watchTasks" class="list"></div><section id="watchFocus" class="focusPanel" aria-label="Now" hidden></section>
 <div class="footer" id="watchFooter"><div class="footerActions" id="watchActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 <section id="watchDisplayPanel" aria-label="Display settings" hidden>
-<div class="panelSettingsHead"><select id="watchPanelSelect" aria-label="Settings panel"></select><span>V37</span></div><div id="watchGeneralTools"><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
+<div class="panelSettingsHead"><select id="watchPanelSelect" aria-label="Settings panel"></select><span>V38</span></div><div id="watchGeneralTools"><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
 <div class="displayPresets"><button id="watchMinimal" type="button">List only</button><button id="watchShowAll" type="button">Show all</button></div></div><button id="watchOrganize" type="button" hidden>Organize tasks</button><button id="orgWatchEntry" type="button" hidden>Folders &amp; tags</button>
 <div class="displayOptions" id="watchDisplayOptions"></div>
 <button id="closeWatchDisplay" type="button">Done</button>
@@ -854,7 +876,7 @@ html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{disp
 <h1>Flow Checklist</h1>
 <p id="phoneIntro">Send a checklist to your watch. Enter one task on each line.</p>
 <div id="compactHeader" class="compact-only"><span>Flow</span></div><div id="compactPairSlot"></div><div id="compactProgressSlot"></div><div id="compactActions" class="compact-only"></div>
-<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v37</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" hidden>Done</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
+<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v38</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
 <button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
@@ -875,7 +897,7 @@ html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{disp
 <div id="phoneClearConfirm" class="resetConfirm" hidden><p>Delete all tasks from the synced list and the editor? The list name will stay.</p><button id="confirmPhoneClear" type="button">Delete all</button><button id="cancelPhoneClear" type="button">Cancel</button></div>
 <div id="phoneStatus" class="status" role="status"></div>
 <a id="watchLink" class="link" hidden>Watch pairing link</a>
-<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone display<small>Appearance and controls by panel</small></span><b>›</b></button><div id="compactStudioSlot"></div><div id="compactSyncSlot"></div><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v37</p></div></div></section>
+<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone display<small>Appearance and controls by panel</small></span><b>›</b></button><div id="compactStudioSlot"></div><div id="compactSyncSlot"></div><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v38</p></div></div></section>
 <section id="compactEditorSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactEditorTitle" hidden><div class="compactSheetBody"><header><h2 id="compactEditorTitle">Edit checklist</h2><button class="compactClose" type="button" aria-label="Close editor">×</button></header><div class="compactSheetContent"><div id="compactEditorSlot"></div><div id="compactEditorFeedback"></div></div></div></section>
 <section id="compactActionsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactActionsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactActionsTitle">List actions</h2><button class="compactClose" type="button" aria-label="Close list actions">×</button></header><div class="compactSheetContent"><button id="orgBulkEdit" class="secondary" type="button">Bulk edit all tasks</button><div id="compactListActionsSlot"></div><div id="compactActionsFeedback"></div><p class="compactHelp">Tap a name to time it, a circle to check it. Drag the handle to reorder; swipe left to delete.</p></div></div></section>
 <section id="orgPhoneSheet" class="compactSheet" role="dialog" aria-modal="true" aria-label="Organize tasks" hidden><div class="compactSheetBody"><header><h2 class="orgTitle">Folders &amp; tags</h2><button class="compactClose orgClose" type="button" aria-label="Close">×</button></header><div class="compactSheetContent"><div class="orgContent"></div><div class="orgStatus" role="status"></div></div></div></section><section id="phoneChecklistFlow" class="checklistFlow" role="dialog" aria-modal="true" aria-label="Flow visual timer. Hold to return." tabindex="0" hidden><div class="flowLiquid"></div><canvas class="flowRewards" aria-hidden="true"></canvas><div class="flowHint">Hold to return</div></section>
@@ -2261,7 +2283,7 @@ function openRoutines(){
 function closeRoutines(){routineOpen=false;routineEditing=null;routineHost().hidden=true;}
 function initRoutines(){
  var panel=routineHost();
- panel.innerHTML='<div class="routineHead"><h2>Routines</h2><button class="routineNew rPrimary" type="button">＋ New</button><button class="routineSettings panelGear" type="button" aria-label="Daily display settings">⚙</button></div><div class="routineFilter"><div class="routineScope"><button class="rToday" type="button" aria-pressed="true">Today</button><button class="rAll" type="button" aria-pressed="false">All</button></div><select class="routineCategory" aria-label="Filter by category"></select></div><div class="routineScroll assistantScroll"><div class="routineList"></div><div class="routineForm" hidden><label>Activity<input class="rName" placeholder="e.g. 5 min stretch" maxlength="120"></label><label>Category<input class="rCategory" placeholder="e.g. Health" maxlength="40"></label><label>Icon<select class="rIcon"><option value="auto">Auto from category</option><option value="home">⌂ Home</option><option value="health">♥ Health</option><option value="work">◆ Work</option><option value="learn">▤ Learning</option><option value="family">☺ Family</option><option value="mind">● Mind / rest</option><option value="errands">↗ Errands</option><option value="creative">✦ Creative</option><option value="pet">♣ Pets</option><option value="other">• Other</option></select></label><label>Repeat<select class="rFrequency"><option value="daily">Daily</option><option value="weekly">Weekly / selected days</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label><label>Repeat every<div class="rIntervalLine"><input class="rInterval" type="number" min="1" max="365" value="1" step="1"><span class="rUnit">day(s)</span></div></label><div class="rWeekdays" hidden><label>On these days</label><button type="button" data-day="1" aria-pressed="true">Mon</button><button type="button" data-day="2" aria-pressed="true">Tue</button><button type="button" data-day="3" aria-pressed="true">Wed</button><button type="button" data-day="4" aria-pressed="true">Thu</button><button type="button" data-day="5" aria-pressed="true">Fri</button><button type="button" data-day="6" aria-pressed="true">Sat</button><button type="button" data-day="7" aria-pressed="true">Sun</button></div><label class="rMonthWrap" hidden>Monthly rule<select class="rMonthRule"><option value="day">Same date (or last day)</option><option value="last">Last day of month</option></select></label><label>Start / anchor date<input class="rStart" type="date" min="2000-01-01" max="2099-12-31"></label><label>End date (optional)<input class="rEnd" type="date" min="2000-01-01" max="2099-12-31"></label><label class="rEnabledLine"><input class="rEnabled" type="checkbox" checked>Repeat enabled</label><label>Reminder time (optional)<input class="rTime" placeholder="HH:MM" maxlength="5"></label><p class="rScheduleHint">Available only on scheduled dates. Monthly and yearly dates use the last valid day if needed. Reminder shows while the app is open.</p><button class="rDelete" type="button" hidden>Delete routine</button></div></div><div class="routineStatus" role="status"></div><div class="routineFoot"><button class="routineBack" type="button">‹ List</button><button class="rSave rPrimary" type="button" hidden>Save</button></div>';
+ panel.innerHTML='<div class="routineHead"><h2>Routines</h2><button class="routineNew rPrimary" type="button">＋ New</button><button class="routineSettings panelGear" type="button" aria-label="Daily display settings">⚙</button><button class="routineClose" type="button" aria-label="Close daily routines">×</button></div><div class="routineFilter"><div class="routineScope"><button class="rToday" type="button" aria-pressed="true">Today</button><button class="rAll" type="button" aria-pressed="false">All</button></div><select class="routineCategory" aria-label="Filter by category"></select></div><div class="routineScroll assistantScroll"><div class="routineList"></div><div class="routineForm" hidden><label>Activity<input class="rName" placeholder="e.g. 5 min stretch" maxlength="120"></label><label>Category<input class="rCategory" placeholder="e.g. Health" maxlength="40"></label><label>Icon<select class="rIcon"><option value="auto">Auto from category</option><option value="home">⌂ Home</option><option value="health">♥ Health</option><option value="work">◆ Work</option><option value="learn">▤ Learning</option><option value="family">☺ Family</option><option value="mind">● Mind / rest</option><option value="errands">↗ Errands</option><option value="creative">✦ Creative</option><option value="pet">♣ Pets</option><option value="other">• Other</option></select></label><label>Repeat<select class="rFrequency"><option value="daily">Daily</option><option value="weekly">Weekly / selected days</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label><label>Repeat every<div class="rIntervalLine"><input class="rInterval" type="number" min="1" max="365" value="1" step="1"><span class="rUnit">day(s)</span></div></label><div class="rWeekdays" hidden><label>On these days</label><button type="button" data-day="1" aria-pressed="true">Mon</button><button type="button" data-day="2" aria-pressed="true">Tue</button><button type="button" data-day="3" aria-pressed="true">Wed</button><button type="button" data-day="4" aria-pressed="true">Thu</button><button type="button" data-day="5" aria-pressed="true">Fri</button><button type="button" data-day="6" aria-pressed="true">Sat</button><button type="button" data-day="7" aria-pressed="true">Sun</button></div><label class="rMonthWrap" hidden>Monthly rule<select class="rMonthRule"><option value="day">Same date (or last day)</option><option value="last">Last day of month</option></select></label><label>Start / anchor date<input class="rStart" type="date" min="2000-01-01" max="2099-12-31"></label><label>End date (optional)<input class="rEnd" type="date" min="2000-01-01" max="2099-12-31"></label><label class="rEnabledLine"><input class="rEnabled" type="checkbox" checked>Repeat enabled</label><label>Reminder time (optional)<input class="rTime" placeholder="HH:MM" maxlength="5"></label><p class="rScheduleHint">Available only on scheduled dates. Monthly and yearly dates use the last valid day if needed. Reminder shows while the app is open.</p><button class="rDelete" type="button" hidden>Delete routine</button></div></div><div class="routineStatus" role="status"></div><div class="routineFoot"><button class="routineBack" type="button">‹ List</button><button class="rSave rPrimary" type="button" hidden>Save</button></div>';
  if(previewMode)return;
  re('routineSettings').onclick=function(){openPanelSettings('daily');};
  re('routineNew').onclick=function(){editRoutine(null);};
@@ -2269,6 +2291,7 @@ function initRoutines(){
  re('rToday').onclick=function(){routineScope='today';renderRoutines(true);};re('rAll').onclick=function(){routineScope='all';renderRoutines(true);};
  re('rFrequency').onchange=updateRoutineEditor;Array.prototype.forEach.call(re('rWeekdays').querySelectorAll('button'),function(b){b.onclick=function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');};});
  re('routineBack').onclick=function(){if(routineEditing){showRoutineList();routineStatus('');}else closeRoutines();};
+ re('routineClose').onclick=function(){if(routineEditing){showRoutineList();routineStatus('');}else closeRoutines();};
  re('rSave').onclick=function(){
   var name=re('rName').value.trim(),cat=re('rCategory').value.trim(),time=re('rTime').value.trim();
   if(!name||!cat||time&&!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time))return routineStatus('Enter activity, category and optional HH:MM');
@@ -2303,9 +2326,9 @@ function initWatchPreview(){
    flowPrefs=getFlowPrefs();flowHost.hidden=false;flowPaint(.58);flowHost.querySelector('.flowHint').textContent='Hold to return';paintFlowRewards(.58,false);
   }
  }
- window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin||!e.data||e.data.type!=='checklist-preview-v37')return;show(e.data);});
+ window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin||!e.data||e.data.type!=='checklist-preview-v38')return;show(e.data);});
  window.addEventListener('resize',fitWatchViewport);fitWatchViewport();
- if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v37'},location.origin);
+ if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38'},location.origin);
 }
 var setupOpen=false,setupTab='general',setupView='list',setupCompare='draft',setupSample=false,setupBase={},setupConfirmed=false,setupOwner='',setupSnapshotBusy=false,setupReportBusy=false,setupReportedFingerprint='',setupFrameReady=false;
 var PANEL_KEYS={
@@ -2435,7 +2458,7 @@ function setupPreview(){
  var frame=$('watchPreviewFrame'),sample=setupSample||!planned(state).length,settings=setupCompare==='current'?setupResolved(setupBase):setupEffective();
  var tasks=sample?[{id:'p1',text:'Morning walk',done:false,routine_category:'Health'},{id:'p2',text:'Tidy the living room',done:false,routine_category:'Home',priority:true},{id:'p3',text:'Read 5 minutes',done:false,routine_category:'Learning'},{id:'p4',text:'Pack work bag',done:true,routine_category:'Work'},{id:'p5',text:'Water the plants',done:true,routine_category:'Home'},{id:'e87ac0de-preview',text:'Extra accomplishment',done:true}]:state.tasks;
  var totals=rewardState?rewardTotals():{total:0,today:0},mom=rewardState?momentumTotals():{today:0};
- frame.contentWindow.postMessage({type:'checklist-preview-v37',settings:settings,title:sample?'Today':state.title,tasks:tasks,view:setupView,total:sample?74:totals.total,today:sample?8:totals.today,blocks:sample?6:mom.today,routines:sample?null:routineData},location.origin);
+ frame.contentWindow.postMessage({type:'checklist-preview-v38',settings:settings,title:sample?'Today':state.title,tasks:tasks,view:setupView,total:sample?74:totals.total,today:sample?8:totals.today,blocks:sample?6:mom.today,routines:sample?null:routineData},location.origin);
 }
 function drawSetupControls(){
  if(!phone)return;
@@ -2487,7 +2510,7 @@ function initWatchSetup(){
  Array.prototype.forEach.call($('setupPresets').querySelectorAll('button[data-preset]'),function(b){b.onclick=function(){setupPreset(b.getAttribute('data-preset'));};});
  $('setupSaveBackup').onclick=function(){write(setupStorageKey('backup'),setupResolved(setupBase));phoneDisplayStatus('Current look saved');drawSetupControls();};
  $('setupRestore').onclick=function(){setupPreset('backup');};
- window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===$('watchPreviewFrame').contentWindow&&e.data&&e.data.type==='checklist-preview-ready-v37'){setupFrameReady=true;setupPreview();}});
+ window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===$('watchPreviewFrame').contentWindow&&e.data&&e.data.type==='checklist-preview-ready-v38'){setupFrameReady=true;setupPreview();}});
  setInterval(function(){if(setupOpen&&!document.hidden)setupRefresh();},5000);
  window.addEventListener('online',setupRefresh);
 }
@@ -2856,7 +2879,6 @@ function compactRestore(id){var a=compactAnchors[id];if(a&&a.parentNode)a.parent
 function compactStatusHome(){compactRestore('phoneStatus');}
 function compactCloseSheet(force){
  if(!compactSheet)return true;
- if(phoneBusy&&!force)return false;
  if(compactSheet==='compactSettingsSheet'&&!compactPhone())['watchSetupLaunch','phoneSyncView','watchLink'].forEach(compactRestore);
  if(compactSheet==='compactEditorSheet'&&hasDraft()&&!force){
   if(!window.confirm('Discard unsaved checklist edits?'))return false;
@@ -2956,7 +2978,7 @@ function refreshOrg(){
  if(previewMode)return;orgLoad();if(!validToken(token)||orgBusy||orgReading||drag||swipe||document.hidden)return;
  var owner=token;orgReading=true;orgRpc('get',{}).then(function(r){orgAccept(r,owner);},function(){if(owner===token){var wasOffline=orgOffline;orgOffline=true;if(orgOpen==='filters'&&!wasOffline)orgRenderFilters();}}).then(function(){if(owner===token)orgReading=false;});
 }
-function orgClose(){if(orgBusy)return false;var active=document.activeElement;if(active&&orgHost().contains(active)&&active.blur)active.blur();orgHost().hidden=true;orgOpen='';return true;}
+function orgClose(){var active=document.activeElement;if(active&&orgHost().contains(active)&&active.blur)active.blur();orgHost().hidden=true;orgOpen='';return true;}
 function orgShow(kind){if(!validToken(token)){status('Pair your checklist first.');return false;}if(phone&&compactSheet&&!compactCloseSheet(false))return false;if(!phone&&displayOpen)closeWatchDisplay();orgLoad();orgOpen=kind;orgHost().hidden=false;orgNotice('');return true;}
 function orgButton(text,className,fn){var b=document.createElement('button');b.type='button';b.textContent=text;b.className=className;b.onclick=fn;return b;}
 function orgHeading(parent,text){var d=document.createElement('div');d.className='orgSectionLabel';d.textContent=text;parent.appendChild(d);}
@@ -2977,7 +2999,7 @@ function orgLabelInput(c,label,el){var l=document.createElement('label');l.textC
 function orgInput(id,value,placeholder,max){var i=document.createElement('input');i.id=id;i.type='text';i.value=value||'';i.placeholder=placeholder||'';i.maxLength=max;return i;}
 function orgFormStart(title){orgOpen='edit';var c=orgEl('orgContent');c.innerHTML='';orgEl('orgTitle').textContent=title;orgNotice('');return c;}
 function orgFormFooter(c,saveLabel,fn,back){var row=document.createElement('div');row.className='orgActionRow';var cancel=orgButton('Cancel','secondary',back||orgClose),save=orgButton(saveLabel,'primary',fn);row.appendChild(cancel);row.appendChild(save);c.appendChild(row);return save;}
-function orgSetBusy(on){orgBusy=on;var els=orgHost().querySelectorAll('button,input,select');for(var i=0;i<els.length;i++)els[i].disabled=on;}
+function orgSetBusy(on){orgBusy=on;var els=orgHost().querySelectorAll('button,input,select');for(var i=0;i<els.length;i++)els[i].disabled=on&&!els[i].classList.contains('orgClose');}
 function orgMessage(e){var msg=e&&e.message||'Sync failed';return msg==='Offline'?'Connect to save changes.':/sync error/i.test(msg)?'Could not save. Check the connection and try again.':msg;}
 function orgWrite(action,data,after){
  if(orgBusy||!validToken(token))return;var owner=token;orgSetBusy(true);orgNotice('Saving…');
@@ -3015,9 +3037,49 @@ function initOrg(){
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&orgOpen)orgClose();});refreshOrg();setInterval(refreshOrg,5000);window.addEventListener('online',refreshOrg);document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshOrg();});
 }
 
+
+/* Give every open overlay an obvious, reliable exit: close button, Escape, or device Back. */
+var menuHistoryArmed=false;
+function menuIsOpen(){
+ if(compactSheet)return true;
+ if(orgOpen&&!orgHost().hidden)return true;
+ if(phone&&$('phoneDisplayPanel').classList.contains('phone-settings-overlay'))return true;
+ if(setupOpen||displayOpen||flowOpen||timerTaskId||assistantOpen||rankPanelOpen||routineOpen)return true;
+ return false;
+}
+function closeTopMenu(){
+ if(compactSheet){if(compactSheet==='compactSettingsSheet')compactSettingsClose();else compactCloseSheet(true);return true;}
+ if(orgOpen&& !orgHost().hidden){orgClose();return true;}
+ if(phone&&$('phoneDisplayPanel').classList.contains('phone-settings-overlay')){closePhoneSettings();return true;}
+ if(setupOpen){closeWatchSetup();return true;}
+ if(displayOpen){closeWatchDisplay();return true;}
+ if(flowOpen){closeFlow();return true;}
+ if(timerTaskId){closeTaskTimer();return true;}
+ if(assistantOpen){assistantClose();return true;}
+ if(rankPanelOpen){rankPanelOpen=false;rankPanel.hidden=true;return true;}
+ if(routineOpen){if(routineEditing){showRoutineList();routineStatus('');}else closeRoutines();return true;}
+ return false;
+}
+function menuHistorySync(){
+ var open=menuIsOpen();
+ if(open&&!menuHistoryArmed){try{history.pushState({flowMenu:true},'',location.href);menuHistoryArmed=true;}catch(e){}}
+ else if(!open&&menuHistoryArmed){menuHistoryArmed=false;try{if(history.state&&history.state.flowMenu)history.replaceState(null,'',location.href);}catch(e){}}
+}
+function initMenuExitFallbacks(){
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&closeTopMenu()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();menuHistorySync();}},true);
+ window.addEventListener('popstate',function(){if(!menuHistoryArmed)return;menuHistoryArmed=false;if(!closeTopMenu())menuHistorySync();});
+ var observer=new MutationObserver(menuHistorySync);
+ observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden','open','class']});
+ document.querySelectorAll('.compactSheet').forEach(function(sheet){sheet.addEventListener('click',function(e){if(e.target!==sheet)return;if(sheet.id==='compactSettingsSheet')compactSettingsClose();else compactCloseSheet(false);});});
+ $('orgPhoneSheet').addEventListener('click',function(e){if(e.target===this)orgClose();});
+ $('phoneDisplayPanel').addEventListener('click',function(e){if(e.target===this&&this.classList.contains('phone-settings-overlay'))closePhoneSettings();});
+ $('watchSetupPanel').addEventListener('click',function(e){if(e.target===this)closeWatchSetup();});
+ menuHistorySync();
+}
+
 if(previewMode){initWatchPreview();return;}
 migratePanelSettings(watchDisplay,false);migratePanelSettings(phoneDisplay,true);write("flowChecklistWatchDisplay-v1",watchDisplay);write("flowChecklistPhoneDisplay-v1",phoneDisplay);
-initTaskTimer();initRewards();initFlow();initAssistant();initRoutines();initWatchSetup();initFocus();initCompactPhone();initOrg();if(compactPhone()){focusPage="list";focusApply();}
+initTaskTimer();initRewards();initFlow();initAssistant();initRoutines();initWatchSetup();initFocus();initCompactPhone();initOrg();initMenuExitFallbacks();if(compactPhone()){focusPage="list";focusApply();}
 var pulseTicker;
 function refreshPulseTicker(){
  var enabled=(rankPanelOpen?isPulseStyle(rankVisualStyle()):pulseMode())&&pulseActive()&&!flowOpen&&(rankPanelOpen||((phone?phoneDisplay:watchDisplay).reward!==false&&!timerTaskId&&!displayOpen));
