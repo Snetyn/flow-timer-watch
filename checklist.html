@@ -713,7 +713,7 @@ body.list-large .liveItem .taskTimerOpen{padding:14px 10px;font-size:20px}
 .view-mirror .ttNavActions{justify-content:center}
 .view-mirror .ttBack{min-width:80px}
 
-/* V38: compact phone home. Watch and Classic phone styles remain independent. */
+/* V39: compact phone home. Watch and Classic phone styles remain independent. */
 html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{display:none!important}
 .compact-phone #phoneBonus:empty,.compact-phone #studioSyncView{display:none!important}
 #compactSummaryTop,#compactSummaryDetails,#phoneEditorFields{display:contents}
@@ -863,7 +863,7 @@ html:not(.compact-phone) .compact-only,.compact-phone #classicReturnCompact{disp
 <div id="watchFocusListHead" class="focusListHead" hidden></div><button id="orgWatchFilter" type="button" aria-label="Folders and tags" hidden>All tasks ▾</button><div id="watchTasks" class="list"></div><section id="watchFocus" class="focusPanel" aria-label="Now" hidden></section>
 <div class="footer" id="watchFooter"><div class="footerActions" id="watchActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 <section id="watchDisplayPanel" aria-label="Display settings" hidden>
-<div class="panelSettingsHead"><select id="watchPanelSelect" aria-label="Settings panel"></select><span>V38</span></div><div id="watchGeneralTools"><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
+<div class="panelSettingsHead"><select id="watchPanelSelect" aria-label="Settings panel"></select><span>V39</span></div><div id="watchGeneralTools"><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
 <div class="displayPresets"><button id="watchMinimal" type="button">List only</button><button id="watchShowAll" type="button">Show all</button></div></div><button id="watchOrganize" type="button" hidden>Organize tasks</button><button id="orgWatchEntry" type="button" hidden>Folders &amp; tags</button>
 <div class="displayOptions" id="watchDisplayOptions"></div>
 <button id="closeWatchDisplay" type="button">Done</button>
@@ -2338,7 +2338,7 @@ function initWatchPreview(){
   }
   if(data.view==='more'){showWatchDisplay();watchSettingsGroup=previewPanel;drawDisplayOptions();}
  }
- var nav=$('watchQuickNav');nav.querySelector('.qList').onclick=function(){focusShow('list');previewTell('list');};nav.querySelector('.qNext').onclick=function(){assistantOpenPanel();if(assistantOpen)assistantTab('next');previewTell('assistant');};nav.querySelector('.qDaily').onclick=function(){openRoutines();previewTell('daily');};nav.querySelector('.qMore').onclick=function(){showWatchDisplay();watchSettingsGroup=previewPanel;drawDisplayOptions();previewTell('more');};$('closeWatchDisplay').onclick=function(){closeWatchDisplay();previewTell('list');};routineHost().querySelector('.routineClose').onclick=function(){closeRoutines();previewTell('list');};
+ var nav=$('watchQuickNav');nav.querySelector('.qList').onclick=function(){focusShow('list');previewTell('list');};nav.querySelector('.qNext').onclick=function(){assistantOpen=true;assistantHost().hidden=false;assistantShowNext();applyPanelPresentation();previewTell('assistant');};nav.querySelector('.qDaily').onclick=function(){routineOpen=true;routineHost().hidden=false;routineStatus('');showRoutineList();applyPanelPresentation();previewTell('daily');};nav.querySelector('.qMore').onclick=function(){showWatchDisplay();watchSettingsGroup=previewPanel;drawDisplayOptions();previewTell('more');};$('closeWatchDisplay').onclick=function(){closeWatchDisplay();previewTell('list');};routineHost().querySelector('.routineClose').onclick=function(){closeRoutines();previewTell('list');};
  window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin||!e.data||e.data.type!=='checklist-preview-v38')return;show(e.data);});
  window.addEventListener('resize',fitWatchViewport);fitWatchViewport();
  if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38'},location.origin);
@@ -2396,7 +2396,7 @@ function closePhoneSettings(){var detail=$('phoneDisplayPanel');detail.classList
 
 var SETUP_GROUPS=PANEL_KEYS;
 var SETUP_HELP={
- focusMode:'Start on one action, with a simpler List and Flow',focusPrompts:'Offer another five minutes at the end of a Focus block',quickNav:'Keep List, Now, Daily and More in reach; More opens watch settings',routineIcons:'Small symbols beside activities',title:'Show the checklist name',progress:'Show completed / total',assistant:'Header shortcut; when Quick navigation is on, use More',settings:'Gear shortcut; when Quick navigation is on, use More',freeTimer:'Quick untitled work timer',rank:'Show rank and daily momentum',
+ focusMode:'Start on one action, with a simpler List and Flow',focusPrompts:'Offer another five minutes at the end of a Focus block',quickNav:'Keep List, Now, Daily and More in reach; More opens watch settings',routineIcons:'Small symbols beside activities',listFocusHud:'Show full List controls in Focus; footer actions open the footer automatically',title:'Show the checklist name',progress:'Show completed / total',assistant:'Header shortcut; when Quick navigation is on, use More',settings:'Gear shortcut; when Quick navigation is on, use More',freeTimer:'Quick untitled work timer',rank:'Show rank and daily momentum',
  ring:'Progress around the watch edge',centerFill:'Progress in the middle behind tasks',reward:'Earned blocks and bonus visuals',rewardStyle:'Choose the reward pattern',extraAdd:'Record an unplanned action',extraCount:'Show extra accomplishments',extraUndo:'Undo the last extra',
  flowLayout:'Full display, large circle, or the exact original visual timer',flowRing:'Perimeter ring (full-screen and circle layouts)',flowRank:'Rank label in the modern Flow HUD',flowTitle:'Task name in the modern Flow HUD',flowProgress:'Elapsed percentage and today’s minutes in the modern HUD',flowExtraCount:'Extra action count in the modern HUD',flowReward:'Show the selected Flow reward style',flowRewardStyle:'Independent of List and Rank',dailyIcons:'Independent of checklist icons',rankStyle:'Independent of List and Flow',flowHud:'Show countdown, information and buttons; off = visual only. Hold to exit.',flowAuto:'Open the visual timer when starting',flowMode:'Fill or empty the timer',flowAxis:'Direction of the liquid',flowColor:'Timer fill color',flowRewards:'Show reward visuals during Flow',
  sync:'List footer · shown while paired',reset:'List footer · appears when checked items or extras can be reset',checked:'List footer · appears only when a task is checked',clear:'List footer · appears only while the list has tasks',status:'List footer · may hide when there is no status to show'
@@ -2506,7 +2506,7 @@ function drawSetupControls(){
 }
 function openWatchSetup(){
  if(!phone)return;setupLoad();setupOpen=true;$('watchSetupPanel').hidden=false;document.body.classList.add('setup-open');
- if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist.html?preview=1&v=37',location.href).href;
+ if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist.html?preview=1&v=39',location.href).href;
  drawSetupControls();setupRefresh();
 }
 function closeWatchSetup(){
@@ -2593,7 +2593,7 @@ function focusApply(){
  if(!focusReady)return;focusSessionLoad();
  var on=focusEnabled(),host=focusHost();
  host.hidden=(!on&&!viewNowOverride)||focusPage!=='now'||!validToken(token);
- if(!phone){$('watchScreen').classList.toggle('focus-mode',on&&validToken(token));$('watchFocusListHead').hidden=!on||!validToken(token)||!panelOn(watchDisplay,'listSummary')||panelOn(watchDisplay,'listFocusHud');$('watchScreen').classList.toggle('list-full-hud',panelOn(watchDisplay,'listFocusHud'));$('watchFocusToggle').textContent=on?'Use Classic mode':'Use Focus mode';$('watchQuickNav').querySelector('.qList').hidden=!on;$('watchQuickNav').querySelector('.qNext').textContent=on?'Now':'Next';}
+ if(!phone){$('watchScreen').classList.toggle('focus-mode',on&&validToken(token));$('watchFocusListHead').hidden=!on||!validToken(token)||!panelOn(watchDisplay,'listSummary')||panelOn(watchDisplay,'listFocusHud');var footerFeature=visible('sync')||visible('reset')||visible('checked')||visible('clear')||visible('status');$('watchScreen').classList.toggle('list-full-hud',panelOn(watchDisplay,'listFocusHud')||(on&&footerFeature));$('watchFocusToggle').textContent=on?'Use Classic mode':'Use Focus mode';$('watchQuickNav').querySelector('.qList').hidden=!on;$('watchQuickNav').querySelector('.qNext').textContent=on?'Now':'Next';}
  else{$('focusPhoneLaunch').textContent=on?'Open Focus · Now':'Try Focus mode';$('phoneQuickNav').querySelector('.qNext').textContent=on?'Now':'Next';compactNav();}
  updateFocusNow();
 }
