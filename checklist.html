@@ -1092,7 +1092,7 @@ html.watch-locked #watchScreen input:not(.customDuration):not(.customBudgetInput
 <h1>Flow Checklist</h1>
 <p id="phoneIntro">Send a checklist to your watch. Enter one task on each line.</p>
 <div id="compactHeader" class="compact-only"><span>Flow</span></div><div id="compactPairSlot"></div><div id="compactProgressSlot"></div><div id="compactActions" class="compact-only"></div>
-<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v55</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
+<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v56</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
 <button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
@@ -1162,7 +1162,8 @@ var displayFields=[
 ["sync","Sync button"],["reset","Reset button"],["checked","Clear checked"],["clear","Clear all"],["status","Sync status"],["settings","Settings shortcut"]
 ,["listDensity","Row size"],["listCompleted","Completed tasks"],["listFocusHud","Full list controls in Focus"],["listSummary","Focus list summary"],["nowRing","Daily effort ring"],["nowRewards","Reward dots"],["nowRank","Rank badge"],["nowMinutes","Minutes today"],["nowContext","Task context"],["nowExtra","Extra action"],["nowFree","Free work"],["nowAssistant","Clear head"],["nowDaily","Daily shortcut"],["nowFeedback","Feedback / routine status"],["flowRing","Flow perimeter ring"],["flowReward","Flow reward markers"],["flowRewardStyle","Flow reward style"],["flowRank","Flow rank"],["flowTitle","Flow task name"],["flowProgress","Flow progress details"],["flowExtraCount","Flow extra count"],["dailyDensity","Routine row size"],["dailyIcons","Daily category icons"],["dailyDetails","Schedule and category details"],["dailyStatus","Daily sync status"],["dailyAdded","Show already added routines"],["dailyFilter","Category selector"],["rankStyle","Rank visual style"],["rankLifetime","Lifetime progress details"],["rankDaily","Daily progress details"],["rankStatus","Rank sync status"],["assistantHints","Assistant explanations"],["assistantStatus","Assistant sync status"]],watchDisplay=read("flowChecklistWatchDisplay-v1",{}),displayOpen=false;
 if(!watchDisplay||typeof watchDisplay!=="object")watchDisplay={};
-var phoneDisplay=read("flowChecklistPhoneDisplay-v1",{}),displayPatch={},displaySyncBusy=false,displayAwait=null,bonusPrevious=-1,bonusPreviousBlocks=-1,bonusPulseUntil=0,bonusFrame=0;
+var watchDisplayNeedsRestore=!previewMode&&!phone&&!Object.keys(watchDisplay).length;
+var phoneDisplay=read("flowChecklistPhoneDisplay-v1",{}),displayPatch={},displaySyncBusy=false,displayAwait=null,displayRetry=false,bonusPrevious=-1,bonusPreviousBlocks=-1,bonusPulseUntil=0,bonusFrame=0;
 if(!phoneDisplay||typeof phoneDisplay!=="object")phoneDisplay={};
 function visible(key){return key==="focusMode"?watchDisplay.focusMode===true:key==="quickNav"?quickNavVisible():watchDisplay[key]!==false;}
 var fillModes=["off","expand","rise"],fillNames={off:"Off",expand:"Expanding circle",rise:"Bottom-up fill"};
@@ -1393,7 +1394,7 @@ if($("watchHead").hidden)screen.classList.add("headless");else screen.classList.
 if($("watchFooter").hidden)screen.classList.add("footless");else screen.classList.remove("footless");
 screen.classList.toggle("no-routine-icons",!visible("routineIcons"));orgButtons();applyPanelPresentation();applyQuickNav();focusApply();scheduleWatchFit();
 }
-function saveWatchDisplay(){write("flowChecklistWatchDisplay-v1",watchDisplay);refreshActiveFlowPrefs();applyWatchDisplay();drawRing();reportWatchDisplay();}
+function saveWatchDisplay(){watchDisplayNeedsRestore=false;write("flowChecklistWatchDisplay-v1",watchDisplay);refreshActiveFlowPrefs();applyWatchDisplay();drawRing();reportWatchDisplay();}
 function flowOptionList(key){return FLOW_OPTIONS[key]||null;}
 function drawDisplayOptions(){
 var box=$("watchDisplayOptions"),scroll=box.scrollTop;box.innerHTML="";fillPanelSelector($("watchPanelSelect"),watchSettingsGroup);$("watchGeneralTools").hidden=watchSettingsGroup!=="general";$("watchOrganize").hidden=watchSettingsGroup!=="list";$("orgWatchEntry").hidden=watchSettingsGroup!=="list";
@@ -2629,39 +2630,44 @@ function drawPhoneDisplayOptions(){
  var label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");label.className="displayLine";span.textContent=f[1]+(f[0]==="quickNav"&&compactPhone()?" (Classic layout)":"");input.type="checkbox";input.checked=f[0]==="focusMode"?phoneDisplay.focusMode===true:f[0]==="ring"?phoneDisplay.ring===true:phoneDisplay[f[0]]!==false;input.onchange=function(){if(f[0]==="focusMode"){focusSetMode(input.checked);return;}phoneDisplay[f[0]]=input.checked;refreshPhone();};label.appendChild(span);label.appendChild(input);p.appendChild(label);}
  });drawSetupControls();
 }
+function displayPatchMatches(p,expected){return !!p&&Object.keys(expected||{}).every(function(k){return p[k]===expected[k];});}
 function sendDisplay(){
- var key=checklistDisplayKey(token),patch=cleanDisplayPatch(displayPatch);if(!key){phoneDisplayStatus("Connect your checklist first.");return;}if(!Object.keys(patch).length){phoneDisplayStatus("Choose a display option first.");return;}if(displaySyncBusy)return;
+ var key=checklistDisplayKey(token),patch=cleanDisplayPatch(setupMerge(displayRetry&&displayAwait&&displayAwait.key===key?displayAwait.patch:{},displayPatch));if(!key){phoneDisplayStatus("Connect your checklist first.");return;}if(!Object.keys(patch).length){phoneDisplayStatus("Choose a display option first.");return;}if(displaySyncBusy)return;
  displaySyncBusy=true;$("applyWatchDisplayPhone").disabled=true;phoneDisplayStatus("Sending settings…");var id=newId(),sentPatch=patch;
  displayRpc("timeslice_watch_get",{p_key:key}).then(function(r){
  var prev=displayCommand(r),merged=prev&&Number(r.revision)>Number(r.received_revision)?cleanDisplayPatch(prev.patch):{};
  Object.keys(patch).forEach(function(k){merged[k]=patch[k];});sentPatch=merged;return displayRpc("timeslice_watch_send",{p_key:key,p_session:{title:"Checklist display",activities:[{name:"Display settings",minutes:1,color:"#64748b"}],options:{checklistDisplay:{version:1,id:id,patch:merged}}}});
- }).then(function(r){if(checklistDisplayKey(token)!==key)return;if(!r||!Number(r.revision))throw new Error("No display revision returned");displayAwait={key:key,revision:Number(r.revision),id:id,patch:sentPatch};write("flowChecklistDisplayAwait:"+key,displayAwait);Object.keys(patch).forEach(function(k){if(displayPatch[k]===patch[k])delete displayPatch[k];});setupWriteDraft();drawSetupControls();phoneDisplayStatus("Sent · waiting for watch");}).catch(function(e){if(checklistDisplayKey(token)===key)phoneDisplayStatus(e.message==="Offline"?"Offline · try again":e.message);}).then(function(){displaySyncBusy=false;drawSetupControls();});
+ }).then(function(r){if(checklistDisplayKey(token)!==key)return;if(!r||!Number(r.revision))throw new Error("No display revision returned");displayRetry=false;displayAwait={key:key,revision:Number(r.revision),id:id,patch:sentPatch};write("flowChecklistDisplayAwait:"+key,displayAwait);Object.keys(patch).forEach(function(k){if(displayPatch[k]===patch[k])delete displayPatch[k];});setupWriteDraft();drawSetupControls();phoneDisplayStatus("Sent · waiting for watch");}).catch(function(e){if(checklistDisplayKey(token)===key)phoneDisplayStatus(e.message==="Offline"?"Offline · try again":e.message);}).then(function(){displaySyncBusy=false;drawSetupControls();});
 }
 function syncDisplay(){
- var key=checklistDisplayKey(token);if(!key||displaySyncBusy||document.hidden||(!phone&&(swipe||drag||resetArmed||clearArmed||checkedArmed)))return;
+ var key=checklistDisplayKey(token);if(!key||displaySyncBusy||document.hidden||(!phone&&(watchDisplayNeedsRestore||swipe||drag||resetArmed||clearArmed||checkedArmed)))return;
  if(phone&&(!displayAwait||displayAwait.key!==key))return;
  displaySyncBusy=true;
  displayRpc("timeslice_watch_get",{p_key:key}).then(function(r){
  if(checklistDisplayKey(token)!==key||!r||!Number(r.revision))return;
  var rev=Number(r.revision),received=Number(r.received_revision)||0,c=displayCommand(r);
  if(phone){if(!displayAwait||displayAwait.key!==key)return;
- if(rev>displayAwait.revision){phoneDisplayStatus("A newer settings update was sent.");}
- else if(rev===displayAwait.revision&&c&&c.id===displayAwait.id&&received>=rev){setupRememberApplied(displayAwait.patch);phoneDisplayStatus("Applied on watch");}
- else return;
- displayAwait=null;write("flowChecklistDisplayAwait:"+key,null);drawSetupControls();setupRefresh();return;
+ if(rev>displayAwait.revision){displayRetry=true;phoneDisplayStatus("A newer update replaced this one · retry if needed");drawSetupControls();return;}
+ if(rev!==displayAwait.revision||!c||c.id!==displayAwait.id||received<rev)return;
+ var waiting=displayAwait,pairToken=token;
+ return displayRpc("flow_checklist_display_snapshot",{p_token:pairToken,p_action:"get",p_settings:{}}).then(function(snapshot){
+  if(token!==pairToken||displayAwait!==waiting)return;
+  if(snapshot&&snapshot.settings&&displayPatchMatches(cleanDisplayPatch(snapshot.settings),waiting.patch)){
+   setupAcceptSnapshot(snapshot);displayAwait=null;displayRetry=false;write("flowChecklistDisplayAwait:"+key,null);phoneDisplayStatus("Verified on watch");drawSetupControls();
+  }else{displayRetry=true;phoneDisplayStatus("Watch settings differ · retry after refreshing watch");drawSetupControls();}
+ });
  }
  if(!c||received>=rev||swipe||drag||resetArmed||clearArmed||checkedArmed)return;
  var receiptKey="flowChecklistDisplayReceipt:"+key,receipt=read(receiptKey,null),patch=cleanDisplayPatch(c.patch);
- if(!receipt||receipt.revision!==rev||receipt.id!==c.id){
- var next={};Object.keys(watchDisplay).forEach(function(k){next[k]=watchDisplay[k];});Object.keys(patch).forEach(function(k){next[k]=patch[k];});
- localStorage.setItem("flowChecklistWatchDisplay-v1",JSON.stringify(next));watchDisplay=next;refreshActiveFlowPrefs();applyWatchDisplay();render();drawRing();if(routineOpen&&!routineEditing)renderRoutines(true);if(rankPanelOpen)updateRewardUI();if(displayOpen)drawDisplayOptions();localStorage.setItem(receiptKey,JSON.stringify({revision:rev,id:c.id}));
+ if(!receipt||receipt.revision!==rev||receipt.id!==c.id||!displayPatchMatches(setupResolved(watchDisplay),patch)){
+ applyRemoteWatchDisplay(setupMerge(watchDisplay,patch));localStorage.setItem(receiptKey,JSON.stringify({revision:rev,id:c.id}));
  }
- return reportWatchDisplay().then(function(){return displayRpc("timeslice_watch_ack",{p_key:key,p_revision:rev});});
- }).catch(function(e){if(phone&&displayAwait&&displayAwait.key===key)phoneDisplayStatus(e.message==="Offline"?"Sent · offline, waiting for watch":"Waiting for watch · "+e.message);}).then(function(){displaySyncBusy=false;});
+ return reportWatchDisplay(true).then(function(ok){if(ok&&checklistDisplayKey(token)===key&&displayPatchMatches(setupResolved(watchDisplay),patch))return displayRpc("timeslice_watch_ack",{p_key:key,p_revision:rev});});
+ }).catch(function(e){if(phone&&displayAwait&&displayAwait.key===key)phoneDisplayStatus(e.message==="Offline"?"Sent · offline, waiting for watch":"Waiting for watch · "+e.message);}).then(function(){displaySyncBusy=false;if(phone)$("applyWatchDisplayPhone").disabled=(!Object.keys(displayPatch).length&&!displayRetry)||!validToken(token);});
 }
 
 function initPhone(){
-setupLoad();displayAwait=read('flowChecklistDisplayAwait:'+checklistDisplayKey(token),null);drawPhoneDisplayOptions();applyQuickNav();refreshRoutines();phoneDisplayStatus(displayAwait?'Sent · waiting for watch':'Only changed options are sent.');
+setupLoad();displayRetry=false;displayAwait=read('flowChecklistDisplayAwait:'+checklistDisplayKey(token),null);drawPhoneDisplayOptions();applyQuickNav();refreshRoutines();phoneDisplayStatus(displayAwait?'Sent · waiting for watch':'Only changed options are sent.');
 $("pairPanel").hidden=validToken(token);
 var link=$("watchLink");
 if(validToken(token)){link.hidden=false;link.href=location.origin+location.pathname+"#token="+encodeURIComponent(token);link.textContent="Watch pairing link";applyPending();phoneRender(true);syncWatch();}else{link.hidden=true;phoneRender(true);syncStatus("Not paired");status("Enter the pairing key once.");}
@@ -2866,7 +2872,7 @@ function initWatchPreview(){
   rewardState.summary={total:Math.max(0,Number(data.total)||0),today:Math.max(0,Number(data.today)||0),day:rewardDay(Date.now()),days:[],momentum_today:Math.max(0,Number(data.blocks)||0)};
   routineOwner=token;var day=rewardDay(Date.now());routineData={day:day,clock:'12:00',routines:[{id:'d1',text:'Morning walk',category:'Health',reminder:'08:00',next_day:day},{id:'d2',text:'Water the plants',category:'Home',next_day:day},{id:'d3',text:'Read five minutes',category:'Learning',next_day:day,added_day:day}]};
   if(data.routines&&Array.isArray(data.routines.routines))routineData=data.routines;routineOpen=false;rankPanelOpen=false;assistantOpen=false;displayOpen=false;flowOpen=false;routineHost().hidden=true;rankPanel.hidden=true;assistantHost().hidden=true;$('watchDisplayPanel').hidden=true;
-  if(data.view==='now')watchDisplay.focusMode=true;focusSessionLoad();focusPage=data.view==="now"?"now":"list";flowHost.hidden=true;flowRewardKey='';render();status('Synced');fitWatchViewport();
+  viewNowOverride=data.view==='now'&&!focusEnabled();focusSessionLoad();focusPage=data.view==="now"?"now":"list";flowHost.hidden=true;flowRewardKey='';render();status('Synced');fitWatchViewport();
   if(data.view==='daily'){routineOpen=true;routineHost().hidden=false;showRoutineList();applyPanelPresentation();}
   if(data.view==='rank'){rankPanelOpen=true;rankPanel.hidden=false;updateRewardUI();}
   if(data.view==='assistant'){assistantOpen=true;assistantHost().hidden=false;assistantShowNext();applyPanelPresentation();}
@@ -2878,9 +2884,9 @@ function initWatchPreview(){
  var nav=$('watchQuickNav');nav.querySelector('.qList').onclick=function(){focusShow('list');previewTell('list');};nav.querySelector('.qNext').onclick=function(){assistantOpen=true;assistantHost().hidden=false;assistantShowNext();applyPanelPresentation();previewTell('assistant');};nav.querySelector('.qDaily').onclick=function(){routineOpen=true;routineHost().hidden=false;routineStatus('');showRoutineList();applyPanelPresentation();previewTell('daily');};nav.querySelector('.qMore').onclick=function(){showWatchDisplay();watchSettingsGroup=previewPanel;drawDisplayOptions();previewTell('more');};$('closeWatchDisplay').onclick=function(){closeWatchDisplay();previewTell('list');};routineHost().querySelector('.routineClose').onclick=function(){closeRoutines();previewTell('list');};
  window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin||!e.data||e.data.type!=='checklist-preview-v38')return;show(e.data);});
  window.addEventListener('resize',fitWatchViewport);fitWatchViewport();
- if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38'},location.origin);
+ if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38',build:56},location.origin);
 }
-var setupOpen=false,setupTab='general',setupView='list',setupCompare='draft',setupSample=false,setupBase={},setupConfirmed=false,setupOwner='',setupSnapshotBusy=false,setupReportBusy=false,setupReportedFingerprint='',setupFrameReady=false;
+var setupOpen=false,setupTab='general',setupView='list',setupCompare='draft',setupSample=false,setupBase={},setupConfirmed=false,setupOwner='',setupSnapshotBusy=false,setupReportBusy=false,setupReportedFingerprint='',setupFrameReady=false,setupReportedAt='',setupRestoreBusy=false;
 var PANEL_KEYS={
  general:['focusMode','quickNav','settings'],
  list:['listDensity','listCompleted','listFocusHud','listSummary','routineIcons','title','progress','ring','centerFill','reward','rewardStyle','extraAdd','extraCount','extraUndo','freeTimer','rank','assistant','sync','reset','checked','clear','status'],
@@ -2954,7 +2960,7 @@ function setupResolved(p){
 }
 function setupLoad(){
  if(setupOwner===token)return;
- setupOwner=token;setupBase=read(setupStorageKey('base'),{});setupConfirmed=!!read(setupStorageKey('confirmed'),false);
+ setupOwner=token;setupBase=read(setupStorageKey('base'),{});setupConfirmed=!!read(setupStorageKey('confirmed'),false);setupReportedAt=read(setupStorageKey('reportedAt'),'');
  displayPatch=cleanDisplayPatch(read(setupStorageKey('draft'),{}));
 }
 function setupCurrent(){return setupResolved(setupMerge(setupBase,displayAwait&&displayAwait.patch||{}));}
@@ -2980,24 +2986,45 @@ function setupPreset(name){
  setupCompare='draft';setupWriteDraft();drawSetupControls();
 }
 function setupDiscard(){displayPatch={};setupWriteDraft();setupCompare='draft';drawSetupControls();}
-function reportWatchDisplay(){
- if(phone||previewMode||!validToken(token)||setupReportBusy)return Promise.resolve(false);
- var key=token,p=setupResolved(watchDisplay),finger=JSON.stringify(p);
- if(finger===setupReportedFingerprint)return Promise.resolve(true);
+function applyRemoteWatchDisplay(next){
+ var changedFocus=watchDisplay.focusMode!==next.focusMode;
+ watchDisplay=migratePanelSettings(next,false);write("flowChecklistWatchDisplay-v1",watchDisplay);
+ if(changedFocus){focusDoneOpen=false;focusPage=focusEnabled()?"now":"list";}
+ refreshActiveFlowPrefs();applyWatchDisplay();render();drawRing();
+ if(routineOpen&&!routineEditing)renderRoutines(true);if(rankPanelOpen)updateRewardUI();if(displayOpen)drawDisplayOptions();
+}
+function restoreWatchDisplay(){
+ if(phone||previewMode||!watchDisplayNeedsRestore||setupRestoreBusy||!validToken(token))return Promise.resolve(!watchDisplayNeedsRestore);
+ var key=token;setupRestoreBusy=true;
+ return displayRpc('flow_checklist_display_snapshot',{p_token:key,p_action:'get',p_settings:{}}).then(function(r){
+  if(key!==token)return false;
+  if(watchDisplayNeedsRestore&&r&&r.settings&&typeof r.settings==='object')applyRemoteWatchDisplay(cleanDisplayPatch(r.settings));
+  watchDisplayNeedsRestore=false;return true;
+ }).catch(function(){return false;}).then(function(ok){setupRestoreBusy=false;return ok;});
+}
+function reportWatchDisplay(force){
+ if(phone||previewMode||!validToken(token)||setupReportBusy||watchDisplayNeedsRestore)return Promise.resolve(false);
+ var key=token,p=setupResolved(watchDisplay),finger=key+':'+JSON.stringify(p);
+ if(!force&&finger===setupReportedFingerprint)return Promise.resolve(true);
  setupReportBusy=true;
- return displayRpc('flow_checklist_display_snapshot',{p_token:key,p_action:'report',p_settings:p}).then(function(){if(key===token)setupReportedFingerprint=finger;return true;},function(){return false;}).then(function(ok){setupReportBusy=false;if(key===token&&ok&&JSON.stringify(setupResolved(watchDisplay))!==finger)setTimeout(reportWatchDisplay,0);return ok;});
+ return displayRpc('flow_checklist_display_snapshot',{p_token:key,p_action:'report',p_settings:p}).then(function(r){var ok=key===token&&r&&displayPatchMatches(cleanDisplayPatch(r.settings),p);if(ok)setupReportedFingerprint=finger;return !!ok;},function(){return false;}).then(function(ok){setupReportBusy=false;if(key===token&&ok&&key+':'+JSON.stringify(setupResolved(watchDisplay))!==finger)setTimeout(reportWatchDisplay,0);return ok;});
+}
+function setupAcceptSnapshot(r){
+ if(!r||!r.settings||typeof r.settings!=='object')return false;
+ var reported=r.reported_at||'';
+ if(setupReportedAt&&reported&&Date.parse(reported)<Date.parse(setupReportedAt))return false;
+ var next=cleanDisplayPatch(r.settings),changed=JSON.stringify(next)!==JSON.stringify(setupBase)||!setupConfirmed;
+ setupBase=next;setupConfirmed=true;setupReportedAt=reported||setupReportedAt;
+ write(setupStorageKey('base'),setupBase);write(setupStorageKey('confirmed'),true);write(setupStorageKey('reportedAt'),setupReportedAt);
+ if(!read(setupStorageKey('backup'),null))write(setupStorageKey('backup'),setupBase);
+ return changed;
 }
 function setupRefresh(){
  if(!phone||!setupOpen||setupSnapshotBusy||!validToken(token))return;
  var key=token;setupSnapshotBusy=true;
  displayRpc('flow_checklist_display_snapshot',{p_token:key,p_action:'get',p_settings:{}}).then(function(r){
   if(key!==token||!r)return;
-  if(r.settings&&typeof r.settings==='object'){
-   var next=cleanDisplayPatch(r.settings),changed=JSON.stringify(next)!==JSON.stringify(setupBase)||!setupConfirmed;
-   setupBase=next;setupConfirmed=true;write(setupStorageKey('base'),setupBase);write(setupStorageKey('confirmed'),true);
-   if(!read(setupStorageKey('backup'),null))write(setupStorageKey('backup'),setupBase);
-   if(changed)drawSetupControls();
-  }
+  if(setupAcceptSnapshot(r))drawSetupControls();
  }).catch(function(){}).then(function(){setupSnapshotBusy=false;});
 }
 function setupRememberApplied(p){
@@ -3006,7 +3033,7 @@ function setupRememberApplied(p){
 function setupButtonState(id,on){var b=$(id);if(b)b.setAttribute('aria-pressed',on?'true':'false');}
 function setupPreview(){
  if(!phone||!setupOpen||!setupFrameReady)return;
- var frame=$('watchPreviewFrame'),sample=setupSample||!planned(state).length,settings=setupCompare==='current'?setupResolved(setupBase):setupEffective();
+ var frame=$('watchPreviewFrame'),sample=setupSample,settings=setupCompare==='current'?setupResolved(setupBase):setupEffective();
  var tasks=sample?[{id:'p1',text:'Morning walk',done:false,routine_category:'Health'},{id:'p2',text:'Tidy the living room',done:false,routine_category:'Home',priority:true},{id:'p3',text:'Read 5 minutes',done:false,routine_category:'Learning'},{id:'p4',text:'Pack work bag',done:true,routine_category:'Work'},{id:'p5',text:'Water the plants',done:true,routine_category:'Home'},{id:'e87ac0de-preview',text:'Extra accomplishment',done:true}]:state.tasks;
  var totals=rewardState?rewardTotals():{total:0,today:0},mom=rewardState?momentumTotals():{today:0};
  frame.contentWindow.postMessage({type:'checklist-preview-v38',settings:settings,title:sample?'Today':state.title,tasks:tasks,view:setupView,panel:setupTab,total:sample?74:totals.total,today:sample?8:totals.today,blocks:sample?6:mom.today,routines:sample?null:routineData},location.origin);
@@ -3033,18 +3060,18 @@ function drawSetupControls(){
  });w.appendChild(card);
  var num=Object.keys(displayPatch).length;
  $('setupChangeCount').textContent=num?num+' change'+(num===1?'':'s'):'No unsent changes';
- $('applyWatchDisplayPhone').disabled=displaySyncBusy||!num||!validToken(token);
+ $('applyWatchDisplayPhone').disabled=displaySyncBusy||(!num&&!displayRetry)||!validToken(token);$('applyWatchDisplayPhone').textContent=displayRetry?'Retry apply':'Apply to watch';
  $('setupDiscard').disabled=!num;
- $('setupSource').textContent=displayAwait?'Waiting for watch':setupConfirmed?'Watch-reported settings':'Preview uses defaults / last sent';
+ $('setupSource').textContent=displayRetry?'Settings not verified':displayAwait?'Waiting for watch':setupConfirmed?'Watch-reported settings':'Preview uses defaults / last sent';
  $('setupRestore').disabled=!read(setupStorageKey('backup'),null);$('setupSaveBackup').disabled=!setupConfirmed;
  $('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||(setupView==='more'?'More':'List'))+' · tap watch nav';setupButtonState('setupCurrent',setupCompare==='current');setupButtonState('setupDraft',setupCompare==='draft');
- $('setupSample').textContent=setupSample||!planned(state).length?'Sample list':'Your list';$('setupSample').disabled=!planned(state).length;
+ $('setupSample').textContent=setupSample?'Sample list':'Your list';$('setupSample').disabled=false;
  Array.prototype.forEach.call($('setupTabs').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-tab')===setupTab?'true':'false');});
  setupPreview();
 }
 function openWatchSetup(){
  if(!phone)return;setupLoad();setupOpen=true;$('watchSetupPanel').hidden=false;document.body.classList.add('setup-open');
- if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist.html?preview=1&v=39',location.href).href;
+ if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v56.html?preview=1&v=56',location.href).href;
  drawSetupControls();setupRefresh();
 }
 function closeWatchSetup(){
@@ -3061,7 +3088,7 @@ function initWatchSetup(){
  Array.prototype.forEach.call($('setupPresets').querySelectorAll('button[data-preset]'),function(b){b.onclick=function(){setupPreset(b.getAttribute('data-preset'));};});
  $('setupSaveBackup').onclick=function(){write(setupStorageKey('backup'),setupResolved(setupBase));phoneDisplayStatus('Current look saved');drawSetupControls();};
  $('setupRestore').onclick=function(){setupPreset('backup');};
- window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==$('watchPreviewFrame').contentWindow||!e.data)return;if(e.data.type==='checklist-preview-ready-v38'){setupFrameReady=true;setupPreview();}else if(e.data.type==='checklist-preview-view-v38'&&(PANEL_NAMES[e.data.view]||e.data.view==='more')){setupView=e.data.view;$('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||(setupView==='more'?'More':'List'))+' · tap watch nav';}});
+ window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==$('watchPreviewFrame').contentWindow||!e.data)return;if(e.data.type==='checklist-preview-ready-v38'){if(e.data.build!==56){phoneDisplayStatus('Preview out of date · reload');return;}setupFrameReady=true;setupPreview();}else if(e.data.type==='checklist-preview-view-v38'&&(PANEL_NAMES[e.data.view]||e.data.view==='more')){setupView=e.data.view;$('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||(setupView==='more'?'More':'List'))+' · tap watch nav';}});
  setInterval(function(){if(setupOpen&&!document.hidden)setupRefresh();},5000);
  window.addEventListener('online',setupRefresh);
 }
@@ -3634,7 +3661,7 @@ function initMenuExitFallbacks(){
 }
 
 if(previewMode){initWatchPreview();return;}
-migratePanelSettings(watchDisplay,false);migratePanelSettings(phoneDisplay,true);write("flowChecklistWatchDisplay-v1",watchDisplay);write("flowChecklistPhoneDisplay-v1",phoneDisplay);
+migratePanelSettings(watchDisplay,false);migratePanelSettings(phoneDisplay,true);if(!watchDisplayNeedsRestore)write("flowChecklistWatchDisplay-v1",watchDisplay);write("flowChecklistPhoneDisplay-v1",phoneDisplay);
 initTaskTimer();initRewards();startTaskTimerSync();initFlow();initAssistant();initRoutines();initWatchSetup();initFocus();initCompactPhone();initOrg();initMenuExitFallbacks();if(compactPhone()){focusPage="list";focusApply();}
 var pulseTicker;
 function refreshPulseTicker(){
@@ -3649,7 +3676,7 @@ refreshPulseTicker();
 $("extraWatch").onclick=addExtra;$("extraPhone").onclick=addExtra;$("undoExtraWatch").onclick=undoExtra;$("undoExtraPhone").onclick=undoExtra;
 if(phone){$("applyWatchDisplayPhone").onclick=sendDisplay;$("pairButton").onclick=pair;$("send").onclick=send;$("load").onclick=phoneLoad;$("resetPhone").onclick=function(){dismissPhoneChecked();$("phoneClearConfirm").hidden=true;if(validToken(token))$("phoneResetConfirm").hidden=false;else status("Pair first.");};$("clearPhone").onclick=function(){dismissPhoneChecked();$("phoneResetConfirm").hidden=true;if(validToken(token))$("phoneClearConfirm").hidden=false;else status("Pair first.");};$("clearCheckedPhone").onclick=function(){if(!validToken(token)){status("Pair first.");return;}if(hasDraft()){status("Send or load your edited list first.");return;}phoneCheckedSnapshot=checkedSnapshot(state);if(!phoneCheckedSnapshot.length)return;$("phoneResetConfirm").hidden=true;$("phoneClearConfirm").hidden=true;$("phoneCheckedConfirm").hidden=false;};$("confirmPhoneChecked").onclick=clearCheckedPhone;$("cancelPhoneChecked").onclick=dismissPhoneChecked;$("confirmPhoneClear").onclick=clearPhone;$("cancelPhoneClear").onclick=function(){$("phoneClearConfirm").hidden=true;};$("confirmPhoneReset").onclick=resetPhone;$("cancelPhoneReset").onclick=function(){$("phoneResetConfirm").hidden=true;};initPhone();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncWatch();});}
 else{$("watchPanelSelect").onchange=function(){watchSettingsGroup=this.value;$("watchDisplayOptions").scrollTop=0;drawDisplayOptions();};lockWatchGestures();$("watchOrganize").onclick=function(){organizing=!organizing;if(focusEnabled())focusPage="list";closeWatchDisplay();render();};$("watchDisplayButton").onclick=showWatchDisplay;$("closeWatchDisplay").onclick=closeWatchDisplay;$("watchMinimal").onclick=function(){presetWatchDisplay(false);};$("watchShowAll").onclick=function(){presetWatchDisplay(true);};$("watchScreen").addEventListener("click",watchRingTap);applyPending();render();window.addEventListener("resize",drawRing);$("syncWatch").onclick=function(){if(checkedArmed){armChecked(null);status("Clear cancelled");}else if(clearArmed){armClear(false);status("Clear cancelled");}else if(resetArmed){armReset(false);status("Reset cancelled");}else syncWatch();};$("resetWatch").onclick=resetWatch;$("clearWatch").onclick=clearWatch;$("clearCheckedWatch").onclick=clearCheckedWatch;syncWatch();setInterval(function(){if(!document.hidden)syncWatch();},5000);window.addEventListener("online",syncWatch);document.addEventListener("visibilitychange",function(){if(!document.hidden){fitWatchViewport();syncWatch();}});}
-if(!phone){reportWatchDisplay();setInterval(function(){if(!document.hidden)reportWatchDisplay();},5000);window.addEventListener("online",reportWatchDisplay);}
+if(!phone){var watchReportSync=function(){return restoreWatchDisplay().then(function(ok){if(ok)return reportWatchDisplay();});};watchReportSync();setInterval(function(){if(!document.hidden)watchReportSync();},5000);window.addEventListener("online",watchReportSync);}
 syncDisplay();setInterval(syncDisplay,3500);window.addEventListener("online",syncDisplay);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncDisplay();});
 initViewSync();
 if(navigator.serviceWorker)navigator.serviceWorker.register("./sw.js").catch(function(){});
