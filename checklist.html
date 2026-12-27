@@ -1061,7 +1061,7 @@ html.watch-locked #watchScreen input,html.watch-locked #watchScreen textarea{
  -webkit-user-select:text;user-select:text;
 }
 html.watch-locked #watchScreen input:not(.customDuration):not(.customBudgetInput):not([type=checkbox]):not([type=radio]),html.watch-locked #watchScreen textarea,html.watch-locked #watchScreen select{font-size:16px}
-/* v62 – one visual hierarchy, with separate phone and round-screen spacing. */
+/* v63 – one visual hierarchy, with separate phone and round-screen spacing. */
 html,body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 button,input,textarea,select{font-family:inherit}
 button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
@@ -1288,6 +1288,67 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,te
 #watchTaskTimer .budgetRingHint{position:absolute;left:50%;top:188px;transform:translateX(-50%);width:206px;height:38px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;font-size:13px;font-weight:650;color:#fff;pointer-events:none}
 #watchTaskTimer .ringDragMode.dialDragging svg,#watchTaskTimer .ringDragMode.budgetDragging .budgetDial{cursor:grabbing}
 
+
+/* V63: watch-specific semantic palettes; Original leaves the v62 appearance untouched. */
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]){background:var(--wt-bg);color:var(--wt-ink)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTasks .item{background:var(--wt-card);border-color:var(--wt-border);color:var(--wt-ink)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTasks .item.done{background:var(--wt-panel);border-color:var(--wt-track);color:var(--wt-muted)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTasks .item.focusCurrent{background:var(--wt-card);border-color:var(--wt-progress);box-shadow:inset 3px 0 var(--wt-progress)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTasks .taskTick .mark{border-color:var(--wt-muted);background:transparent;color:var(--wt-bg)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTasks .item.done .mark{background:var(--wt-progress);border-color:var(--wt-progress)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTasks .item.priority .label{color:var(--wt-reward)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) .taskTimeMeta{color:var(--wt-progress)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) .taskTimeTrack{background:var(--wt-track)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) .taskTimeTrack i{background:var(--wt-progress)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchQuickNav button{background:var(--wt-panel);color:var(--wt-nav);border-color:var(--wt-border)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchQuickNav .qNext{background:var(--wt-nav);color:var(--wt-navText);border-color:var(--wt-nav)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]).focus-mode #watchQuickNav .qNext{background:var(--wt-panel);color:var(--wt-nav);border-color:var(--wt-border)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]).focus-mode #watchQuickNav .qList,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchQuickNav button[aria-current="page"]{background:var(--wt-nav);color:var(--wt-navText);border-color:var(--wt-nav)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRewardRow #freeWatch{background:var(--wt-action);color:var(--wt-bg);border-color:var(--wt-action)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRewardRow #rankWatch{background:var(--wt-panel);border-color:var(--wt-rewardTrack)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) .watchProgress strong{color:var(--wt-progress)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) .watchProgress span,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) .focusListHead,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) .status{color:var(--wt-muted)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchActions button:not(.armed):not(.clear),
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #orgWatchFilter,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTasks .focusDoneToggle{background:var(--wt-panel);border-color:var(--wt-border);color:var(--wt-muted)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchActions button.checked:not(.armed){color:var(--wt-progress);border-color:var(--wt-progress)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchFocus,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRoutines,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRankPanel,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchAssistant,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchDisplayPanel,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #orgWatchSheet,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTaskTimer{background:var(--wt-bg);color:var(--wt-ink)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRoutines .routineRow{background:var(--wt-card);border-color:var(--wt-border);color:var(--wt-ink)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRoutines .routineRow.rInactive{background:var(--wt-panel);color:var(--wt-muted)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRoutines button:not(.rDelete),
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRoutines select,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchFocus button:not(.focusRank):not(.focusStuck),
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchAssistant button,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchDisplayPanel button,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchDisplayPanel select,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTaskTimer .ttNavActions button,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTaskTimer .ttGoals button,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTaskTimer .ttMainActions button{background:var(--wt-card);border-color:var(--wt-border);color:var(--wt-ink)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchDisplayPanel .displayOption span:last-child{color:var(--wt-nav)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchDisplayPanel .displayOption.off span:last-child{color:var(--wt-muted)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchFocus button.focusStart,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRoutines button.rPrimary,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchAssistant button.assistantPrimary,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRankPanel button.rankBack,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchDisplayPanel #closeWatchDisplay,
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTaskTimer .ttMainActions button.ttToggle{background:var(--wt-action);color:var(--wt-bg);border-color:var(--wt-action)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRoutines button[aria-pressed="true"],
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchAssistant button[aria-pressed="true"],
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchTaskTimer .ttGoals button[aria-pressed="true"]{background:var(--wt-nav);color:var(--wt-navText);border-color:var(--wt-nav)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRankPanel .rankDailyTrack{background:var(--wt-track)}
+#watchScreen[data-watch-theme]:not([data-watch-theme="original"]) #watchRankPanel .rankDailyTrack i{background:var(--wt-progress)}
+#watchSetupPanel .setupOption select[aria-label="Colour theme"]{flex-shrink:0;min-width:132px}
+@media(max-width:360px){#watchSetupPanel .setupOption select[aria-label="Colour theme"]{min-width:0;width:100%}}
+
 </style>
 </head>
 <body>
@@ -1303,7 +1364,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,te
 <div id="watchFocusListHead" class="focusListHead" hidden></div><button id="orgWatchFilter" type="button" aria-label="Folders and tags" hidden>All tasks ▾</button><div id="watchTasks" class="list"></div><section id="watchFocus" class="focusPanel" aria-label="Now" hidden></section>
 <div class="footer" id="watchFooter"><div class="footerActions" id="watchActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 <section id="watchDisplayPanel" role="dialog" aria-modal="true" aria-label="Display settings" hidden>
-<div class="panelSettingsHead"><select id="watchPanelSelect" aria-label="Settings panel"></select><button id="watchFullscreen" type="button" aria-label="Toggle browser fullscreen">Full screen</button></div><div id="watchSettingsScroll"><div id="watchGeneralTools"><button id="watchLatest" type="button" aria-label="Reload latest Flow UI">Reload latest · v62</button><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
+<div class="panelSettingsHead"><select id="watchPanelSelect" aria-label="Settings panel"></select><button id="watchFullscreen" type="button" aria-label="Toggle browser fullscreen">Full screen</button></div><div id="watchSettingsScroll"><div id="watchGeneralTools"><button id="watchLatest" type="button" aria-label="Reload latest Flow UI">Reload latest · v63</button><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
 <div class="displayPresets"><button id="watchMinimal" type="button">List only</button><button id="watchShowAll" type="button">Show all</button></div></div><button id="watchOrganize" type="button" hidden>Organize tasks</button><button id="orgWatchEntry" type="button" hidden>Folders &amp; tags</button>
 <div class="displayOptions" id="watchDisplayOptions"></div></div>
 <button id="closeWatchDisplay" type="button">Done</button>
@@ -1316,7 +1377,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,te
 <h1>Flow Checklist</h1>
 <p id="phoneIntro">Send a checklist to your watch. Enter one task on each line.</p>
 <div id="compactHeader" class="compact-only"><span role="heading" aria-level="1">Flow</span></div><div id="compactPairSlot"></div><div id="compactProgressSlot"></div><div id="compactActions" class="compact-only"></div>
-<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v62</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
+<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v63</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
 <button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
@@ -1337,7 +1398,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,te
 <div id="phoneClearConfirm" class="resetConfirm" hidden><p>Delete all tasks from the synced list and the editor? The list name will stay.</p><button id="confirmPhoneClear" type="button">Delete all</button><button id="cancelPhoneClear" type="button">Cancel</button></div>
 <div id="phoneStatus" class="status" role="status"></div>
 <a id="watchLink" class="link" hidden>Watch pairing link</a>
-<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone display<small>Appearance and controls by panel</small></span><b>›</b></button><div id="compactStudioSlot"></div><div id="compactSyncSlot"></div><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v62</p></div></div></section>
+<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone display<small>Appearance and controls by panel</small></span><b>›</b></button><div id="compactStudioSlot"></div><div id="compactSyncSlot"></div><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v63</p></div></div></section>
 <section id="compactEditorSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactEditorTitle" hidden><div class="compactSheetBody"><header><h2 id="compactEditorTitle">Edit checklist</h2><button class="compactClose" type="button" aria-label="Close editor">×</button></header><div class="compactSheetContent"><div id="compactEditorSlot"></div><div id="compactEditorFeedback"></div></div></div></section>
 <section id="compactActionsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactActionsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactActionsTitle">List actions</h2><button class="compactClose" type="button" aria-label="Close list actions">×</button></header><div class="compactSheetContent"><button id="orgBulkEdit" class="secondary" type="button">Bulk edit all tasks</button><div id="compactListActionsSlot"></div><div id="compactActionsFeedback"></div><p class="compactHelp">Tap a name to time it, a circle to check it. Drag the handle to reorder; swipe left to delete.</p></div></div></section>
 <section id="orgPhoneSheet" class="compactSheet" role="dialog" aria-modal="true" aria-label="Organize tasks" hidden><div class="compactSheetBody"><header><h2 class="orgTitle">Folders &amp; tags</h2><button class="compactClose orgClose" type="button" aria-label="Close">×</button></header><div class="compactSheetContent"><div class="orgContent"></div><div class="orgStatus" role="status"></div></div></div></section><section id="phoneChecklistFlow" class="checklistFlow" role="dialog" aria-modal="true" aria-label="Flow visual timer. Hold to return." tabindex="0" hidden><div class="flowLiquid"></div><canvas class="flowRewards" aria-hidden="true"></canvas><div class="flowHint">Hold to return</div></section>
@@ -1381,7 +1442,7 @@ if(validToken(supplied)){write("flowChecklistToken",token);try{history.replaceSt
 var state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]}),pending=read(pendingKey(),{}),extraPending=read(extraKey(),{}),busy=false,resetArmed=false,clearArmed=false,checkedArmed=null,phoneCheckedSnapshot=null,clearing=false,phoneBusy=false,baselineTitle="",baselineTasks="";
 var layoutPending=read(layoutKey(),{priorities:{},order:null}),deletePending=read(deleteKey(),[]),organizing=false,drag=null,dragTimer=0,swipe=null,swipeId="",swipeSuppressUntil=0;
 var displayFields=[
-["focusMode","Focus Mode"],["focusPrompts","Continuation prompts"],["quickNav","Quick navigation"],["routineIcons","Routine category icons"],["ring","Outer progress ring"],["centerFill","Center fill"],["flowAuto","Flow on start"],["flowLayout","Flow appearance"],["timerDrag","Timer adjustment"],["flowHud","Flow timer HUD"],["flowMode","Flow fill / drain"],["flowAxis","Flow direction"],["flowColor","Flow color"],["freeTimer","Free work timer"],["rank","Rank and Momentum"],["assistant","Flow Assistant"],
+["watchTheme","Colour theme"],["focusMode","Focus Mode"],["focusPrompts","Continuation prompts"],["quickNav","Quick navigation"],["routineIcons","Routine category icons"],["ring","Outer progress ring"],["centerFill","Center fill"],["flowAuto","Flow on start"],["flowLayout","Flow appearance"],["timerDrag","Timer adjustment"],["flowHud","Flow timer HUD"],["flowMode","Flow fill / drain"],["flowAxis","Flow direction"],["flowColor","Flow color"],["freeTimer","Free work timer"],["rank","Rank and Momentum"],["assistant","Flow Assistant"],
 ["title","List title"],["progress","Done count"],["extraAdd","Extra +"],["extraCount","Extra count"],["extraUndo","Extra −"],["reward","Reward markers"],["rewardStyle","Reward marker style"],
 ["sync","Sync button"],["reset","Reset button"],["checked","Clear checked"],["clear","Clear all"],["status","Sync status"],["settings","Settings shortcut"]
 ,["listDensity","Row size"],["listCompleted","Completed tasks"],["listFocusHud","Full list controls in Focus"],["listSummary","Focus list summary"],["nowRing","Daily effort ring"],["nowRewards","Reward dots"],["nowRank","Rank badge"],["nowMinutes","Minutes today"],["nowContext","Task context"],["nowExtra","Extra action"],["nowFree","Free work"],["nowAssistant","Clear head"],["nowDaily","Daily shortcut"],["nowFeedback","Feedback / routine status"],["flowRing","Flow perimeter ring"],["flowReward","Flow reward markers"],["flowRewardStyle","Flow reward style"],["flowRank","Flow rank"],["flowTitle","Flow task name"],["flowProgress","Flow progress details"],["flowExtraCount","Flow extra count"],["dailyDensity","Routine row size"],["dailyIcons","Daily category icons"],["dailyDetails","Schedule and category details"],["dailyStatus","Daily sync status"],["dailyAdded","Show already added routines"],["dailyFilter","Category selector"],["rankStyle","Rank visual style"],["rankLifetime","Lifetime progress details"],["rankDaily","Daily progress details"],["rankStatus","Rank sync status"],["assistantHints","Assistant explanations"],["assistantStatus","Assistant sync status"]],watchDisplay=read("flowChecklistWatchDisplay-v1",{}),displayOpen=false;
@@ -1401,18 +1462,33 @@ function smoothProgress(target){
  return {value:reduced?target:progressFrom+(progressTarget-progressFrom)*(1-Math.pow(1-t,3)),active:!reduced&&Math.abs(progressFrom-progressTarget)>.0001&&t<1};
 }
 function scheduleFeedback(active){if(active&&!progressFrame&&!document.hidden)progressFrame=window.requestAnimationFrame?window.requestAnimationFrame(function(){progressFrame=0;drawRing();}):setTimeout(function(){progressFrame=0;drawRing();},20);}
+var WATCH_THEMES={
+ mint:{bg:'#0a1012',panel:'#10191c',card:'#202c32',border:'#576a73',nav:'#b8c9ff',navText:'#11182c',action:'#79e6b2',ink:'#f3f7fa',muted:'#b7c8ce',track:'#34454c',progress:'#59e5ac',reward:'#ffd166',rewardTrack:'#806b46',rewards:['#ffd166','#ffb54d','#ffe7a0','#f4bd73','#ffc85d'],fill:'#193e35',fillEnd:'#102a26'},
+ ice:{bg:'#0b111c',panel:'#121d30',card:'#253448',border:'#5a7495',nav:'#a9c5ff',navText:'#0c1931',action:'#91e7ff',ink:'#f5f8ff',muted:'#bdcce1',track:'#344861',progress:'#33dfff',reward:'#ff904d',rewardTrack:'#805a49',rewards:['#ff904d','#ffc06e','#ffc79e','#ff784f','#ffd5a1'],fill:'#153d56',fillEnd:'#10283b'},
+ violet:{bg:'#120e1c',panel:'#21182f',card:'#342944',border:'#76648f',nav:'#ffc4e5',navText:'#321328',action:'#c2aaff',ink:'#fffaff',muted:'#d1c4e3',track:'#4b3b64',progress:'#ba96ff',reward:'#cbf766',rewardTrack:'#687947',rewards:['#cbf766','#a6ec59','#e1ff9d','#cce876','#bdf18a'],fill:'#413066',fillEnd:'#2a2145'},
+ coral:{bg:'#161115',panel:'#251c24',card:'#392d36',border:'#826574',nav:'#f1c1e6',navText:'#34172d',action:'#ffb49f',ink:'#fff7f7',muted:'#dac6d1',track:'#593c48',progress:'#ff9878',reward:'#89e8ff',rewardTrack:'#4d7585',rewards:['#89e8ff','#b3f4ff','#6fc6ff','#b7d7ff','#73ebf5'],fill:'#583126',fillEnd:'#382320'}
+};
+function themeName(d){return d&&d.watchTheme==='original'?'original':d&&Object.prototype.hasOwnProperty.call(WATCH_THEMES,d.watchTheme)?d.watchTheme:'mint';}
+function watchPalette(){return phone?null:WATCH_THEMES[themeName(watchDisplay)]||null;}
+function applyWatchTheme(){var root=$("watchScreen"),p=watchPalette();if(!root)return;
+ var name=themeName(watchDisplay);if(root.getAttribute('data-watch-theme')===name)return;
+ root.setAttribute('data-watch-theme',name);if(!p){Object.keys(WATCH_THEMES.mint).forEach(function(k){if(k!=='rewards')root.style.removeProperty('--wt-'+k);});return;}
+ Object.keys(p).forEach(function(k){if(k!=='rewards')root.style.setProperty('--wt-'+k,p[k]);});flowRewardKey="";
+}
+
 function drawProgressVisual(ctx,x,y,s,fraction,ring,mode,reserveBonus,fullBleed){
+ var pal=watchPalette();
  var r=s*.469,stroke=Math.max(3,s*.022),inner=s*(fullBleed ? .5 : (reserveBonus ? .408 : (ring ? .446 : .469))),start=-Math.PI/2;
  if(mode!=="off"){
- ctx.fillStyle="#142b28";ctx.beginPath();ctx.arc(x,y,inner,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=pal?pal.panel:"#142b28";ctx.beginPath();ctx.arc(x,y,inner,0,Math.PI*2);ctx.fill();
  if(fraction>0){ctx.save();ctx.beginPath();ctx.arc(x,y,inner,0,Math.PI*2);ctx.clip();
- var gradient=ctx.createLinearGradient(x,y-inner,x,y+inner);gradient.addColorStop(0,"#287d61");gradient.addColorStop(1,"#164a3e");ctx.fillStyle=gradient;
+ var gradient=ctx.createLinearGradient(x,y-inner,x,y+inner);gradient.addColorStop(0,pal?pal.fill:"#287d61");gradient.addColorStop(1,pal?pal.fillEnd:"#164a3e");ctx.fillStyle=gradient;
  if(mode==="expand"){ctx.beginPath();ctx.arc(x,y,inner*Math.sqrt(fraction),0,Math.PI*2);ctx.fill();}
  else{var height=inner*2*fraction;ctx.fillRect(x-inner,y+inner-height,inner*2,height);}
  ctx.restore();}
  }
- if(ring){ctx.lineWidth=stroke;ctx.lineCap="round";ctx.strokeStyle="#263b36";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
- if(fraction>0){ctx.strokeStyle=fraction>=.9999?"#c4ffe0":"#8cebc2";ctx.beginPath();ctx.arc(x,y,r,start,start+Math.PI*2*fraction);ctx.stroke();}}
+ if(ring){ctx.lineWidth=stroke;ctx.lineCap="round";ctx.strokeStyle=pal?pal.track:"#263b36";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+ if(fraction>0){ctx.strokeStyle=pal?pal.progress:fraction>=.9999?"#c4ffe0":"#8cebc2";ctx.beginPath();ctx.arc(x,y,r,start,start+Math.PI*2*fraction);ctx.stroke();}}
 }
 var watchFitFrame=0,watchTouch=null,watchSuppressClickUntil=0;
 var watchViewportFrame=0,watchViewportSettle=0,watchViewportScale=1,watchPinching=false,watchTapCandidate=null,watchLastTap=null,watchIgnoreClick=null,watchSyntheticClick=false;
@@ -1591,7 +1667,7 @@ function pulseSummary(){
  el.querySelector("span").textContent=pulseBlocks()+" ★ · "+Math.floor(left/60)+":"+("0"+left%60).slice(-2)+" to next";
 }
 function applyWatchDisplay(){
-if(phone)return;refreshWatchTimerDragMode();
+if(phone)return;applyWatchTheme();refreshWatchTimerDragMode();
 var confirming=!!(resetArmed||clearArmed||checkedArmed);
 $("watchTitle").hidden=!visible("title");
 $("watchProgress").hidden=!visible("progress");
@@ -1829,11 +1905,11 @@ function rewardClockInfo(blocks,style){
 }
 function rewardClockAngle(i,slots){return -Math.PI/2+(i+1)*Math.PI*2/slots;}
 function rewardClockMark(ctx,x,y,r,style,blocks,pulse,flow){
- var model=rewardClockInfo(blocks,style),sz=Math.max(2.4,r*.034),colors=["#f8cb67","#6ee7d2","#bda4ff","#ff9c83"],current=colors[model.laps%colors.length],prior=colors[(model.laps-1+colors.length)%colors.length];
+ var model=rewardClockInfo(blocks,style),sz=Math.max(2.4,r*.034),colors=watchPalette()?watchPalette().rewards:["#f8cb67","#6ee7d2","#bda4ff","#ff9c83"],current=colors[model.laps%colors.length],prior=colors[(model.laps-1+colors.length)%colors.length];
  for(var i=0;i<model.slots;i++){
   var a=rewardClockAngle(i,model.slots),px=x+Math.cos(a)*r,py=y+Math.sin(a)*r,earned=i<model.filled,previous=model.laps>0&&!earned,lit=earned||previous,last=earned&&i===model.filled-1||!model.filled&&model.laps>0&&i===model.slots-1;
   var size=sz*(style==="dots5"&&(i+1)%2===0?1.32:1)*(style==="stars5"?1.25:1);
-  ctx.save();ctx.translate(px,py);ctx.fillStyle=earned?current:previous?prior:flow?"rgba(255,255,255,.34)":"#668681";ctx.globalAlpha=previous&&model.filled>0?.62:1;
+  ctx.save();ctx.translate(px,py);ctx.fillStyle=earned?current:previous?prior:watchPalette()?watchPalette().rewardTrack:flow?"rgba(255,255,255,.34)":"#668681";ctx.globalAlpha=previous&&model.filled>0?.62:1;
   ctx.strokeStyle=flow?"rgba(0,0,0,.82)":"#101b1a";ctx.lineWidth=Math.max(1,size*.32);
   if(lit&&last&&pulse){ctx.shadowColor=earned?current:prior;ctx.shadowBlur=6+8*pulse;size*=1+pulse*.25;}
   ctx.beginPath();
@@ -1847,7 +1923,7 @@ var REACTOR_COLORS=["#7cebd0","#f5ce75","#8eb8ff","#cfa5ff","#ff9f91"];
 function reactorPartial(){return rewardState&&rewardState.momentum?Math.max(0,Math.min(1,momentumFraction(Date.now()))):0;}
 function reactorState(blocks,partial){
  blocks=Math.max(0,Math.floor(Number(blocks)||0));
- var q=rewardClockInfo(blocks,"dots5");q.partial=Math.max(0,Math.min(1,Number(partial)||0));q.groups=Math.floor(q.filled/3);q.current=REACTOR_COLORS[q.laps%REACTOR_COLORS.length];q.previous=REACTOR_COLORS[(q.laps+REACTOR_COLORS.length-1)%REACTOR_COLORS.length];return q;
+ var q=rewardClockInfo(blocks,"dots5"),colors=watchPalette()?watchPalette().rewards:REACTOR_COLORS;q.partial=Math.max(0,Math.min(1,Number(partial)||0));q.groups=Math.floor(q.filled/3);q.current=colors[q.laps%colors.length];q.previous=colors[(q.laps+colors.length-1)%colors.length];return q;
 }
 function isOrbit(style){return style==="reactor"||isPulseStyle(style);}
 function crystalMode(){return rewardStyle(phone?phoneDisplay:watchDisplay)==="crystal";}
@@ -1859,7 +1935,7 @@ function drawPulse(ctx,x,y,r,blocks,partial,flash,flow){
  ctx.save();ctx.translate(x,y);ctx.scale(unit,unit);ctx.lineCap="round";
  function arc(a,b,width,color,alpha){ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.arc(0,0,155,start+step*a,start+step*b);ctx.stroke();}
  function dot(rad,color,alpha){ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);ctx.fill();}
- arc(0,12,4,flow?"#061523":"#476378",flow ? .55:.28);
+ arc(0,12,watchPalette()?2.3:4,watchPalette()?watchPalette().rewardTrack:flow?"#061523":"#476378",watchPalette()?.65:flow ? .55:.28);
  if(q.laps&&!full)arc(0,12,1.6,q.previous,.21);
  for(var j=0;j<Math.floor(lit/3);j++)arc(j*3+.07,j*3+2.93,3.8,ink,.88);
  if(lit%3)arc(lit-lit%3,lit,2,ink,.58);
@@ -1874,7 +1950,7 @@ function drawPulse(ctx,x,y,r,blocks,partial,flash,flow){
  }else if(active){
  dot(8+breath*2,ink,.14+.17*breath);dot(6.7,"#06121c",1);
  ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,5.5,start,start+Math.PI*2*partial);ctx.stroke();dot(2.2+breath*1.2,ink,1);
- }else{dot(i%3===0?3.7:2.6,flow?"#081620":"#567284",.92);if(q.laps)dot(1.7,q.previous,.48);}
+ }else{dot(i%3===0?3.7:2.6,watchPalette()?watchPalette().rewardTrack:flow?"#081620":"#567284",.92);if(q.laps)dot(1.7,q.previous,.48);}
  ctx.restore();}
  ctx.restore();
 }
@@ -1885,7 +1961,7 @@ function drawCrystalOrbit(ctx,x,y,r,blocks,partial,pulse,flow){
  for(var i=0;i<12;i++){
   var a=rewardClockAngle(i,12),lit=i<q.filled||q.laps&&q.filled===0,px=Math.cos(a)*r,py=Math.sin(a)*r;
   ctx.save();ctx.translate(px,py);ctx.rotate(Math.PI/4);var z=size*(i%3===2?1.18:.86);
-  ctx.fillStyle=lit?q.current:'#122d3b';ctx.strokeStyle=lit?'#fff5cf':'#819bc4';ctx.beginPath();ctx.rect(-z,-z,2*z,2*z);ctx.fill();ctx.stroke();
+  ctx.fillStyle=lit?q.current:watchPalette()?watchPalette().bg:'#122d3b';ctx.strokeStyle=lit?'#fff5cf':watchPalette()?watchPalette().rewardTrack:'#819bc4';ctx.beginPath();ctx.rect(-z,-z,2*z,2*z);ctx.fill();ctx.stroke();
   if(lit){ctx.strokeStyle='#fff9';ctx.beginPath();ctx.moveTo(-z,-z);ctx.lineTo(z,z);ctx.stroke();}ctx.restore();
  }ctx.restore();
 }
@@ -1904,7 +1980,7 @@ function drawReactor(ctx,x,y,r,blocks,partial,pulse,flow){
   var size=sz*(milestone?1.13:1);
   ctx.save();ctx.translate(px,py);
   ctx.strokeStyle=flow?"rgba(0,0,0,.8)":"#102421";ctx.lineWidth=Math.max(1,size*.25);
-  ctx.fillStyle=earned?q.current:previous?q.previous:flow?"rgba(255,255,255,.32)":"#355653";
+  ctx.fillStyle=earned?q.current:previous?q.previous:watchPalette()?watchPalette().rewardTrack:flow?"rgba(255,255,255,.32)":"#355653";
   if(previous&&(q.filled||q.partial))ctx.globalAlpha=.58;
   if(lit&&last&&pulse){ctx.shadowColor=earned?q.current:q.previous;ctx.shadowBlur=6+8*pulse;size*=1+pulse*.26;}
   ctx.beginPath();ctx.arc(0,0,lit||charging?size:Math.max(1.5,size*.48),0,Math.PI*2);ctx.fill();ctx.stroke();ctx.globalAlpha=1;ctx.shadowBlur=0;
@@ -1939,7 +2015,7 @@ function drawCrystalArt(ctx,x,y,r,blocks,total,partial,flash,taskProgress){
  drawPulse(ctx,x,y,r,blocks,partial,flash,false);
  ctx.save();ctx.translate(x,y);
  // Completed reactors accumulate geometric shells. Keep the four most recent visible.
- var shells=Math.min(4,q.laps),colors=REACTOR_COLORS;
+ var shells=Math.min(4,q.laps),colors=watchPalette()?watchPalette().rewards:REACTOR_COLORS;
  for(var j=0;j<shells;j++){
   var layer=gem+r*.07+j*r*.034;
   ctx.globalAlpha=.30+j*.09;ctx.strokeStyle=colors[(q.laps-shells+j)%colors.length];ctx.lineWidth=Math.max(1,r*.012);crystalPolygon(ctx,layer,side,angle);ctx.stroke();
@@ -1985,7 +2061,7 @@ function drawBonus(ctx,x,y,r,n,pulse){
   var tokens=bonusTokens(n).slice(0,9);
   tokens.forEach(function(type,i){
     var a=-Math.PI/2+i*Math.PI/8,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r,sz=type==="royal"?6.8:type==="gem"?5.8:4.7;
-    ctx.save();ctx.translate(px,py);ctx.rotate(type==="star"?0:Math.PI/4);ctx.fillStyle=type==="royal"?"#eee0ff":type==="gem"?"#ffe09b":"#ffcb64";ctx.shadowColor=type==="royal"?"#ae8bff":"#ffc65c";ctx.shadowBlur=i===tokens.length-1&&pulse?8+6*pulse:2;
+    ctx.save();ctx.translate(px,py);ctx.rotate(type==="star"?0:Math.PI/4);ctx.fillStyle=watchPalette()?watchPalette().rewards[type==="royal"?2:type==="gem"?1:0]:type==="royal"?"#eee0ff":type==="gem"?"#ffe09b":"#ffcb64";ctx.shadowColor=watchPalette()?watchPalette().reward:type==="royal"?"#ae8bff":"#ffc65c";ctx.shadowBlur=i===tokens.length-1&&pulse?8+6*pulse:2;
     ctx.beginPath();
     if(type==="star"){for(var j=0;j<8;j++){var angle=-Math.PI/2+j*Math.PI/4,rr=j%2?sz*.38:sz;var xx=Math.cos(angle)*rr,yy=Math.sin(angle)*rr;if(j===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}ctx.closePath();}
     else{ctx.rect(-sz*.67,-sz*.67,sz*1.34,sz*1.34);}
@@ -2579,11 +2655,12 @@ function initRewards(){
 
 
 var FLOW_OPTIONS={listDensity:[["normal","Comfortable"],["compact","Compact"],["large","Large text"]],listCompleted:[["auto","Default by mode"],["collapse","Collapsed"],["show","Always show"]],dailyDensity:[["normal","Comfortable"],["compact","Compact"],["large","Large text"]],rewardStyle:[["dots5","5-minute dots"],["reactor","Momentum Reactor"],["pulse","Reactor Pulse"],["crystal","Crystal Reactor"],["dots10","10-minute dots"],["stars5","5-minute stars"],["legacy","Bonus constellation"]],flowLayout:[["auto","Default by mode"],["full","Full-screen fill"],["circle","Large circle fill"],["original","Original Flow"]],flowMode:[["fill","Fill"],["drain","Drain"]],flowAxis:[["vertical","Vertical"],["horizontal","Horizontal"]],flowColor:[["#36b1ff","Blue"],["#37dba3","Green"],["#ffad42","Amber"],["#ff5577","Pink"],["#b58cff","Purple"]]};
-FLOW_OPTIONS.timerDrag=[["horizontal","Horizontal bar"],["circular","Circular drag"]];FLOW_OPTIONS.flowRewardStyle=FLOW_OPTIONS.rewardStyle;FLOW_OPTIONS.rankStyle=FLOW_OPTIONS.rewardStyle;
+FLOW_OPTIONS.watchTheme=[["mint","Mint & Gold"],["ice","Ice & Ember"],["violet","Violet & Lime"],["coral","Coral & Ice"],["original","Original"]];FLOW_OPTIONS.timerDrag=[["horizontal","Horizontal bar"],["circular","Circular drag"]];FLOW_OPTIONS.flowRewardStyle=FLOW_OPTIONS.rewardStyle;FLOW_OPTIONS.rankStyle=FLOW_OPTIONS.rewardStyle;
 var flowHost=$(phone?"phoneChecklistFlow":"watchChecklistFlow"),flowOpen=false,flowFrame=0,flowHold=0,flowHintTimer=0,flowLastEarned=0,flowReached=false,flowPower=false,flowNative=false,flowPrefs=null,flowHoldX=0,flowHoldY=0,flowRewardKey="";
 function flowSetting(display,key){
  if(key==="rewardStyle")return rewardStyle(display);
  if(["listDensity","listCompleted","dailyDensity","flowRewardStyle","rankStyle"].indexOf(key)>=0){var options=FLOW_OPTIONS[key];return options.some(function(o){return o[0]===display[key];})?display[key]:panelDefault(display,key);}
+ if(key==="watchTheme")return themeName(display);
  if(key==="timerDrag")return display.timerDrag==="circular"?"circular":"horizontal";
  if(key==="flowLayout")return ["auto","full","circle","original"].indexOf(display.flowLayout)>=0?display.flowLayout:"auto";
  var values=FLOW_OPTIONS[key],old=read("flowTimer",{}),fromOld=old&&old[key==="flowMode"?"direction":key==="flowAxis"?"axis":"color"];
@@ -2980,7 +3057,7 @@ function drawPhoneDisplayOptions(){
  }
  var modeOptions=fillModes.map(function(m){return [m,fillNames[m]];});
  PANEL_KEYS[phoneSettingsGroup].map(function(k){return displayFields.filter(function(f){return f[0]===k;})[0];}).forEach(function(f){
- if(f[0]==="timerDrag")return;var choices=flowOptionList(f[0]);if(choices){addSelect(p,f[1],choices,flowSetting(phoneDisplay,f[0]),function(v){phoneDisplay[f[0]]=v;refreshPhone();});return;}
+ if(f[0]==="timerDrag"||f[0]==="watchTheme")return;var choices=flowOptionList(f[0]);if(choices){addSelect(p,f[1],choices,flowSetting(phoneDisplay,f[0]),function(v){phoneDisplay[f[0]]=v;refreshPhone();});return;}
  if(f[0]==="centerFill"){addSelect(p,f[1],modeOptions,fillMode(phoneDisplay),function(v){phoneDisplay.centerFill=v;refreshPhone();});return;}
  if(true){
  var label=document.createElement("label"),input=document.createElement("input"),span=document.createElement("span");label.className="displayLine";span.textContent=f[1]+(f[0]==="quickNav"&&compactPhone()?" (Classic layout)":"");input.type="checkbox";input.checked=f[0]==="focusMode"?phoneDisplay.focusMode===true:f[0]==="ring"?phoneDisplay.ring===true:phoneDisplay[f[0]]!==false;input.onchange=function(){if(f[0]==="focusMode"){focusSetMode(input.checked);return;}phoneDisplay[f[0]]=input.checked;refreshPhone();};label.appendChild(span);label.appendChild(input);p.appendChild(label);}
@@ -3257,11 +3334,11 @@ function initWatchPreview(){
  var nav=$('watchQuickNav');nav.querySelector('.qList').onclick=function(){focusShow('list');previewTell('list');};nav.querySelector('.qNext').onclick=function(){assistantOpen=true;assistantHost().hidden=false;assistantShowNext();applyPanelPresentation();previewTell('assistant');};nav.querySelector('.qDaily').onclick=function(){routineOpen=true;routineHost().hidden=false;routineStatus('');showRoutineList();applyPanelPresentation();previewTell('daily');};nav.querySelector('.qMore').onclick=function(){showWatchDisplay();watchSettingsGroup=previewPanel;drawDisplayOptions();previewTell('more');};$('closeWatchDisplay').onclick=function(){closeWatchDisplay();previewTell('list');};routineHost().querySelector('.routineClose').onclick=function(){closeRoutines();previewTell('list');};
  window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin||!e.data||e.data.type!=='checklist-preview-v38')return;show(e.data);});
  window.addEventListener('resize',fitWatchViewport);fitWatchViewport();
- if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38',build:62},location.origin);
+ if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38',build:63},location.origin);
 }
 var setupOpen=false,setupTab='general',setupView='list',setupCompare='draft',setupSample=false,setupBase={},setupConfirmed=false,setupOwner='',setupSnapshotBusy=false,setupReportBusy=false,setupReportedFingerprint='',setupFrameReady=false,setupReportedAt='',setupRestoreBusy=false;
 var PANEL_KEYS={
- general:['focusMode','quickNav','settings'],
+ general:['watchTheme','focusMode','quickNav','settings'],
  list:['listDensity','listCompleted','listFocusHud','listSummary','routineIcons','title','progress','ring','centerFill','reward','rewardStyle','extraAdd','extraCount','extraUndo','freeTimer','rank','assistant','sync','reset','checked','clear','status'],
  now:['nowRing','nowRewards','nowRank','nowMinutes','nowContext','nowExtra','nowFree','nowAssistant','nowDaily','nowFeedback'],
  flow:['timerDrag','flowLayout','flowHud','flowMode','flowAxis','flowColor','flowRing','flowReward','flowRewardStyle','flowRank','flowTitle','flowProgress','flowExtraCount','focusPrompts','flowAuto'],
@@ -3313,7 +3390,7 @@ function closePhoneSettings(){var detail=$('phoneDisplayPanel');detail.classList
 
 var SETUP_GROUPS=PANEL_KEYS;
 var SETUP_HELP={
- focusMode:'Start on one action, with a simpler List and Flow',focusPrompts:'Offer another five minutes at the end of a Focus block',quickNav:'Keep List, Now, Daily and More in reach; More opens watch settings',routineIcons:'Small symbols beside activities',listFocusHud:'Use the full List layout; enabled individual controls stay visible',title:'Show the checklist name',progress:'Show completed / total',assistant:'Header shortcut; when Quick navigation is on, use More',settings:'Gear shortcut; when Quick navigation is on, use More',freeTimer:'Quick untitled work timer',rank:'Show rank and daily momentum',
+ watchTheme:'Separate task, navigation, progress and reward colours',focusMode:'Start on one action, with a simpler List and Flow',focusPrompts:'Offer another five minutes at the end of a Focus block',quickNav:'Keep List, Now, Daily and More in reach; More opens watch settings',routineIcons:'Small symbols beside activities',listFocusHud:'Use the full List layout; enabled individual controls stay visible',title:'Show the checklist name',progress:'Show completed / total',assistant:'Header shortcut; when Quick navigation is on, use More',settings:'Gear shortcut; when Quick navigation is on, use More',freeTimer:'Quick untitled work timer',rank:'Show rank and daily momentum',
  ring:'Progress around the watch edge',centerFill:'Progress in the middle behind tasks',reward:'Earned blocks and bonus visuals',rewardStyle:'List reward pattern; Flow and Rank use their own settings',extraAdd:'Record an unplanned action',extraCount:'Show extra accomplishments',extraUndo:'Undo the last extra',
  timerDrag:'Watch work and end time controls',flowLayout:'Full display, large circle, or the exact original visual timer',flowRing:'Perimeter ring (full-screen and circle layouts)',flowRank:'Rank label in the modern Flow HUD',flowTitle:'Task name in the modern Flow HUD',flowProgress:'Elapsed percentage and today’s minutes in the modern HUD',flowExtraCount:'Extra action count in the modern HUD',flowReward:'Show the selected Flow reward style',flowRewardStyle:'Independent of List and Rank',dailyIcons:'Independent of checklist icons',rankStyle:'Independent of List and Flow',flowHud:'Show countdown, information and buttons; off = visual only. Hold to exit.',flowAuto:'Open the visual timer when starting',flowMode:'Fill or empty the timer',flowAxis:'Direction of the liquid',flowColor:'Timer fill color',flowRewards:'Show reward visuals during Flow',
  sync:'List footer · shown while paired',reset:'List footer · appears when checked items or extras can be reset',checked:'List footer · appears only when a task is checked',clear:'List footer · appears only while the list has tasks',status:'List footer · may hide when there is no status to show'
@@ -3453,7 +3530,7 @@ function drawSetupControls(){
 }
 function openWatchSetup(){
  if(!phone)return;setupLoad();setupOpen=true;$('watchSetupPanel').hidden=false;document.body.classList.add('setup-open');
- if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v62.html?preview=1&v=62',location.href).href;
+ if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v63.html?preview=1&v=63',location.href).href;
  drawSetupControls();setupRefresh();
 }
 function closeWatchSetup(){
@@ -3476,7 +3553,7 @@ function initWatchSetup(){
  Array.prototype.forEach.call($('setupPresets').querySelectorAll('button[data-preset]'),function(b){b.onclick=function(){setupPreset(b.getAttribute('data-preset'));};});
  $('setupSaveBackup').onclick=function(){write(setupStorageKey('backup'),setupResolved(setupBase));phoneDisplayStatus('Current look saved');drawSetupControls();};
  $('setupRestore').onclick=function(){setupPreset('backup');};
- window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==$('watchPreviewFrame').contentWindow||!e.data)return;if(e.data.type==='checklist-preview-ready-v38'){if(e.data.build!==62){phoneDisplayStatus('Preview out of date · reload');return;}setupFrameReady=true;setupPreview();}else if(e.data.type==='checklist-preview-view-v38'&&(PANEL_NAMES[e.data.view]||e.data.view==='more')){setupView=e.data.view;$('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||(setupView==='more'?'More':'List'))+' · tap watch nav';}});
+ window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==$('watchPreviewFrame').contentWindow||!e.data)return;if(e.data.type==='checklist-preview-ready-v38'){if(e.data.build!==63){phoneDisplayStatus('Preview out of date · reload');return;}setupFrameReady=true;setupPreview();}else if(e.data.type==='checklist-preview-view-v38'&&(PANEL_NAMES[e.data.view]||e.data.view==='more')){setupView=e.data.view;$('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||(setupView==='more'?'More':'List'))+' · tap watch nav';}});
  setInterval(function(){if(setupOpen&&!document.hidden)setupRefresh();},5000);
  window.addEventListener('online',setupRefresh);
 }
@@ -3528,10 +3605,10 @@ function focusFeedback(message){focusFeedbackText=message;focusFeedbackUntil=Dat
 function focusTodayText(n){return n*5+' min today';}
 function drawFocusOrbit(ctx,x,y,r,blocks,goal,pulse,showRing,showDots){
  var start=-Math.PI/2,turn=2*Math.PI;
- ctx.save();ctx.lineCap='round';if(showRing!==false){ctx.lineWidth=Math.max(2,r*.018);ctx.strokeStyle='#294748';ctx.beginPath();ctx.arc(x,y,r,start,start+turn);ctx.stroke();
- var pct=Math.min(1,blocks/Math.max(1,goal));if(pct){ctx.strokeStyle=pulse>0?'#ffda82':'#60dcb0';ctx.beginPath();ctx.arc(x,y,r,start,start+turn*pct);ctx.stroke();}
+ ctx.save();ctx.lineCap='round';if(showRing!==false){ctx.lineWidth=Math.max(2,r*.018);ctx.strokeStyle=watchPalette()?watchPalette().track:'#294748';ctx.beginPath();ctx.arc(x,y,r,start,start+turn);ctx.stroke();
+ var pct=Math.min(1,blocks/Math.max(1,goal));if(pct){ctx.strokeStyle=watchPalette()?watchPalette().progress:pulse>0?'#ffda82':'#60dcb0';ctx.beginPath();ctx.arc(x,y,r,start,start+turn*pct);ctx.stroke();}
  }var count=blocks%12;if(blocks&&count===0)count=12;if(showDots!==false){
- for(var i=0;i<12;i++){var a=start+i*turn/12;ctx.beginPath();ctx.arc(x+Math.cos(a)*(r-8),y+Math.sin(a)*(r-8),i<count?3.7:2.1,0,turn);ctx.fillStyle=i<count?(pulse>0?'#ffda82':'#92f3cb'):'#476162';ctx.fill();}
+ for(var i=0;i<12;i++){var a=start+i*turn/12;ctx.beginPath();ctx.arc(x+Math.cos(a)*(r-8),y+Math.sin(a)*(r-8),i<count?3.7:2.1,0,turn);ctx.fillStyle=watchPalette()?(i<count?watchPalette().reward:watchPalette().rewardTrack):i<count?(pulse>0?'#ffda82':'#92f3cb'):'#476162';ctx.fill();}
  }ctx.restore();
 }
 function focusCanvas(canvas,draw){
@@ -3677,7 +3754,7 @@ function paintFocusFlow(progress,running){
    if(flowPrefs.axis==='horizontal')ctx.fillRect(cx-rad,cy-rad,2*rad*fill,rad*2);else ctx.fillRect(cx-rad,cy+rad-2*rad*fill,2*rad,2*rad*fill);
    ctx.restore();ctx.beginPath();ctx.arc(cx,cy,rad,0,Math.PI*2);ctx.strokeStyle='#ffffff38';ctx.lineWidth=1.5;ctx.stroke();
   }
-  if(ring){var a=-Math.PI/2,pct=Math.min(1,m.today/Math.max(1,dailyGoal(m)));ctx.save();ctx.lineCap='round';ctx.lineWidth=Math.max(2,size*.008);ctx.strokeStyle='#fff4';ctx.beginPath();ctx.arc(cx,cy,size*.481,a,a+Math.PI*2);ctx.stroke();if(pct){ctx.strokeStyle=pulse>0?'#ffe08c':'#dbfff4';ctx.beginPath();ctx.arc(cx,cy,size*.481,a,a+Math.PI*2*pct);ctx.stroke();}ctx.restore();}
+  if(ring){var a=-Math.PI/2,pct=Math.min(1,m.today/Math.max(1,dailyGoal(m)));ctx.save();ctx.lineCap='round';ctx.lineWidth=Math.max(2,size*.008);ctx.strokeStyle=watchPalette()?watchPalette().track:'#fff4';ctx.beginPath();ctx.arc(cx,cy,size*.481,a,a+Math.PI*2);ctx.stroke();if(pct){ctx.strokeStyle=watchPalette()?watchPalette().progress:pulse>0?'#ffe08c':'#dbfff4';ctx.beginPath();ctx.arc(cx,cy,size*.481,a,a+Math.PI*2*pct);ctx.stroke();}ctx.restore();}
   if(rewards){
    if(style==="legacy")drawBonus(ctx,cx,cy,orbit,r.today,pulse);
    else if(style==="crystal")drawCrystalOrbit(ctx,cx,cy,orbit,blocks,partial,pulse,true);else if(style==="pulse")drawPulse(ctx,cx,cy,orbit,blocks,partial,pulse,true);
