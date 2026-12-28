@@ -1468,6 +1468,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
  @keyframes flowReveal{from{opacity:.55}to{opacity:1}}
  #watchDisplayPanel:not([hidden]),.focusPanel:not([hidden]),.rankPanel:not([hidden]),.compactSheet:not([hidden]) .compactSheetBody{animation:flowReveal .14s ease-out}
 }
+
+/* v67: count small wins during a timer; estimate effort only when untimed. */
+.extraEffortMeter{--credit:0%;display:block;height:3px;min-width:24px;border-radius:4px;background:var(--wt-track,#42515c);overflow:hidden}
+.extraEffortMeter:before{content:"";display:block;width:var(--credit);height:100%;background:var(--wt-reward,#ffcf77);border-radius:4px}
+#extraEffortWatch{margin-top:3px;min-width:0;width:100%}
+#extraEffortPhone{height:5px;width:32px;flex-shrink:0}
+.extraEffortMeter[hidden],.flowExtraStandalone[hidden],.ffExtra[hidden]{display:none!important}
+#watchChecklistFlow.hasExtraCheck .ffControls{left:15%;width:70%;gap:3px}
+#watchChecklistFlow.hasExtraCheck .ffControls button{font-size:12px;padding:5px 2px;white-space:nowrap;min-height:40px}
+.checklistFlow .ffExtra,.checklistFlow .flowExtraStandalone{background:#12372a!important;color:#c5ffe1!important;border:1px solid #9deac4!important;min-width:48px;outline-offset:2px;touch-action:manipulation}
+.checklistFlow .flowExtraStandalone{position:absolute;z-index:4;top:76%;left:50%;transform:translateX(-50%);padding:9px 16px;min-height:42px;border-radius:23px;font:700 14px system-ui;cursor:pointer}
+.checklistFlow .ffExtra:active,.checklistFlow .flowExtraStandalone:active{background:#4baf82!important;color:#081d13!important}
+#phoneChecklistFlow .flowExtraStandalone{min-height:48px;font-size:17px}
 </style>
 </head>
 <body>
@@ -1477,13 +1490,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <header class="watchHead" id="watchHead">
 <div class="watchOverview" id="watchOverview"><h1 id="watchTitle">Checklist</h1>
 <div class="watchProgress" id="watchProgress" role="status" aria-live="polite"><strong id="watchCount">0/0</strong><span id="watchCountLabel">done</span></div>
-</div><div class="watchTools" id="watchTools"><div class="watchHudLine" id="watchHudLine"><div class="extraRow extraWatchRow" id="extraWatchRow"><button id="extraWatch" type="button" aria-label="Record an unplanned accomplishment">+</button><span class="extraBadge" id="extraWatchBadge" aria-live="polite"><strong id="extraWatchCount">0</strong> <small>extra</small></span><button class="undoExtra" id="undoExtraWatch" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div>
+</div><div class="watchTools" id="watchTools"><div class="watchHudLine" id="watchHudLine"><div class="extraRow extraWatchRow" id="extraWatchRow"><button id="extraWatch" type="button" aria-label="Record an unplanned accomplishment">+</button><span class="extraBadge" id="extraWatchBadge" aria-live="polite"><strong id="extraWatchCount">0</strong> <small>extra</small><span class="extraEffortMeter" id="extraEffortWatch" role="img" aria-label="Estimated extra effort"></span></span><button class="undoExtra" id="undoExtraWatch" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div>
 <button id="assistantWatch" class="assistantShortcut" type="button" aria-label="Flow Assistant">✦</button><button id="watchDisplayButton" type="button" aria-label="Display settings">⚙</button>
 </div><div class="watchRewardRow" id="watchRewardRow"><button id="freeWatch" type="button" aria-label="Free work timer">◷</button><button id="rankWatch" type="button" aria-label="Open rank">◆ Bronze I · 0 ★</button></div></div></header>
 <div id="watchFocusListHead" class="focusListHead" hidden></div><button id="orgWatchFilter" type="button" aria-label="Folders and tags" hidden>All tasks ▾</button><div id="watchTasks" class="list"></div><section id="watchFocus" class="focusPanel" aria-label="Now" hidden></section>
 <div class="footer" id="watchFooter"><div class="footerActions" id="watchActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 <section id="watchDisplayPanel" role="dialog" aria-modal="true" aria-label="Display settings" hidden>
-<div class="panelSettingsHead"><select id="watchPanelSelect" aria-label="Settings panel"></select><button id="watchFullscreen" type="button" aria-label="Toggle browser fullscreen">Full screen</button></div><div id="watchSettingsScroll"><div id="watchMore" hidden></div><div id="watchConnection" hidden><button id="watchLatest" type="button" aria-label="Reload latest Flow UI">Reload latest · v66</button><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button></div><div id="watchGeneralTools"><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
+<div class="panelSettingsHead"><select id="watchPanelSelect" aria-label="Settings panel"></select><button id="watchFullscreen" type="button" aria-label="Toggle browser fullscreen">Full screen</button></div><div id="watchSettingsScroll"><div id="watchMore" hidden></div><div id="watchConnection" hidden><button id="watchLatest" type="button" aria-label="Reload latest Flow UI">Reload latest · v67</button><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button></div><div id="watchGeneralTools"><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
 <div class="displayPresets"><button id="watchMinimal" type="button">List only</button><button id="watchShowAll" type="button">Show all</button></div></div><button id="watchOrganize" type="button" hidden>Organize tasks</button><button id="orgWatchEntry" type="button" hidden>Folders &amp; tags</button>
 <div class="displayOptions" id="watchDisplayOptions"></div></div>
 <button id="closeWatchDisplay" type="button">Done</button>
@@ -1496,8 +1509,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <h1>Flow Checklist</h1>
 <p id="phoneIntro">Send a checklist to your watch. Enter one task on each line.</p>
 <div id="compactHeader" class="compact-only"><span role="heading" aria-level="1">Flow</span></div><div id="compactPairSlot"></div><div id="compactProgressSlot"></div><div id="compactActions" class="compact-only"></div>
-<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v66</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
-<button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
+<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v67</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>× Close</button></div><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
+<button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><span class="extraEffortMeter" id="extraEffortPhone" role="img" aria-label="Estimated extra effort"></span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
 <input id="pairToken" autocomplete="off" placeholder="Paste pairing key">
@@ -1517,7 +1530,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <div id="phoneClearConfirm" class="resetConfirm" hidden><p>Delete all tasks from the synced list and the editor? The list name will stay.</p><button id="confirmPhoneClear" type="button">Delete all</button><button id="cancelPhoneClear" type="button">Cancel</button></div>
 <div id="phoneStatus" class="status" role="status"></div>
 <a id="watchLink" class="link" hidden>Watch pairing link</a>
-<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">More</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><button id="moreDaily" type="button" class="compactSettingRow">Daily routines</button><button id="moreRewards" type="button" class="compactSettingRow">Rewards</button><div class="settingHeading">Appearance</div><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone display<small>Appearance and controls by panel</small></span><b>›</b></button><div id="compactStudioSlot"></div><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div class="settingHeading">Synchronization</div><div id="compactSyncSlot"></div><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v66</p></div></div></section>
+<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">More</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><button id="moreDaily" type="button" class="compactSettingRow">Daily routines</button><button id="moreRewards" type="button" class="compactSettingRow">Rewards</button><div class="settingHeading">Appearance</div><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone display<small>Appearance and controls by panel</small></span><b>›</b></button><div id="compactStudioSlot"></div><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div class="settingHeading">Synchronization</div><div id="compactSyncSlot"></div><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v67</p></div></div></section>
 <section id="compactEditorSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactEditorTitle" hidden><div class="compactSheetBody"><header><h2 id="compactEditorTitle">Edit checklist</h2><button class="compactClose" type="button" aria-label="Close editor">×</button></header><div class="compactSheetContent"><div id="compactEditorSlot"></div><div id="compactEditorFeedback"></div></div></div></section>
 <section id="compactActionsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactActionsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactActionsTitle">List actions</h2><button class="compactClose" type="button" aria-label="Close list actions">×</button></header><div class="compactSheetContent"><button id="orgBulkEdit" class="secondary" type="button">Bulk edit all tasks</button><div id="compactListActionsSlot"></div><div id="compactActionsFeedback"></div><p class="compactHelp">Tap a name to time it, a circle to check it. Drag the handle to reorder; swipe left to delete.</p></div></div></section>
 <section id="orgPhoneSheet" class="compactSheet" role="dialog" aria-modal="true" aria-label="Organize tasks" hidden><div class="compactSheetBody"><header><h2 class="orgTitle">Folders &amp; tags</h2><button class="compactClose orgClose" type="button" aria-label="Close">×</button></header><div class="compactSheetContent"><div class="orgContent"></div><div class="orgStatus" role="status"></div></div></div></section><section id="phoneChecklistFlow" class="checklistFlow" role="dialog" aria-modal="true" aria-label="Flow visual timer. Hold to return." tabindex="0" hidden><div class="flowLiquid"></div><canvas class="flowRewards" aria-hidden="true"></canvas><div class="flowHint">Hold to return</div></section>
@@ -1564,7 +1577,7 @@ var displayFields=[
 ["watchTheme","Colour theme"],["focusMode","Focus Mode"],["focusPrompts","Continuation prompts"],["quickNav","Quick navigation"],["routineIcons","Routine category icons"],["ring","Outer progress ring"],["centerFill","Center fill"],["flowAuto","Flow on start"],["flowLayout","Flow appearance"],["timerDrag","Timer adjustment"],["flowHud","Flow timer HUD"],["flowMode","Flow fill / drain"],["flowAxis","Flow direction"],["flowColor","Flow color"],["freeTimer","Free work timer"],["rank","Rank and Momentum"],["assistant","Flow Assistant"],
 ["title","List title"],["progress","Done count"],["extraAdd","Extra +"],["extraCount","Extra count"],["extraUndo","Extra −"],["reward","Reward markers"],["rewardStyle","Reward marker style"],
 ["sync","Sync button"],["reset","Reset button"],["checked","Clear checked"],["clear","Clear all"],["status","Sync status"],["settings","Settings shortcut"]
-,["taskTapStart","Tap task to track"],["timerSnap","Gentle 5-minute snap"],["timerHaptics","Drag vibration"],["nowMinimal","Minimal Now by default"],["rankCollection","Reactor collection first"],["listDensity","Row size"],["listCompleted","Completed tasks"],["listFocusHud","Full list controls in Focus"],["listSummary","Focus list summary"],["nowRing","Daily effort ring"],["nowRewards","Reward dots"],["nowRank","Rank badge"],["nowMinutes","Minutes today"],["nowContext","Task context"],["nowExtra","Extra action"],["nowFree","Free work"],["nowAssistant","Clear head"],["nowDaily","Daily shortcut"],["nowFeedback","Feedback / routine status"],["flowRing","Flow perimeter ring"],["flowReward","Flow reward markers"],["flowRewardStyle","Flow reward style"],["flowRank","Flow rank"],["flowTitle","Flow task name"],["flowProgress","Flow progress details"],["flowExtraCount","Flow extra count"],["dailyDensity","Routine row size"],["dailyIcons","Daily category icons"],["dailyDetails","Schedule and category details"],["dailyStatus","Daily sync status"],["dailyAdded","Show already added routines"],["dailyFilter","Category selector"],["rankStyle","Rank visual style"],["rankLifetime","Lifetime progress details"],["rankDaily","Daily progress details"],["rankStatus","Rank sync status"],["assistantHints","Assistant explanations"],["assistantStatus","Assistant sync status"]],watchDisplay=read("flowChecklistWatchDisplay-v1",{}),displayOpen=false;
+,["taskTapStart","Tap task to track"],["timerSnap","Gentle 5-minute snap"],["timerHaptics","Drag vibration"],["nowMinimal","Minimal Now by default"],["rankCollection","Reactor collection first"],["listDensity","Row size"],["listCompleted","Completed tasks"],["listFocusHud","Full list controls in Focus"],["listSummary","Focus list summary"],["nowRing","Daily effort ring"],["nowRewards","Reward dots"],["nowRank","Rank badge"],["nowMinutes","Minutes today"],["nowContext","Task context"],["nowExtra","Extra action"],["nowFree","Free work"],["nowAssistant","Clear head"],["nowDaily","Daily shortcut"],["nowFeedback","Feedback / routine status"],["flowRing","Flow perimeter ring"],["flowReward","Flow reward markers"],["flowRewardStyle","Flow reward style"],["flowRank","Flow rank"],["flowTitle","Flow task name"],["flowProgress","Flow progress details"],["flowExtraCount","Flow extra check"],["dailyDensity","Routine row size"],["dailyIcons","Daily category icons"],["dailyDetails","Schedule and category details"],["dailyStatus","Daily sync status"],["dailyAdded","Show already added routines"],["dailyFilter","Category selector"],["rankStyle","Rank visual style"],["rankLifetime","Lifetime progress details"],["rankDaily","Daily progress details"],["rankStatus","Rank sync status"],["assistantHints","Assistant explanations"],["assistantStatus","Assistant sync status"]],watchDisplay=read("flowChecklistWatchDisplay-v1",{}),displayOpen=false;
 if(!watchDisplay||typeof watchDisplay!=="object")watchDisplay={};
 var watchDisplayNeedsRestore=!previewMode&&!phone&&(!Object.keys(watchDisplay).length||!read("flowChecklistDisplayReceipt:"+checklistDisplayKey(token),null));
 var phoneDisplay=read("flowChecklistPhoneDisplay-v1",{}),displayPatch={},displaySyncBusy=false,displayAwait=null,displayRetry=false,bonusPrevious=-1,bonusPreviousBlocks=-1,bonusPulseUntil=0,bonusFrame=0;
@@ -2016,20 +2029,37 @@ x.send(JSON.stringify(data));
 }
 function applyPending(){state.tasks=withoutDeleted(state,deletePending);Object.keys(extraPending).forEach(function(id){if(!state.tasks.some(function(t){return t.id===id;}))state.tasks.push(extraRecord(id));});state.tasks.forEach(function(task){if(Object.prototype.hasOwnProperty.call(pending,task.id))task.done=pending[task.id];});applyLayout(state,layoutPending);storage();}
 function counts(){var tasks=planned(state),n=tasks.filter(function(t){return t.done;}).length;return {done:n,total:tasks.length,fraction:tasks.length?n/tasks.length:0,extra:extras(state).length};}
-function addExtra(){
-if(clearing||phone&&phoneBusy||!validToken(token))return;
-var n=counts();if(n.total+n.extra>=50){syncStatus("List full · 50 items");return;}
-if(!phone){armReset(false);armClear(false);armChecked(null);}
-var id="e87ac0de"+newId().slice(0,24);
-extraPending[id]=true;state.tasks.push(extraRecord(id));storage();queueReward(id,1,"manual",Date.now());
-if(phone)phoneLive();else render();syncStatus("Extra done · saved");syncWatch();rewardSync();
+var EXTRA_EFFORT_MINUTES=2;
+function estimatedExtra(id){return typeof id==="string"&&id.indexOf("e87ac0de2_")===0;}
+function extraTimerRunning(now){
+ if(typeof viewMirror!=="undefined"&&viewMirror&&viewMirror.data&&viewClock(viewMirror,now).running)return true;
+ var f=rewardState&&rewardState.free;
+ if(f&&f.start){var custom=customFree(),limit=custom?(custom.deadline||custom.limit||Infinity):f.blockLimit||Infinity;if(now<limit&&(!custom||customRemaining(now)>0))return true;}
+ return Object.keys(taskTimers||{}).some(function(id){return !!taskTimers[id].startedAt;});
+}
+function addExtra(duringFlow){
+ if(clearing||phone&&phoneBusy||!validToken(token)||previewMode||!rewardState)return false;
+ var n=counts();if(n.total+n.extra>=50){syncStatus("List full · 50 items");return false;}
+ var now=Date.now(),running=extraTimerRunning(now);
+ // A tap on the timer's check button only records a task; the clock earns its own reward.
+ if(duringFlow===true&&!running)return false;
+ var estimated=!running&&duringFlow!==true;
+ if(!phone){armReset(false);armClear(false);armChecked(null);}
+ var id="e87ac0de"+(estimated?"2_":"0_")+newId().slice(0,22);
+ extraPending[id]=true;state.tasks.push(extraRecord(id));storage();
+ if(estimated)queueReward("x2_"+id,1,"manual",now);
+ if(phone)phoneLive();else render();
+ syncStatus(estimated?"Extra · +2m effort · "+manualExtraCredit().remainder+"/5m":"Extra recorded · timer continues");
+ syncWatch();rewardSync();
+ return true;
 }
 function undoExtra(){
 if(clearing||phone&&phoneBusy)return;
 var items=extras(state);if(!items.length)return;
 if(!phone){armReset(false);armClear(false);armChecked(null);}
 var t=items[items.length-1];t.done=false;pending[t.id]=false;storage();
-if(phone)phoneLive();else render();syncStatus("Extra undone · saved");syncWatch();
+if(estimatedExtra(t.id)&&rewardState)queueReward("x2u_"+t.id,1,"manual",Date.now());
+if(phone)phoneLive();else render();syncStatus(estimatedExtra(t.id)?"Extra effort undone":"Extra count undone");syncWatch();rewardSync();
 }
 function rewardStyle(display){var v=display&&display.rewardStyle;return ["dots5","reactor","pulse","crystal","dots10","stars5","legacy"].indexOf(v)>=0?v:"dots5";}
 function rewardBlocks(){return rewardState?momentumTotals().today:0;}
@@ -2219,7 +2249,7 @@ function applyPhoneDisplay(){
  document.body.classList.toggle("no-routine-icons",phoneDisplay.routineIcons===false);applyPanelPresentation();
  $("assistantPhone").hidden=phoneDisplay.assistant===false;
  $("freePhone").hidden=phoneDisplay.freeTimer===false;$("rankPhone").hidden=phoneDisplay.rank===false;$("phoneRewardCard").hidden=$("freePhone").hidden&&$("rankPhone").hidden;
-  $("phoneCount").parentNode.hidden=phoneDisplay.progress===false;$("phoneMeter").hidden=phoneDisplay.progress===false;$("extraPhone").hidden=phoneDisplay.extraAdd===false;$("extraPhoneCount").hidden=phoneDisplay.extraCount===false;$("undoExtraPhone").hidden=phoneDisplay.extraUndo===false;
+  $("phoneCount").parentNode.hidden=phoneDisplay.progress===false;$("phoneMeter").hidden=phoneDisplay.progress===false;$("extraPhone").hidden=phoneDisplay.extraAdd===false;$("extraPhoneCount").hidden=phoneDisplay.extraCount===false;$("extraEffortPhone").hidden=phoneDisplay.extraCount===false;$("undoExtraPhone").hidden=phoneDisplay.extraUndo===false;
   $("extraPhone").parentNode.hidden=phoneDisplay.extraAdd===false&&phoneDisplay.extraCount===false&&phoneDisplay.extraUndo===false;
   $("phoneBonus").hidden=phoneDisplay.reward===false;$("resetPhone").hidden=phoneDisplay.reset===false;$("clearPhone").hidden=phoneDisplay.clear===false;$("clearCheckedPhone").hidden=phoneDisplay.checked===false;$("load").hidden=phoneDisplay.sync===false;$("phoneListTitle").hidden=phoneDisplay.title===false;$("phoneSyncInfo").hidden=phoneDisplay.status===false;
   var graphic=phoneDisplay.ring===true||fillMode(phoneDisplay)!=="off"||(phoneDisplay.reward!==false&&rewardStyle(phoneDisplay)!=="legacy");$("phoneProgressCircle").hidden=!graphic;
@@ -2411,11 +2441,25 @@ function loadRewards(){
 function saveRewards(){write(rewardKey(),rewardState);}
 function rewardDay(ts){var d=new Date(ts),pad=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
 function queueReward(id,stars,source,at){if(!rewardState||!validToken(token)||!stars)return;rewardState.queue.push({id:id,stars:stars,source:source,at:new Date(at).toISOString()});saveRewards();updateRewardUI();}
+function manualExtraEvent(e){
+ if(!e||e.source!=="manual")return 0;
+ return e.id.indexOf("x2_")===0?1:e.id.indexOf("x2u_")===0?-1:0;
+}
+function manualExtraCredit(){
+ var summary=rewardState&&rewardState.summary||{},queue=rewardState&&rewardState.queue||[],units=Math.max(0,Number(summary.extra_units)||0),today=rewardDay(Date.now()),todayUnits=summary.day===today?Number(summary.extra_today_units)||0:0;
+ queue.forEach(function(e){var change=manualExtraEvent(e);if(!change)return;units=Math.max(0,units+change);if(rewardDay(new Date(e.at).getTime())===today)todayUnits=Math.max(0,todayUnits+change);});
+ return {units:units,minutes:units*EXTRA_EFFORT_MINUTES,stars:Math.floor(units*EXTRA_EFFORT_MINUTES/5),remainder:units*EXTRA_EFFORT_MINUTES%5,todayMinutes:todayUnits*EXTRA_EFFORT_MINUTES};
+}
 function rewardTotals(){
  var summary=rewardState.summary||{},today=rewardDay(Date.now()),days={};(summary.days||[]).forEach(function(d){days[d.day]=Number(d.stars)||0;});
  if(summary.day===today)days[today]=Number(summary.today)||0;
- var total=Number(summary.total)||0;rewardState.queue.forEach(function(e){total+=e.stars;var day=rewardDay(new Date(e.at).getTime());days[day]=(days[day]||0)+e.stars;});
- return {total:total,today:days[today]||0,days:days,day:today};
+ var total=Number(summary.total)||0,units=Math.max(0,Number(summary.extra_units)||0);
+ rewardState.queue.forEach(function(e){
+  var change=manualExtraEvent(e),earned=e.stars;
+  if(change){var previous=Math.floor(units*EXTRA_EFFORT_MINUTES/5);units=Math.max(0,units+change);earned=Math.floor(units*EXTRA_EFFORT_MINUTES/5)-previous;}
+  total+=earned;var day=rewardDay(new Date(e.at).getTime());days[day]=Math.max(0,(days[day]||0)+earned);
+ });
+ return {total:Math.max(0,total),today:days[today]||0,days:days,day:today};
 }
 function momentumTotals(){
  var summary=rewardState.summary||{},today=rewardDay(Date.now()),days={};(summary.momentum_days||[]).forEach(function(d){days[d.day]=Number(d.blocks)||0;});
@@ -2458,6 +2502,13 @@ function updateRewardUI(){
  if(!rewardState)return;var totals=rewardTotals(),rank=rankFor(totals.total),momentum=momentumTotals(),goal=dailyGoal(momentum),free=rewardState.free;
  $("rankWatch").textContent="◆ "+rank.name+" · "+(isPulseStyle(rewardStyle(watchDisplay))?orbitBlocks("pulse",momentum.today,totals.today)+"★":momentum.today*5+"m");$("rankWatch").style.color=rank.color;
  $("rankPhone").querySelector("strong").textContent="◆ "+rank.name;$("rankPhone").querySelector("strong").style.color=rank.color;$("rankPhone").querySelector("small").textContent=momentum.today*5+" min today"+(isPulseStyle(rewardStyle(phoneDisplay))?" · "+orbitBlocks("pulse",momentum.today,totals.today)+" ★":"");
+ var credit=manualExtraCredit(),tracking=extraTimerRunning(Date.now()),label=tracking?"Record a short task (timer counts effort)":"Record extra task (+2 min estimated effort; "+credit.remainder+"/5 min to next star)";
+ $("extraWatch").title=label;$("extraWatch").setAttribute("aria-label",label);$("extraPhone").title=label;$("extraPhone").setAttribute("aria-label",label);
+ $("extraWatchBadge").title=credit.remainder+"/5 min estimated effort to next star";
+ $("extraPhoneCount").title=credit.remainder+"/5 min estimated effort to next star";
+ var shortLabel=tracking?"✓ Extra":"+ Extra · 2m";if($("extraPhone").textContent!==shortLabel)$("extraPhone").textContent=shortLabel;
+ var meter=$("extraEffortWatch");if(meter){meter.style.setProperty("--credit",credit.remainder*20+"%");meter.setAttribute("aria-label",credit.remainder+" of 5 minutes estimated effort to next star");}
+ var phoneMeter=$("extraEffortPhone");if(phoneMeter){phoneMeter.style.setProperty("--credit",credit.remainder*20+"%");phoneMeter.setAttribute("aria-label",credit.remainder+" of 5 minutes estimated effort to next star");}
  $("freeWatch").textContent=free.start?"▶":"◷";$("freePhone").textContent=free.start?"▶ Work timer · "+formatWork(freeElapsed(Date.now())):"◷ Free work timer";
  var activeDisplay=phone?phoneDisplay:watchDisplay,reactor=isOrbit(rewardStyle(activeDisplay)),visual=totals.today;if(visual!==bonusPrevious||momentum.today!==bonusPreviousBlocks){var glow=bonusPrevious>=0&&(visual>bonusPrevious||momentum.today>bonusPreviousBlocks);bonusPrevious=visual;bonusPreviousBlocks=momentum.today;if(glow){bonusPulseUntil=Date.now()+600;if(focusEnabled()&&focusReady)focusFeedback("★ Progress earned");}if(phone){renderPhoneBonus(visual,glow);drawRing();}else{drawRing();scheduleWatchFit();}}
  if(phone&&reactor&&activeDisplay.reward!==false&&!flowOpen)drawRing();updateFocusNow();
@@ -2484,7 +2535,8 @@ function updateRewardUI(){
  rankPanel.querySelector("h2").style.color=rank.color;
  }else rankPanel.querySelector("h2").style.color="";
  if(reactor&&!(collectionChoice===null?panelOn(localDisplay(),'rankCollection'):collectionChoice))paintRankReactor(orbitBlocks(rankStyle,momentum.today,totals.today),totals.total);paintCollection(totals,momentum);applyPanelPresentation();
- rankPanel.querySelector(".rankStatus").textContent=rewardState.queue.length?"Saved locally · syncing":"No lost XP · no missed-day penalty";
+ var effort=manualExtraCredit();
+ rankPanel.querySelector(".rankStatus").textContent=(rewardState.queue.length?"Syncing · ":"")+effort.todayMinutes+"m estimated extras · "+effort.remainder+"/5m";
 }
 function rewardSync(){
  if(!rewardState||rewardBusy||!validToken(token)||document.hidden)return;
@@ -2865,7 +2917,9 @@ function paintCollection(totals,momentum){
  body.querySelector('.collectionDaily').textContent=model.daily?model.daily+' reactor'+(model.daily===1?'':'s')+' today':'Building today’s reactor';
  body.querySelector('.collectionCharge').textContent=model.filled+'/12 charge · '+momentum.today*5+'m';
  body.querySelector('.collectionLifetime').textContent=model.lifetime+' collected';
- body.querySelector('.collectionRemaining').textContent=model.remaining+' ★ to next collectible';
+ var effort=manualExtraCredit();
+ body.querySelector('.collectionRemaining').textContent=model.remaining+' ★ to next · extras '+effort.remainder+'/5m';
+ body.querySelector('.collectionRemaining').title=effort.todayMinutes+' minutes of estimated extra effort today; '+effort.minutes+' lifetime';
  body.querySelector('.collectionLifetimeBar i').style.width=(model.lifetimeProgress*100)+'%';
  panelVisibility(body,'.collectionDaily,.collectionCharge',panelOn(localDisplay(),'rankDaily'));
  panelVisibility(body,'.collectionLifetime,.collectionRemaining,.collectionLifetimeBar',panelOn(localDisplay(),'rankLifetime'));
@@ -2919,8 +2973,19 @@ function flowPaint(progress){
  var amount=(flowPrefs.direction==="fill"?progress:1-progress)*100+"%",liquid=flowHost.querySelector(".flowLiquid").style;liquid.background=flowPrefs.color;
  if(flowPrefs.axis==="horizontal"){liquid.width=amount;liquid.height="100%";}else{liquid.width="100%";liquid.height=amount;}
 }
+function paintFlowExtra(running,modern,display){
+ var standalone=flowHost.querySelector('.flowExtraStandalone'),inline=flowHost.querySelector('.ffExtra');if(!standalone||!inline)return;
+ var show=display.extraCount!==false&&display.flowHud!==false&&(!!running||previewMode);
+ var n=counts(),count=n.extra,available=validToken(token)&&!clearing&&!(phone&&phoneBusy)&&n.total+count<50;
+ var label=count?'✓ '+count:'✓ Extra';
+ [standalone,inline].forEach(function(b){var caption=b===standalone&&count?label+' extra':label;if(b.textContent!==caption)b.textContent=caption;var disabled=previewMode||!available;if(b.disabled!==disabled)b.disabled=disabled;var aria='Record one short task during the running timer. '+count+' extra tasks completed.';if(b.getAttribute('aria-label')!==aria)b.setAttribute('aria-label',aria);});
+ var inlineHidden=!show||!modern||display.flowHud===false,standaloneHidden=!show||modern&&display.flowHud!==false;
+ if(inline.hidden!==inlineHidden)inline.hidden=inlineHidden;if(standalone.hidden!==standaloneHidden)standalone.hidden=standaloneHidden;
+ flowHost.classList.toggle('hasExtraCheck',!inline.hidden);
+}
 function paintFlowRewards(progress,running){
  var display=scopedFlowDisplay(),style=rewardStyle(display),c=flowHost.querySelector(".flowRewards");if(!c)return;
+ paintFlowExtra(running,modernFlow(display),display);
  if(modernFlow(display)){paintFocusFlow(progress,running);return;}
  flowHost.classList.remove("focusVisual","focusCircle","focusFull","customAdjustable");var focusHud=flowHost.querySelector(".focusFlowHud");if(focusHud)focusHud.hidden=true;
  var on=display.reward!==false;c.hidden=!on;var crystal=on&&style==="crystal";flowHost.classList.toggle("crystalFlow",crystal);if(!on)return;
@@ -3575,7 +3640,7 @@ function initWatchPreview(){
  var nav=$('watchQuickNav');nav.querySelector('.qList').onclick=function(){focusShow('list');previewTell('list');};nav.querySelector('.qNext').onclick=function(){viewNowOverride=!focusEnabled();focusShow('now');previewTell('now');};nav.querySelector('.qDaily').onclick=function(){routineOpen=true;routineHost().hidden=false;routineStatus('');showRoutineList();applyPanelPresentation();previewTell('daily');};nav.querySelector('.qMore').onclick=function(){showWatchDisplay('more');watchSettingsGroup='more';drawDisplayOptions();previewTell('more');};$('closeWatchDisplay').onclick=function(){closeWatchDisplay();previewTell('list');};routineHost().querySelector('.routineClose').onclick=function(){closeRoutines();previewTell('list');};
  window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin||!e.data||e.data.type!=='checklist-preview-v38')return;show(e.data);});
  window.addEventListener('resize',fitWatchViewport);fitWatchViewport();
- if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38',build:66},location.origin);
+ if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38',build:67},location.origin);
 }
 var setupOpen=false,setupTab='general',setupView='list',setupCompare='draft',setupSample=false,setupBase={},setupConfirmed=false,setupOwner='',setupSnapshotBusy=false,setupReportBusy=false,setupReportedFingerprint='',setupFrameReady=false,setupReportedAt='',setupRestoreBusy=false;
 var PANEL_KEYS={
@@ -3634,7 +3699,7 @@ var SETUP_GROUPS=PANEL_KEYS;
 var SETUP_HELP={taskTapStart:'First tap starts tracking on the list; tap a running task to open its timer. Off restores the original behavior.',timerSnap:'Magnetically settle near 5-minute marks; type exact minutes or use the arrow controls for precision.',timerHaptics:'Brief vibration when crossing a five-minute mark, if the browser supports it.',nowMinimal:'Show just one action and essential controls; switch to Overview any time.',rankCollection:'Open the daily reactor and lifetime collection first; Details retains your original rank visual.',
  watchTheme:'Separate task, navigation, progress and reward colours',focusMode:'Start on one action, with a simpler List and Flow',focusPrompts:'Offer another five minutes at the end of a Focus block',quickNav:'Keep List, Now, Daily and More in reach; More opens watch settings',routineIcons:'Small symbols beside activities',listFocusHud:'Use the full List layout; enabled individual controls stay visible',title:'Show the checklist name',progress:'Show completed / total',assistant:'Header shortcut; when Quick navigation is on, use More',settings:'Gear shortcut; when Quick navigation is on, use More',freeTimer:'Quick untitled work timer',rank:'Show rank and daily momentum',
  ring:'Progress around the watch edge',centerFill:'Progress in the middle behind tasks',reward:'Earned blocks and bonus visuals',rewardStyle:'List reward pattern; Flow and Rank use their own settings',extraAdd:'Record an unplanned action',extraCount:'Show extra accomplishments',extraUndo:'Undo the last extra',
- timerDrag:'Watch work and end time controls',flowLayout:'Full display, large circle, or the exact original visual timer',flowRing:'Perimeter ring (full-screen and circle layouts)',flowRank:'Rank label in the modern Flow HUD',flowTitle:'Task name in the modern Flow HUD',flowProgress:'Elapsed percentage and today’s minutes in the modern HUD',flowExtraCount:'Extra action count in the modern HUD',flowReward:'Show the selected Flow reward style',flowRewardStyle:'Independent of List and Rank',dailyIcons:'Independent of checklist icons',rankStyle:'Independent of List and Flow',flowHud:'Show countdown, information and buttons; off = visual only. Hold to exit.',flowAuto:'Open the visual timer when starting',flowMode:'Fill or empty the timer',flowAxis:'Direction of the liquid',flowColor:'Timer fill color',flowRewards:'Show reward visuals during Flow',
+ timerDrag:'Watch work and end time controls',flowLayout:'Full display, large circle, or the exact original visual timer',flowRing:'Perimeter ring (full-screen and circle layouts)',flowRank:'Rank label in the modern Flow HUD',flowTitle:'Task name in the modern Flow HUD',flowProgress:'Elapsed percentage and today’s minutes in the modern HUD',flowExtraCount:'Show a check button and extra task count during timed Flow sessions',flowReward:'Show the selected Flow reward style',flowRewardStyle:'Independent of List and Rank',dailyIcons:'Independent of checklist icons',rankStyle:'Independent of List and Flow',flowHud:'Show countdown, information and buttons; off = visual only. Hold to exit.',flowAuto:'Open the visual timer when starting',flowMode:'Fill or empty the timer',flowAxis:'Direction of the liquid',flowColor:'Timer fill color',flowRewards:'Show reward visuals during Flow',
  sync:'List footer · shown while paired',reset:'List footer · appears when checked items or extras can be reset',checked:'List footer · appears only when a task is checked',clear:'List footer · appears only while the list has tasks',status:'List footer · may hide when there is no status to show'
 };
 function setupStorageKey(part){return 'flowWatchStudio:'+part+':'+token;}
@@ -3772,7 +3837,7 @@ function drawSetupControls(){
 }
 function openWatchSetup(){
  if(!phone)return;setupLoad();setupOpen=true;$('watchSetupPanel').hidden=false;document.body.classList.add('setup-open');
- if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v66.html?preview=1&v=66',location.href).href;
+ if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v67.html?preview=1&v=67',location.href).href;
  drawSetupControls();setupRefresh();
 }
 function closeWatchSetup(){
@@ -3795,7 +3860,7 @@ function initWatchSetup(){
  Array.prototype.forEach.call($('setupPresets').querySelectorAll('button[data-preset]'),function(b){b.onclick=function(){setupPreset(b.getAttribute('data-preset'));};});
  $('setupSaveBackup').onclick=function(){write(setupStorageKey('backup'),setupResolved(setupBase));phoneDisplayStatus('Current look saved');drawSetupControls();};
  $('setupRestore').onclick=function(){setupPreset('backup');};
- window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==$('watchPreviewFrame').contentWindow||!e.data)return;if(e.data.type==='checklist-preview-ready-v38'){if(e.data.build!==66){phoneDisplayStatus('Preview out of date · reload');return;}setupFrameReady=true;setupPreview();}else if(e.data.type==='checklist-preview-view-v38'&&(PANEL_NAMES[e.data.view]||e.data.view==='more')){setupView=e.data.view;$('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||(setupView==='more'?'More':'List'))+' · tap watch nav';}});
+ window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==$('watchPreviewFrame').contentWindow||!e.data)return;if(e.data.type==='checklist-preview-ready-v38'){if(e.data.build!==67){phoneDisplayStatus('Preview out of date · reload');return;}setupFrameReady=true;setupPreview();}else if(e.data.type==='checklist-preview-view-v38'&&(PANEL_NAMES[e.data.view]||e.data.view==='more')){setupView=e.data.view;$('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||(setupView==='more'?'More':'List'))+' · tap watch nav';}});
  setInterval(function(){if(setupOpen&&!document.hidden)setupRefresh();},5000);
  window.addEventListener('online',setupRefresh);
 }
@@ -3979,8 +4044,8 @@ function paintFocusFlow(progress,running){
  var rankLabel=hud.querySelector('.ffRank');rankLabel.textContent=(rewards&&rewardStyle(display)==="crystal"?"◆ ":"")+rank.name;rankLabel.style.color=rank.color;rankLabel.hidden=!rankOn;
  var clock=hud.querySelector('.ffTime');clock.hidden=!hudOn;clock.textContent=custom?countdownText(left):formatWork(left);clock.classList.toggle('long',clock.textContent.length>5);
  var note=hud.querySelector('.ffNote');note.textContent=(running||preview?'Remaining':'Paused')+' · '+Math.round(progress*100)+'%';note.hidden=reached||display.progress===false;
- var daily=hud.querySelector('.ffDaily'),extra=Math.max(0,r.today-m.today);
- daily.textContent=(display.progress===false?'':focusTodayText(m.today))+(rewards&&display.extraCount!==false&&extra?(display.progress===false?'':' · ')+'+'+extra+' extra ★':'');
+ var daily=hud.querySelector('.ffDaily'),extra=counts().extra;
+ daily.textContent=(display.progress===false?'':focusTodayText(m.today))+(display.extraCount!==false&&extra?(display.progress===false?'':' · ')+extra+' extra done':'');
  daily.hidden=!daily.textContent;
  hud.querySelector('.ffPrompt').textContent=session&&session.duration===120000?"2 min done · keep going?":"Block reached · continue?";hud.querySelector('.ffPrompt').hidden=!reached;hud.querySelector('.ffContinue').hidden=!reached;
  hud.querySelector('.ffDone').hidden=!!viewMirror||!!reached||timerTaskId===FREE_WORK;hud.querySelector('.ffBack').textContent=viewMirror?'‹ List':running||preview?'Pause':'Back';hud.querySelector('.ffBack').disabled=preview;hud.querySelector('.ffDone').disabled=preview||!!viewMirror;if(viewMirror&&!note.hidden)note.textContent=(running?'Remaining':'Paused')+' · '+Math.round(progress*100)+'% · mirrored';
@@ -4010,7 +4075,7 @@ function paintFocusFlow(progress,running){
 }
 function focusInitMarkup(){
  var host=focusHost();host.innerHTML='<canvas class="focusOrbit" aria-hidden="true"></canvas><div class="focusBody"><div class="focusModeRow"><strong>What now?</strong><button class="focusModeSwitch" type="button">Overview</button></div><div class="focusStats"><strong class="focusMinutes"></strong><button class="focusRank" type="button" aria-label="View permanent rank"><canvas class="focusGem" aria-hidden="true"></canvas><span class="focusRankName"></span></button></div><div class="focusContext"></div><div class="focusTask"><span></span></div><button class="focusStart" type="button"></button><div class="focusActions"><button class="focusDone" type="button">✓ Done</button><button class="focusSkip" type="button">Pick another</button><button class="focusStuck" type="button">I’m stuck</button></div><div class="focusTools"><button class="focusExtra" type="button">+ Extra</button><button class="focusFree" type="button">Free work</button><button class="focusAssist" type="button">Clear head</button></div><div class="focusNav"><button class="focusList" type="button">List</button><button class="focusDaily" type="button">Daily</button><button class="focusMore" type="button">More</button></div><div class="focusFeedback" role="status"></div></div>';
- flowHost.insertAdjacentHTML('beforeend','<div class="focusFlowHud" hidden><div class="ffRank"></div><div class="ffTitle"></div><div class="ffTime"></div><div class="ffNote"></div><div class="ffDaily"></div><div class="ffPrompt" hidden>Block reached · continue?</div><div class="ffControls"><button class="ffBack" type="button">Back</button><button class="ffContinue" type="button" hidden>+5 min</button><button class="ffAdjust" type="button" hidden>Adjust</button><button class="ffDone" type="button">Done</button></div></div>');
+ flowHost.insertAdjacentHTML('beforeend','<div class="focusFlowHud" hidden><div class="ffRank"></div><div class="ffTitle"></div><div class="ffTime"></div><div class="ffNote"></div><div class="ffDaily"></div><div class="ffPrompt" hidden>Block reached · continue?</div><div class="ffControls"><button class="ffBack" type="button">Back</button><button class="ffContinue" type="button" hidden>+5 min</button><button class="ffAdjust" type="button" hidden>Adjust</button><button class="ffDone" type="button">Done</button><button class="ffExtra" type="button" aria-label="Record one extra task" hidden>✓ Extra</button></div></div><button class="flowExtraStandalone" type="button" aria-label="Record one extra task" hidden>✓ Extra</button>');
 }
 function initFocus(){
  focusInitMarkup();focusReady=true;focusSessionLoad();
@@ -4018,7 +4083,7 @@ function initFocus(){
  fe('focusDone').onclick=function(){var t=focusPick();if(t){toggleTaskCompletion(t.id,true);focusStuck=false;focusFeedback('Completed ✓');}};
  fe('focusSkip').onclick=function(){var t=focusPick();if(t)focusSkipped[t.id]=true;focusStuck=false;updateFocusNow();};
  fe('focusStuck').onclick=function(){focusStuck=!focusStuck;updateFocusNow();};
- fe('focusExtra').onclick=function(){addExtra();focusFeedback('Extra recorded ★');};
+ fe('focusExtra').onclick=function(){var timed=extraTimerRunning(Date.now());if(addExtra())focusFeedback(timed?'Extra recorded':'Extra · +2m effort');};
  fe('focusFree').onclick=function(){if(!validToken(token))return;openFreeTimer();if(rewardState.free.start&&flowAuto())openFlow();};
  fe('focusRank').onclick=function(){$(phone?'rankPhone':'rankWatch').click();};
  fe('focusAssist').onclick=function(){assistantOpenPanel();if(assistantOpen)assistantTab('head');};
@@ -4029,6 +4094,8 @@ function initFocus(){
  if(phone)$('focusPhoneLaunch').onclick=function(){if(!validToken(token)){status("Pair your checklist first.");return;}viewNowOverride=!focusEnabled();focusShow('now');};
  else $('watchFocusToggle').onclick=function(){focusSetMode(!focusEnabled());};
  var hud=flowHost.querySelector('.focusFlowHud');
+ function flowExtraTap(){if(!addExtra(true))return;paintFlowExtra(true,modernFlow(scopedFlowDisplay()),scopedFlowDisplay());}
+ hud.querySelector('.ffExtra').onclick=flowExtraTap;flowHost.querySelector('.flowExtraStandalone').onclick=flowExtraTap;
  hud.querySelector('.ffBack').onclick=function(){if(!customFlowActive()||viewMirror){focusPauseReturn();return;}if(!customRemaining(Date.now())){closeFlow();return;}toggleFree();};
  hud.querySelector('.ffAdjust').onclick=function(){if(!customFlowActive()||viewMirror)return;closeFlow();openCustomPicker();};hud.querySelector('.ffContinue').onclick=focusContinue;hud.querySelector('.ffDone').onclick=function(){if(customFlowActive()){focusPauseReturn();return;}focusFlowFinish();};
  focusApply();setInterval(updateFocusNow,1000);
