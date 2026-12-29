@@ -48,6 +48,59 @@
 #stage.mainVisual.noProgress #next{top:205px!important}
 .lightWatch #stage.mainVisual #pairBtn{background:#e8eff7;color:#31495f;border-color:#a6b8c8}
 .lightWatch #stage.mainVisual #activity,.lightWatch #stage.mainVisual #sessionTitle,.lightWatch #stage.mainVisual #overallPct,.lightWatch #stage.mainVisual #next{color:#263e55}
+/* v20: round-safe navigation and readable timer hierarchy */
+#stage{background:radial-gradient(circle at 50% 43%,#192b3e 0%,#101a29 52%,#090d16 76%);}
+#stage.mainVisual #pairBtn{top:48px;left:92px;width:176px;height:29px;font-size:11px;line-height:27px;border-radius:20px;box-shadow:0 2px 9px #0004}
+#stage.mainVisual #pairBtn::before{content:"☰";margin-right:5px;color:#93e5e9;font-size:13px}
+#stage.mainVisual #sessionTitle{top:84px!important;font-size:11px;letter-spacing:.25px}
+#stage.mainVisual #activity{top:100px!important;font-size:23px;line-height:1.15}
+#stage.mainVisual #overallPct{top:137px!important;font-size:19px;color:#b9cbda;font-weight:600;letter-spacing:.2px}
+#stage.mainVisual #overallPct::before{content:"SESSION ";font-size:10px;letter-spacing:1px;color:#8da6bf}
+#stage.mainVisual #time{top:164px!important;font-size:55px!important;color:#effaff;text-shadow:0 2px 14px #0009;letter-spacing:-1.6px}
+#stage.mainVisual #next{top:225px!important;font-size:12px;color:#b3cae0}
+#stage.mainVisual .controls{left:76px;width:208px;top:247px;gap:6px}
+#stage.mainVisual .controls button{width:45px;height:45px;border:1px solid #53677d;background:#24374a;color:#ecf7ff;box-shadow:0 2px 7px #0004}
+#stage.mainVisual .controls #toggle{width:94px;height:45px;font-size:15px;background:#a6e8ed;border-color:#a6e8ed}
+#stage.mainVisual .controls #skip{background:#1b493b;border-color:#5ac49c;color:#bafee3}
+#stage.mainVisual .controls button:disabled{opacity:.34}
+#stage.mainVisual.noProgress #time{top:145px!important}
+#stage.mainVisual.noProgress #next{top:211px!important}
+#stage.flash{background:radial-gradient(circle,#225844,#102e29 62%,#091911)}
+/* All screens use one title, one scroll region, and a fixed Back/Done control. */
+#sheet,#sheet.settings,#sheet.fxSettings{padding:48px 49px 43px;background:radial-gradient(circle at 50% 32%,#1d3044,#111c2c 60%,#0b111c);text-align:left}
+#sheet.open{display:flex;flex-direction:column;align-items:stretch}
+#sheet h2,#sheet.settings h2{flex:none;text-align:center;margin:0 0 7px;height:25px;line-height:25px;font-size:19px;font-weight:700;letter-spacing:-.4px}
+#sheetScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:0 3px 4px;scrollbar-width:thin;scrollbar-color:#50687c transparent}
+#sheet p,#sheet.settings p{text-align:center;font-size:12px;line-height:1.35;color:#afc3d6;margin:1px 3px 8px;overflow-wrap:anywhere}
+#sheet #sheetScroll button,#sheet #displaySettings button,#sheet #fxSettings button{width:100%;margin:3px 0;padding:8px 11px;text-align:left;min-height:44px;border-radius:13px;background:#263a50;border:1px solid #38536c;font-size:13px;line-height:1.2;color:#edf6ff;font-weight:600;white-space:normal}
+#sheet #sheetScroll button:active{background:#3d566e}
+#sheet #sheetScroll button:disabled{opacity:.48;cursor:default}
+#sheet #displaySettings,#sheet #fxSettings,#sheet #menuItems,#sheet #connectionSettings{margin:0}
+#sheet #sheetScroll #accept{background:#a6e8ed;color:#0c2630;text-align:center;border-color:#a6e8ed}
+#sheet #cancel,#sheet.settings #cancel,#sheet.fxSettings #cancel{flex:none;align-self:center;min-height:38px;width:130px;margin:6px 0 0;padding:6px 10px;font-size:13px;font-weight:700;border-radius:21px;background:#a6e8ed;color:#0c2630}
+#sheet .menuRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#sheet .menuRow small{display:block;color:#9eb6cc;font-weight:400;font-size:11px;margin-top:3px}
+#sheet .menuRow b{font-size:19px;color:#95dbe3}
+#sheet .planRow{display:flex;align-items:center;gap:8px}
+#sheet .planRow .planDot{width:8px;height:24px;border-radius:5px;flex:none}
+#sheet .planRow .planName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sheet .planRow .planTime{font-size:12px;font-variant-numeric:tabular-nums;flex:none;color:#baddf3}
+#sheet .planRow.current{border-color:#9ae6ed!important;opacity:1!important;background:#1a4352!important}
+#sheet .planRow.ended{opacity:.53}
+#sheet #fxBack{display:none!important}
+.lightWatch #stage{background:radial-gradient(circle at 50% 36%,#ffffff,#e9f1fb 77%,#dfe8f3)}
+.lightWatch #stage.mainVisual #time{color:#122c42;text-shadow:none}
+.lightWatch #stage.mainVisual #overallPct::before{color:#506c84}
+.lightWatch #stage.mainVisual #pairBtn::before{color:#264c6d}
+.lightWatch #stage.mainVisual .controls button{background:#e2edf6;color:#21374e;border-color:#aec0d2;box-shadow:none}
+.lightWatch #stage.mainVisual .controls #toggle{background:#1d6b8c;color:white;border-color:#1d6b8c}
+.lightWatch #stage.mainVisual .controls #skip{background:#d9f5e6;color:#236546;border-color:#89c6a9}
+.lightWatch #sheet{background:radial-gradient(circle,#fff,#e6eef7)}
+.lightWatch #sheet p,.lightWatch #sheet .menuRow small,.lightWatch #sheet .planTime{color:#415e76}
+.lightWatch #sheet #sheetScroll button{background:#e5edf6;color:#213a52;border-color:#b4c6d9}
+.lightWatch #sheet #sheetScroll button.current{background:#d8f0f9!important;border-color:#3986a6!important}
+.lightWatch #sheet #cancel,.lightWatch #sheet #sheetScroll #accept{background:#1d6b8c;color:#fff;border-color:#1d6b8c}
+@media(prefers-reduced-motion:reduce){#stage *,#sheet *{animation:none!important;transition:none!important}}
 </style></head><body><main id="stage" class="mainVisual">
 <svg id="legacyRings" class="rings" viewBox="0 0 360 360" aria-hidden="true"><circle cx="180" cy="180" r="151" fill="none" stroke="#181f2a" stroke-width="12"/><g id="segments"></g><circle cx="180" cy="180" r="137" fill="none" stroke="#202a36" stroke-width="3"/><circle id="currentRing" cx="180" cy="180" r="137" fill="none" stroke="#78d5aa" stroke-width="4" stroke-linecap="round" transform="rotate(-90 180 180)"/></svg><svg id="centerFX" class="rings" viewBox="0 0 360 360" aria-hidden="true">
 <defs><clipPath id="fxClip"><circle id="fxClipCircle" cx="180" cy="180" r="124"/></clipPath></defs>
@@ -57,8 +110,17 @@
 <g id="fxDrop"><path id="fxDropColor" d="M180 98 C173 108 171 112 171 117 A9 9 0 0 0 189 117 C189 112 187 108 180 98Z"/></g>
 </g></svg><svg id="mainRings" class="rings" viewBox="0 0 360 360" aria-hidden="true"><g id="mainGeometry"></g></svg><div id="overallPct" aria-label="Overall progress"></div>
 <div id="sessionTitle" class="center caption" style="top:61px"></div><div id="activity" class="center name" style="top:84px"></div><div id="time" class="center clock" style="top:120px">00:00</div><div id="next" class="center next" style="top:190px"></div>
-<div class="controls"><button id="restart" aria-label="Restart session">↺</button><button id="toggle">Start</button><button id="skip" aria-label="Complete activity">✓</button></div><button id="pairBtn">Sync</button>
-<section id="sheet"><h2 id="sheetTitle"></h2><p id="sheetText"></p><div id="pairCode"></div><div id="displaySettings" class="hide"><button id="themeToggle" type="button">Background: Dark</button><button id="vividToggle" type="button">Colors: Standard</button><button id="liveToggle" type="button">Live sync: On</button><button id="fxMenu" type="button">Center &amp; HUD</button></div><div id="fxSettings" class="hide"><button id="hudToggle" type="button">HUD: Follow phone</button><button id="effectToggle" type="button">Effect: Follow phone</button><button id="sourceToggle" type="button">Fill: Follow phone</button><button id="innerRingToggle" type="button">Inner ring: Follow phone</button><button id="outerRingToggle" type="button">Outer ring: Follow phone</button><button id="fxBack" type="button">Back</button></div><button id="accept">OK</button><button id="cancel">Close</button></section>
+<div class="controls"><button id="restart" aria-label="Restart session">↺</button><button id="toggle">Start</button><button id="skip" aria-label="Complete activity">✓</button></div><button id="pairBtn" aria-label="Menu and connection status">Menu</button>
+<section id="sheet" aria-label="TimeSlice menu"><h2 id="sheetTitle"></h2><div id="sheetScroll"><p id="sheetText"></p><div id="pairCode" class="hide"></div>
+<div id="menuItems" class="hide">
+<button id="planMenu" type="button" class="menuRow"><span>Activities<small>View and select slices</small></span><b>›</b></button>
+<button id="appearanceMenu" type="button" class="menuRow"><span>Appearance<small>Colors, rings and HUD</small></span><b>›</b></button>
+<button id="connectionMenu" type="button" class="menuRow"><span>Connection<small id="connectionSummary">Control and pairing</small></span><b>›</b></button>
+</div>
+<div id="displaySettings" class="hide"><button id="themeToggle" type="button">Background: Dark</button><button id="vividToggle" type="button">Colors: Standard</button><button id="fxMenu" type="button" class="menuRow">Center &amp; HUD <b>›</b></button></div>
+<div id="fxSettings" class="hide"><button id="hudToggle" type="button">HUD: Follow phone</button><button id="effectToggle" type="button">Effect: Follow phone</button><button id="sourceToggle" type="button">Fill: Follow phone</button><button id="innerRingToggle" type="button">Inner ring: Follow phone</button><button id="outerRingToggle" type="button">Outer ring: Follow phone</button><button id="fxBack" type="button">Back</button></div>
+<div id="connectionSettings" class="hide"><button id="liveToggle" type="button">Control: Shared / mirror</button><button id="retrySync" type="button">Refresh connection</button><button id="loadPending" type="button" class="hide">Load waiting local plan</button></div>
+<div id="planRows" class="hide"></div><button id="accept">OK</button></div><button id="cancel">Done</button></section>
 </main><script>
 /* Generated from TimeSlice src/lib/session.ts and src/domain/sessionRun.ts; only compatibility syntax adapted. */
 (function(root){
@@ -787,13 +849,64 @@ function renderCloud(){
    $("next").textContent="Plan left "+format(left*1000)+(nextActivity?" · Next: "+nextActivity.name:"");$("next").title=cloudChecklistStatus;
   }
 }
-function render(){if(cloudActive()){renderCloud();return;}if(!ignoreLive&&liveFrame){renderLive();return;}renderLocal();}
+function render(){if(cloudActive())renderCloud();else if(!ignoreLive&&liveFrame)renderLive();else renderLocal();if(mode==="plan")updatePlanMenu();}
 function renderLocal(){$("restart").textContent="↺";$("restart").setAttribute("aria-label","Restart session");var t=now();reconcile(t);var a=state.activities[state.index],r=remaining(t),p=state.complete?0:isOriginal(state)?(a.countUp?Math.min(1,Math.max(0,r/1800000)):Math.max(0,Math.min(1,r/Math.max(1000,a.plannedSeconds*1000)))):r/(a.minutes*60000);$("sessionTitle").textContent=state.complete?state.title:state.title+" · "+(state.index+1)+"/"+state.activities.length;$("activity").textContent=state.complete?"Session complete":a.name;$("time").textContent=format(r);$("time").style.fontSize=r>=100*60000?"45px":"57px";$("currentRing").setAttribute("stroke",a.color);$("currentRing").setAttribute("stroke-dasharray",CIRC);var ringFraction=isOriginal(state)&&!a.countUp&&state.options.progressType==="fill"&&!state.complete?1-p:p;$("currentRing").setAttribute("stroke-dashoffset",CIRC*(1-ringFraction));$("currentRing").style.visibility=ringFraction===0||(isOriginal(state)&&a.countUp)?"hidden":"visible";$("next").textContent=state.complete?(isOriginal(state)?(state.resultSent?"Result returned to PC":"Result saved · sync when online"):"All activities finished"):isOriginal(state)?"Vault · "+Math.floor(state.vaultSeconds/60)+"m "+(state.vaultSeconds%60)+"s"+(a.countUp?" · Count up":r<0?" · Overtime":""):state.index+1<state.activities.length?"Next · "+state.activities[state.index+1].name:"Final activity";$("toggle").textContent=state.complete?(isOriginal(state)?"Done":"Restart"):state.running?"Pause":isOriginal(state)?(state.started?"Resume":"Start"):r===a.minutes*60000?"Start":"Resume";$("skip").disabled=state.complete||(isOriginal(state)&&!window.TimeSliceEngine);$("restart").disabled=isOriginal(state);$("toggle").disabled=isOriginal(state)&&(state.complete||!window.TimeSliceEngine);if(prevList!==state.activities.map(function(a){return a.id||a.name;}).join("|"))buildSegments();segments.forEach(function(s,i){var item=state.activities[i],frac=isOriginal(state)?(state.complete||item.isCompleted||item.ownTimerCompleted?0:item.countUp?1:Math.max(0,Math.min(1,item.timeRemaining/Math.max(1,item.plannedSeconds)))):state.complete||i<state.index?0:i===state.index?p:1;s.fill.style.visibility=frac<=0?"hidden":"visible";if(frac>0)s.fill.setAttribute("d",arc(180,180,151,s.end-(s.end-s.start)*frac,s.end));});updatePair();mainVisual();}
 function reset(){if(isOriginal(state))return;state.index=0;state.running=false;state.complete=false;state.endAt=0;state.remaining=state.activities[0].minutes*60000;persist();render();}
-function show(m){mode=m;$("sheet").className=m==="settings"?"open settings":m==="fx"?"open fxSettings":"open";$("displaySettings").className=m==="settings"?"":"hide";$("fxSettings").className=m==="fx"?"":"hide";if(m==="fx"){fxLabels();$("sheetTitle").textContent="Center & HUD";$("sheetText").textContent="Tap center to reveal hidden controls."; $("pairCode").className="hide";$("accept").className="hide";return;}if(m==="settings"){settingsLabels();$("sheetTitle").textContent="Display · v18";$("sheetText").textContent=liveFrame?"Live timer from TimeSlice":ignoreLive?"Standalone timer":liveError||"Waiting for live TimeSlice";$("pairCode").className="hide";$("accept").className=pending&&!liveFrame?"":"hide";$("accept").textContent="Load local plan";return;}$("pairCode").className="hide";$("accept").className=m==="connection"?"hide":"";$("sheetTitle").textContent=m==="connection"?"Watch connection":m==="new"?"New session received":"Restart session?";$("sheetText").textContent=m==="connection"?(!key?"Open Flow Checklist once using your existing list connection.":"Connected through Flow Checklist. Send a session from TimeSlice. "+lastStatus):m==="new"?"Load "+pending.session.title+"? Replaces current progress.":"Current progress will be reset.";$("pairCode").textContent="";$("accept").textContent=m==="new"?"Load":"Restart";}
+var planMenuSignature="",planMenuTimes=[];
+function menuPlanSnapshot(){
+  if(cloudActive()){var c=cloudView();return c?{items:c.activities,index:c.index,ready:c.status!=="finished"&&!cloudWriting&&Date.now()-cloudSeenAt<15000}:null;}
+  if(!ignoreLive&&liveFrame){var l=liveFrame.options.live;return {items:liveFrame.activities,index:l.currentIndex,ready:l.active&&Date.now()-liveSeenAt<10000,live:true};}
+  return {items:state.activities,index:state.index,ready:isOriginal(state)&&!state.complete,legacy:!isOriginal(state)};
+}
+function updatePlanMenu(){
+  if(mode!=="plan")return;
+  var snap=menuPlanSnapshot();if(!snap)return;
+  var group=$("planRows"),attrs=snap.items.map(function(a,i){return [a.id,a.name,a.color,!!a.isCompleted,!!a.ownTimerCompleted,!!a.manualOnly,i===snap.index,snap.ready];}),sig=JSON.stringify(attrs);
+  if(sig!==planMenuSignature){
+    planMenuSignature=sig;planMenuTimes=[];
+    while(group.firstChild)group.removeChild(group.firstChild);
+    snap.items.forEach(function(a,i){
+      var b=document.createElement("button"),dot=document.createElement("span"),name=document.createElement("span"),time=document.createElement("span"),ended=!!a.isCompleted||!!a.ownTimerCompleted||snap.legacy&&(state.complete||i<snap.index);
+      b.type="button";b.className="planRow"+(i===snap.index?" current":"")+(ended?" ended":"");
+      b.disabled=!snap.ready||i===snap.index||ended||!!a.manualOnly||!a.id;
+      dot.className="planDot";dot.style.backgroundColor=a.color;
+      name.className="planName";name.textContent=a.name;
+      time.className="planTime";
+      b.appendChild(dot);b.appendChild(name);b.appendChild(time);group.appendChild(b);planMenuTimes.push(time);
+      b.onclick=function(){if(!b.disabled){watchSelectActivity(a.id);close();}};
+    });
+  }
+  snap.items.forEach(function(a,i){var r=snap.legacy?(i===snap.index?remaining(now()):a.minutes*60000):(snap.live&&i===snap.index?clockValue(Date.now())*1000:Math.max(0,Number(a.timeRemaining)||0)*1000);var ended=!!a.isCompleted||!!a.ownTimerCompleted||snap.legacy&&(state.complete||i<snap.index);var value=ended?"Ended":format(r);if(planMenuTimes[i]&&planMenuTimes[i].textContent!==value)planMenuTimes[i].textContent=value;});
+}
+function canLoadPending(){return !!pending&&!liveFrame&&!cloudActive();}
+function show(m){
+  mode=m;if(m==="new"&&!canLoadPending())mode=m="connection";
+  var sheet=$("sheet");sheet.className="open "+m;
+  ["menuItems","displaySettings","fxSettings","connectionSettings","planRows"].forEach(function(id){$(id).className="hide";});
+  $("accept").className="hide";$("pairCode").className="hide";$("sheetText").textContent="";
+  $("cancel").textContent=m==="menu"?"Done":m==="restart"?"Cancel":"‹ Back";
+  $("sheetScroll").scrollTop=0;
+  if(m==="menu"){
+    $("sheetTitle").textContent="TimeSlice";$("menuItems").className="";
+    $("connectionSummary").textContent=cloudActive()?"Shared session":ignoreLive?"Local timer":key?"Phone / watch":"Not connected";
+  }else if(m==="plan"){
+    $("sheetTitle").textContent="Activities";$("sheetText").textContent="Tap an available slice to switch."; $("planRows").className="";planMenuSignature="";updatePlanMenu();
+  }else if(m==="settings"){
+    settingsLabels();$("sheetTitle").textContent="Appearance";$("displaySettings").className="";
+  }else if(m==="fx"){
+    fxLabels();$("sheetTitle").textContent="Center & HUD";$("fxSettings").className="";
+    $("sheetText").textContent="Tap the timer center to reveal a hidden HUD.";
+  }else if(m==="connection"){
+    settingsLabels();$("sheetTitle").textContent="Connection";$("connectionSettings").className="";$("loadPending").className=canLoadPending()?"":"hide"; $("sheetText").textContent=cloudActive()?"Shared clock · "+(Date.now()-cloudSeenAt<15000?"connected":"offline"):!key?"Open your paired Flow Checklist first.":ignoreLive?"Watch-local control":liveFrame?"Phone live mirror":connected?"Connected · waiting for a plan":"Waiting for TimeSlice";
+  }else{
+    $("sheetTitle").textContent=m==="new"?"Load new plan?":"Restart session?";
+    $("sheetText").textContent=m==="new"?"Load "+pending.session.title+"? Replaces current progress.":"Current progress will be reset.";
+    $("accept").className="";$("accept").textContent=m==="new"?"Load local plan":"Restart";
+  }
+}
 function close(){mode="";$("sheet").className="";}
 function loadRemote(r){if(!queueResult()){lastStatus="Cannot save prior result";return;}if(isOriginal(r.session)){if(!window.TimeSliceEngine||!originalValid(r.session)){lastStatus=!window.TimeSliceEngine?"Timer engine unsupported":"Invalid TimeSlice plan";connected=false;return;}state=originalState(r);state.channel=key;if(persist()){pending=null;ackRevision=r.revision;}render();return;}state={title:r.session.title.trim(),activities:r.session.activities,index:0,remaining:r.session.activities[0].minutes*60000,endAt:0,running:false,complete:false,revision:r.revision,channel:key};if(persist()){pending=null;ackRevision=r.revision;}render();}
-function sync(){if(busy||document.hidden)return;refreshSharedKey();if(cloudActive()||!ignoreLive&&liveFrame)return;if(!key){updatePair();return;}flushResults();busy=true;var requestedKey=key;tsCall("get",{p_key:key},function(err,r){busy=false;if(requestedKey!==key)return;connected=!err;lastStatus=err||"Connected.";if(!err&&r){paired=r.revision>0;if(typeof r.revision==="number"&&r.revision>state.revision&&!tsValidSession(r.session)){lastStatus="Invalid session received";connected=false;}if(typeof r.revision==="number"&&r.revision>state.revision&&tsValidSession(r.session)){if(isOriginal(r.session)&&state.handoffId===r.session.handoffId){state.revision=r.revision;state.channel=key;persist();}else{reconcile(now());var untouched=isOriginal(state)?!state.started:state.index===0&&!state.running&&!state.complete&&state.remaining===state.activities[0].minutes*60000;if(untouched||state.complete){loadRemote(r);}else{pending=r;}}}if(r.received_revision<state.revision)ackRevision=state.revision;if(ackRevision&&r.revision>=ackRevision){var v=ackRevision;tsCall("ack",{p_key:key,p_revision:v},function(e){if(!e&&ackRevision===v)ackRevision=0;});}}if(mode==="connection")$("sheetText").textContent=(key?"Checklist connection. ":"Open your paired Checklist first. ")+(isOriginal(state)&&state.channel===key?"Session received. ":"Waiting for a session from the main TimeSlice app. ")+lastStatus;updatePair();});}
+function sync(){if(busy||document.hidden)return;refreshSharedKey();if(cloudActive()||!ignoreLive&&liveFrame)return;if(!key){updatePair();return;}flushResults();busy=true;var requestedKey=key;tsCall("get",{p_key:key},function(err,r){busy=false;if(requestedKey!==key)return;connected=!err;lastStatus=err||"Connected.";if(!err&&r){paired=r.revision>0;if(typeof r.revision==="number"&&r.revision>state.revision&&!tsValidSession(r.session)){lastStatus="Invalid session received";connected=false;}if(typeof r.revision==="number"&&r.revision>state.revision&&tsValidSession(r.session)){if(isOriginal(r.session)&&state.handoffId===r.session.handoffId){state.revision=r.revision;state.channel=key;persist();}else{reconcile(now());var untouched=isOriginal(state)?!state.started:state.index===0&&!state.running&&!state.complete&&state.remaining===state.activities[0].minutes*60000;if(untouched||state.complete){loadRemote(r);}else{pending=r;}}}if(r.received_revision<state.revision)ackRevision=state.revision;if(ackRevision&&r.revision>=ackRevision){var v=ackRevision;tsCall("ack",{p_key:key,p_revision:v},function(e){if(!e&&ackRevision===v)ackRevision=0;});}}if(mode==="connection"&&!cloudActive()&&!liveFrame){$("sheetText").textContent=!key?"Open your paired Flow Checklist first.":(connected?"Connected. ":"Waiting for TimeSlice. ")+lastStatus;$("loadPending").className=canLoadPending()?"":"hide";}updatePair();});}
 $("stage").addEventListener("click",function(event){
   if(mode)return;
   var target=event.target;while(target&&target!==$("stage")){if(target.tagName&&target.tagName.toLowerCase()==="button")return;target=target.parentNode;}
@@ -804,9 +917,14 @@ $("stage").addEventListener("click",function(event){
 $("toggle").onclick=function(){if(cloudActive()){var c=cloudView();cloudCommand(c.status==="paused"?"resume":"pause");return;}if(!ignoreLive&&liveFrame){var l=liveFrame.options.live;liveCommand(!l.active?"start":l.paused?"resume":"pause");return;}var t=now();reconcile(t);if(isOriginal(state)){if(state.complete||!window.TimeSliceEngine)return;if(state.running){state.running=false;state.anchor=0;}else{state.started=true;state.running=true;state.anchor=t;}persist();render();return;}if(state.complete){reset();return;}if(state.running){state.remaining=remaining(t);state.running=false;state.endAt=0;}else{state.running=true;state.endAt=t+state.remaining;}persist();render();};
 $("skip").onclick=function(){if(cloudActive()){var c=cloudView();cloudCommand("complete",c.activities[c.index].id);return;}if(!ignoreLive&&liveFrame){liveCommand("complete");return;}var t=now();if(isOriginal(state)){state.started=true;completeOriginal(t);render();return;}if(!reconcile(t)){advance(t);persist();flash();}render();};
 $("restart").onclick=function(){if(cloudActive()){var c=cloudView();for(var i=1;i<c.activities.length;i++){var a=c.activities[(c.index+i)%c.activities.length];if(!a.isCompleted&&!a.ownTimerCompleted&&!a.manualOnly){cloudCommand("select",a.id);return;}}return;}if(!ignoreLive&&liveFrame)return;if(!isOriginal(state))show("restart");};
-$("pairBtn").onclick=function(){refreshSharedKey();if(pending&&!liveFrame&&ignoreLive)show("new");else show("settings");sync();syncLive();};
+$("pairBtn").onclick=function(){refreshSharedKey();show("menu");syncCloud();sync();syncLive();};
 $("themeToggle").onclick=function(){watchTheme=watchTheme==="light"?"dark":"light";tsWrite("timeslice-watch-theme",watchTheme);applyTheme();settingsLabels();render();};$("vividToggle").onclick=function(){watchVivid=!watchVivid;tsWrite("timeslice-watch-vivid",watchVivid);lastGeometry="";settingsLabels();render();};$("liveToggle").onclick=function(){ignoreLive=!ignoreLive;tsWrite("timeslice-watch-local-only",ignoreLive);liveFrame=null;liveClock=null;liveRevision=0;liveCommandId="";settingsLabels();render();if(!ignoreLive){syncCloud();syncLive();}};
 function cycleSetting(current,values){var i=values.indexOf(current);return values[(i+1)%values.length];}
+$("planMenu").onclick=function(){show("plan");};
+$("appearanceMenu").onclick=function(){show("settings");};
+$("connectionMenu").onclick=function(){show("connection");};
+$("retrySync").onclick=function(){refreshSharedKey();syncCloud();sync();syncLive();show("connection");};
+$("loadPending").onclick=function(){if(canLoadPending())show("new");};
 $("fxMenu").onclick=function(){show("fx");};
 $("fxBack").onclick=function(){show("settings");};
 $("hudToggle").onclick=function(){watchHUD=cycleSetting(watchHUD,["phone","hide","show"]);tsWrite("timeslice-watch-hud",watchHUD);hudRevealUntil=0;fxLabels();render();};
@@ -814,8 +932,8 @@ $("effectToggle").onclick=function(){watchEffect=cycleSetting(watchEffect,["phon
 $("sourceToggle").onclick=function(){watchSource=cycleSetting(watchSource,["phone","activity","session","seconds"]);tsWrite("timeslice-watch-center-source",watchSource);fxLastLevel=-1;fxLabels();render();};
 $("innerRingToggle").onclick=function(){watchInner=cycleSetting(watchInner,["phone","hide","show"]);tsWrite("timeslice-watch-inner-ring",watchInner);fxLabels();render();};
 $("outerRingToggle").onclick=function(){watchOuter=cycleSetting(watchOuter,["phone","hide","show"]);tsWrite("timeslice-watch-outer-ring",watchOuter);fxLabels();render();};
-$("cancel").onclick=close;
-$("accept").onclick=function(){if((mode==="new"||mode==="settings")&&pending&&!liveFrame){ignoreLive=true;tsWrite("timeslice-watch-local-only",true);loadRemote(pending);sync();}else if(mode==="restart")reset();close();};
+$("cancel").onclick=function(){if(mode==="fx")show("settings");else if(mode==="new")show("connection");else if(mode==="settings"||mode==="connection"||mode==="plan")show("menu");else close();};
+$("accept").onclick=function(){if(mode==="new"&&canLoadPending()){ignoreLive=true;tsWrite("timeslice-watch-local-only",true);loadRemote(pending);sync();}else if(mode==="restart")reset();close();};
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();syncCloud();sync();syncLive();}});window.addEventListener("pageshow",function(){fit();render();syncCloud();sync();syncLive();});window.addEventListener("online",function(){syncCloud();sync();syncLive();});setInterval(render,250);setInterval(sync,5000);setInterval(syncLive,1200);setInterval(syncCloud,1800);setInterval(syncDisplay,2400);window.addEventListener("online",syncDisplay);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncDisplay();});render();syncCloud();sync();syncLive();syncDisplay();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(function(){});
 })();
