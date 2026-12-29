@@ -9,7 +9,7 @@ body.pc #toolbar{position:absolute;display:flex;align-items:center;justify-conte
 <script>
 (function(){
 "use strict";
-var APPS={flow:{watch:"../",pc:"../",name:"Flow Timer"},timeslice:{watch:"../timeslice/?v=18",pc:"../timeslice/editor.html",name:"TimeSlice"},checklist:{watch:"../checklist.html?watch=1&v=72",pc:"../checklist.html?phone=1&v=72",name:"Checklist"},walk:{watch:"../walk/?watch=1",pc:"../walk/",name:"Back Home"}}, KEY="watch-app-launcher-v1";
+var APPS={flow:{watch:"../",pc:"../",name:"Flow Timer"},timeslice:{watch:"../timeslice/?v=19",pc:"../timeslice/editor.html?v=19",name:"TimeSlice"},checklist:{watch:"../checklist.html?watch=1&v=73",pc:"../checklist.html?phone=1&v=73",name:"Checklist"},walk:{watch:"../walk/?watch=1",pc:"../walk/",name:"Back Home"}}, KEY="watch-app-launcher-v1";
 function $(id){return document.getElementById(id);}
 function allowed(id){return typeof id==="string"&&Object.prototype.hasOwnProperty.call(APPS,id);}
 function deviceMode(){var ua=navigator.userAgent||"";return /Tizen|SM-R[0-9]/i.test(ua)||(!/Android|iPhone/i.test(ua)&&Math.max(window.innerWidth,window.innerHeight)<=420)?"watch":"pc";}
@@ -30,7 +30,7 @@ function switchMode(){state.mode=state.mode==="watch"?"pc":"watch";clearTimeout(
 Object.keys(APPS).forEach(function(id){$(id).onclick=function(){select(id);};});
 $("walk").onclick=function(){if(state.mode==="pc")window.location.href="../walk/";else select("walk");};
 $("menu").onclick=$("desktopMenu").onclick=function(){menu(true);};$("mode").onclick=$("desktopMode").onclick=switchMode;
-$("return").onclick=function(){if(state.selected[state.mode])select(state.selected[state.mode]);};$("reloadApp").onclick=function(){var id=state.selected[state.mode];if(!id)return;var key=frameKey(id);if(frames[key]){frames[key].parentNode.removeChild(frames[key]);delete frames[key];}select(id);};window.addEventListener("message",function(e){var f=frames[frameKey("checklist")];if(e.origin===location.origin&&f&&e.source===f.contentWindow&&state.selected[state.mode]==="checklist"&&e.data&&e.data.type==="checklist-flow"){$("menu").style.visibility=e.data.open?"hidden":"visible";}});
+$("return").onclick=function(){if(state.selected[state.mode])select(state.selected[state.mode]);};$("reloadApp").onclick=function(){var id=state.selected[state.mode];if(!id)return;var key=frameKey(id);if(frames[key]){frames[key].parentNode.removeChild(frames[key]);delete frames[key];}select(id);};window.addEventListener("message",function(e){var f=frames[frameKey("checklist")];if(e.origin===location.origin&&f&&e.source===f.contentWindow&&state.selected[state.mode]==="checklist"&&e.data){if(e.data.type==="checklist-flow")$("menu").style.visibility=e.data.open?"hidden":"visible";else if(e.data.type==="checklist-timeslice")select("timeslice");}});
 document.addEventListener("visibilitychange",function(){if(!document.hidden){clearTimeout(scheduled);poll();}});
 window.addEventListener("online",function(){clearTimeout(scheduled);poll();});
 window.addEventListener("pageshow",function(){clearTimeout(scheduled);poll();});
