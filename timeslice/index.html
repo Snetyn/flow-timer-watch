@@ -75,7 +75,7 @@
 #sheet #sheetScroll button,#sheet #displaySettings button,#sheet #fxSettings button{width:100%;margin:3px 0;padding:8px 11px;text-align:left;min-height:44px;border-radius:13px;background:#263a50;border:1px solid #38536c;font-size:13px;line-height:1.2;color:#edf6ff;font-weight:600;white-space:normal}
 #sheet #sheetScroll button:active{background:#3d566e}
 #sheet #sheetScroll button:disabled{opacity:.48;cursor:default}
-#sheet #displaySettings,#sheet #fxSettings,#sheet #menuItems,#sheet #connectionSettings{margin:0}
+#sheet #displaySettings,#sheet #fxSettings,#sheet #menuItems,#sheet #connectionSettings{margin:0}.syncSummary{padding:9px 10px 12px;color:var(--muted,#adbfca);font-size:clamp(11px,3.8vmin,16px);text-align:center;line-height:1.35}
 #sheet #sheetScroll #accept{background:#a6e8ed;color:#0c2630;text-align:center;border-color:#a6e8ed}
 #sheet #cancel,#sheet.settings #cancel,#sheet.fxSettings #cancel{flex:none;align-self:center;min-height:38px;width:130px;margin:6px 0 0;padding:6px 10px;font-size:13px;font-weight:700;border-radius:21px;background:#a6e8ed;color:#0c2630}
 #sheet .menuRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -119,7 +119,7 @@
 </div>
 <div id="displaySettings" class="hide"><button id="themeToggle" type="button">Background: Dark</button><button id="vividToggle" type="button">Colors: Standard</button><button id="fxMenu" type="button" class="menuRow">Center &amp; HUD <b>›</b></button></div>
 <div id="fxSettings" class="hide"><button id="hudToggle" type="button">HUD: Follow phone</button><button id="effectToggle" type="button">Effect: Follow phone</button><button id="sourceToggle" type="button">Fill: Follow phone</button><button id="innerRingToggle" type="button">Inner ring: Follow phone</button><button id="outerRingToggle" type="button">Outer ring: Follow phone</button><button id="fxBack" type="button">Back</button></div>
-<div id="connectionSettings" class="hide"><button id="liveToggle" type="button">Control: Shared / mirror</button><button id="retrySync" type="button">Refresh connection</button><button id="loadPending" type="button" class="hide">Load waiting local plan</button></div>
+<div id="connectionSettings" class="hide"><button id="liveToggle" type="button">Control: Shared / mirror</button><button id="retrySync" type="button">Refresh connection</button><div id="sharedHistoryStatus" class="syncSummary" aria-live="polite">Link Flow for shared history</div><button id="loadPending" type="button" class="hide">Load waiting local plan</button></div>
 <div id="planRows" class="hide"></div><button id="accept">OK</button></div><button id="cancel">Done</button></section>
 </main><script>
 /* Generated from TimeSlice src/lib/session.ts and src/domain/sessionRun.ts; only compatibility syntax adapted. */
@@ -537,7 +537,9 @@ function withExplicitChecklistCompletion(raw,next,action,id,engine,t) {
   if(!linked||!after||!after.isCompleted)return next;
   var ids=checklistPending(next);
   if(ids.indexOf(linked)===-1)ids.push(linked);
-  return Object.assign({},next,{checklistPending:ids});
+  var completed=Array.isArray(next.historyCompletions)?next.historyCompletions.slice():[];
+  if(!completed.some(function(e){return e.taskId===linked&&e.activityId===id;}))completed.push({taskId:linked,activityId:id,at:Math.round(t)});
+  return Object.assign({},next,{checklistPending:ids,historyCompletions:completed});
 }
 // Incoming checks are applied only to the current linked activity. A task whose
 // allocation merely expired is NOT marked done by the clock.
@@ -606,7 +608,7 @@ function popColor(c){if(!watchVivid||!/^#[a-f0-9]{6}$/i.test(c))return c;var num
 var watchHUD=tsRead("timeslice-watch-hud","phone"),watchEffect=tsRead("timeslice-watch-center-effect","phone"),watchSource=tsRead("timeslice-watch-center-source","phone"),watchInner=tsRead("timeslice-watch-inner-ring","phone"),watchOuter=tsRead("timeslice-watch-outer-ring","phone"),hudRevealUntil=0,fxLastLevel=-1,fxLastId="",fxLastRadius=-1,fxLastMode="",hudHitRadius=124;
 var watchVisualOverrides=tsRead("timeslice-watch-visual-overrides-v1",{}),displayBusy=false;
 function fxLabels(){var names={phone:"Follow phone",hide:"Hidden",show:"Visible",none:"Off",expand:"Expanding circle",rise:"Bottom-up fill",liquid:"Liquid",pulse:"Pulse",drops:"Drops",activity:"Activity",session:"Session",seconds:"60 seconds"};$("hudToggle").textContent="HUD: "+(names[watchHUD]||"Follow phone");$("effectToggle").textContent="Effect: "+(names[watchEffect]||"Follow phone");$("sourceToggle").textContent="Fill: "+(names[watchSource]||"Follow phone");$("innerRingToggle").textContent="Inner ring: "+(names[watchInner]||"Follow phone");$("outerRingToggle").textContent="Outer ring: "+(names[watchOuter]||"Follow phone");}
-function settingsLabels(){$("themeToggle").textContent="Background: "+(watchTheme==="light"?"White":"Dark");$("vividToggle").textContent="Colors: "+(watchVivid?"Vivid":"Standard");$("liveToggle").textContent=ignoreLive?"Control: Local":"Control: Shared / mirror";}
+function settingsLabels(){var info=$("sharedHistoryStatus");if(info)info.textContent=historyKey===key&&historyKey?historyStatus+(historyStars===null?"":" · "+historyStars+" Flow ★ today"):"Link Flow for shared history";$("themeToggle").textContent="Background: "+(watchTheme==="light"?"White":"Dark");$("vividToggle").textContent="Colors: "+(watchVivid?"Vivid":"Standard");$("liveToggle").textContent=ignoreLive?"Control: Local":"Control: Shared / mirror";}
 // Keep the watch countdown continuous between network snapshots. The phone still owns the timer.
 var liveClock=null;
 function clockValue(t){
@@ -780,7 +782,7 @@ var inner=active.countUp||!active.plannedSeconds?0:clamp01((active.plannedSecond
 if(showInner)mainCircle(g,IR,IW,circleShade(popColor(active.color)),inner,-90,1,true);
 }
 var cloudRemote=null,cloudLocalAt=0,cloudSeenAt=0,cloudBusy=false,cloudWriting=false,cloudRetryAt=0,cloudMessage="";
-var cloudCacheReady=true,cloudChecklistBusy=false,cloudChecklistAt=0,cloudChecklistStatus="";
+var cloudCacheReady=true,cloudChecklistBusy=false,cloudChecklistAt=0,cloudChecklistStatus="",historyRevision=-1,historyKey="",historyBusy=false,historyAt=0,historyStatus="History waiting",historyRewardAt=0,historyStars=null;
 function restoreCloudCache(){
   cloudRemote=null;cloudLocalAt=0;cloudSeenAt=0;cloudChecklistAt=0;cloudChecklistStatus="";
   if(!key)return;var cached=tsRead("timeslice-cloud-cache-v1:"+key,null);
@@ -818,6 +820,24 @@ function syncCloudChecklist(r,k){
 }
 restoreCloudCache();
 
+function historyLinkRpc(name,token,data,callback){
+ var x=new XMLHttpRequest(),done=false;function finish(err,r){if(done)return;done=true;callback(err,r);}
+ try{x.open("POST",TS_API+name,true);x.timeout=10000;x.setRequestHeader("apikey",TS_PUBLIC);x.setRequestHeader("Content-Type","application/json");x.onload=function(){if(x.status<200||x.status>=300){finish("Offline");return;}try{finish(null,JSON.parse(x.responseText));}catch(e){finish("Offline");}};x.onerror=x.ontimeout=function(){finish("Offline");};x.send(JSON.stringify(Object.assign({p_token:token},data)));}catch(e){finish("Offline");}
+}
+function historyLinkSync(r,k){
+ var token=linkedChecklistToken();if(!token||sharedChecklistKey(token)!==k||document.hidden)return;
+ if(historyKey!==k){historyKey=k;historyRevision=-1;historyRewardAt=0;historyAt=0;historyStars=null;historyStatus="History waiting";}
+ if(r&&r.frame&&Number(r.revision)!==historyRevision&&!historyBusy&&Date.now()-historyAt>2000){
+  historyBusy=true;historyAt=Date.now();var rev=Number(r.revision);
+  historyLinkRpc("flow_history_sync",token,{p_events:[]},function(err,reply){historyBusy=false;if(key!==k)return;if(!err&&reply&&Array.isArray(reply.events)){historyRevision=rev;historyStatus="History synced";}else historyStatus="History waiting · retry";settingsLabels();});
+ }
+ if(Date.now()-historyRewardAt>20000){historyRewardAt=Date.now();historyLinkRpc("flow_reward_sync",token,{p_events:[]},function(err,r){if(key===k&&!err&&r){historyStars=Number(r.momentum_today)||0;settingsLabels();}});}
+}
+function checkpointCloudFinished(r,k){
+ if(!r||!r.frame||r.frame.status!=="running"||cloudWriting)return false;
+ var final=window.TimeSliceCloud.project(r.frame,Number(r.server_ms));if(final.status!=="finished")return false;
+ cloudWriting=true;tsCall("cloud_cas",{p_key:k,p_expected_revision:r.revision,p_frame:final},function(err,reply){cloudWriting=false;if(key!==k||err||!reply)return;applyCloud(reply);historyLinkSync(reply,k);syncCloudChecklist(reply,k);});return true;
+}
 function cloudActive(){return !ignoreLive&&cloudRemote&&cloudRemote.frame&&cloudRemote.frame.status!=="archived"&&window.TimeSliceCloud;}
 function cloudView(){if(!cloudActive())return null;return window.TimeSliceCloud.project(cloudRemote.frame,Number(cloudRemote.server_ms)+Math.max(0,Date.now()-cloudLocalAt));}
 function applyCloud(r){if(!r||!isFinite(r.revision)||!isFinite(r.server_ms))return;if(cloudRemote&&(Number(r.revision)<Number(cloudRemote.revision)||Number(r.revision)===Number(cloudRemote.revision)&&Number(r.server_ms)<Number(cloudRemote.server_ms)))return;
@@ -834,11 +854,11 @@ function ticktickCloudPoll(){
  function done(){if(ttPollOwner!==t)return;ttPollBusy=false;try{var r=JSON.parse(x.responseText);if(r.status==="not_configured"||r.status==="unauthorized")ttPollAt=Date.now()+275000;}catch(e){}}
  try{x.open("POST",TS_API.replace(/rest\/v1\/rpc\/$/,"functions/v1/flow-ticktick-sync"),true);x.timeout=90000;x.setRequestHeader("apikey",TS_PUBLIC);x.setRequestHeader("Content-Type","application/json");x.onload=x.onerror=x.ontimeout=done;x.send(JSON.stringify({token:t,action:"sync"}));}catch(e){done();}
 }
-function syncCloud(){if(cloudBusy||cloudWriting||document.hidden||ignoreLive||!key||Date.now()<cloudRetryAt)return;ticktickCloudPoll();var k=key;cloudBusy=true;tsCall("cloud_get",{p_key:k},function(e,r){cloudBusy=false;if(key!==k)return;if(e){cloudRetryAt=Date.now()+3500;return;}applyCloud(r);syncCloudChecklist(r,k);});}
+function syncCloud(){if(cloudBusy||cloudWriting||document.hidden||ignoreLive||!key||Date.now()<cloudRetryAt)return;ticktickCloudPoll();var k=key;cloudBusy=true;tsCall("cloud_get",{p_key:k},function(e,r){cloudBusy=false;if(key!==k)return;if(e){cloudRetryAt=Date.now()+3500;return;}applyCloud(r);historyLinkSync(r,k);if(!checkpointCloudFinished(r,k))syncCloudChecklist(r,k);});}
 function cloudCommand(action,id){if(!cloudActive()||cloudWriting||Date.now()-cloudSeenAt>15000){cloudMessage="Reconnect to control";syncCloud();render();return;}cloudWriting=true;cloudMessage="Saving…";render();var expectedId=cloudRemote.frame.id,k=key;
   tsCall("cloud_get",{p_key:k},function(e,r){if(e||key!==k||!r||!r.frame||r.frame.id!==expectedId||r.frame.status==="archived"){cloudWriting=false;cloudMessage="Reconnect / retry";render();return;}
     var next;try{next=window.TimeSliceCloud.command(r.frame,Number(r.server_ms),action,id);next=withExplicitChecklistCompletion(r.frame,next,action,id,window.TimeSliceCloud,Number(r.server_ms));}catch(err){cloudWriting=false;cloudMessage="Action failed";render();return;}
-    tsCall("cloud_cas",{p_key:k,p_expected_revision:r.revision,p_frame:next},function(err,reply){cloudWriting=false;if(key!==k)return;if(err){cloudMessage="Not saved · retry";render();return;}applyCloud(reply);if(!reply.accepted){cloudMessage="Changed on phone · retry";render();}else{cloudChecklistAt=0;syncCloudChecklist(reply,k);}});
+    tsCall("cloud_cas",{p_key:k,p_expected_revision:r.revision,p_frame:next},function(err,reply){cloudWriting=false;if(key!==k)return;if(err){cloudMessage="Not saved · retry";render();return;}applyCloud(reply);if(!reply.accepted){cloudMessage="Changed on phone · retry";render();}else{cloudChecklistAt=0;historyLinkSync(reply,k);syncCloudChecklist(reply,k);}});
   });
 }
 function renderCloud(){
