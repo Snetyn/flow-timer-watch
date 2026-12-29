@@ -825,7 +825,16 @@ function applyCloud(r){if(!r||!isFinite(r.revision)||!isFinite(r.server_ms))retu
   cloudRemote=r;cloudLocalAt=Date.now();cloudSeenAt=cloudLocalAt;cloudMessage="";if(key)tsWrite("timeslice-cloud-cache-v1:"+key,{response:r,localAt:cloudLocalAt});
   if(entering){pauseLocalForLive();liveFrame=null;liveClock=null;}render();
 }
-function syncCloud(){if(cloudBusy||cloudWriting||document.hidden||ignoreLive||!key||Date.now()<cloudRetryAt)return;var k=key;cloudBusy=true;tsCall("cloud_get",{p_key:k},function(e,r){cloudBusy=false;if(key!==k)return;if(e){cloudRetryAt=Date.now()+3500;return;}applyCloud(r);syncCloudChecklist(r,k);});}
+var ttPollAt=0,ttPollOwner="",ttPollBusy=false;
+function ticktickCloudPoll(){
+ var t=linkedChecklistToken();if(!t||sharedChecklistKey(t)!==key||document.hidden)return;
+ if(ttPollOwner!==t){ttPollOwner=t;ttPollAt=0;ttPollBusy=false;}
+ if(ttPollBusy||Date.now()-ttPollAt<25000)return;
+ ttPollBusy=true;ttPollAt=Date.now();var x=new XMLHttpRequest();
+ function done(){if(ttPollOwner!==t)return;ttPollBusy=false;try{var r=JSON.parse(x.responseText);if(r.status==="not_configured"||r.status==="unauthorized")ttPollAt=Date.now()+275000;}catch(e){}}
+ try{x.open("POST",TS_API.replace(/rest\/v1\/rpc\/$/,"functions/v1/flow-ticktick-sync"),true);x.timeout=90000;x.setRequestHeader("apikey",TS_PUBLIC);x.setRequestHeader("Content-Type","application/json");x.onload=x.onerror=x.ontimeout=done;x.send(JSON.stringify({token:t,action:"sync"}));}catch(e){done();}
+}
+function syncCloud(){if(cloudBusy||cloudWriting||document.hidden||ignoreLive||!key||Date.now()<cloudRetryAt)return;ticktickCloudPoll();var k=key;cloudBusy=true;tsCall("cloud_get",{p_key:k},function(e,r){cloudBusy=false;if(key!==k)return;if(e){cloudRetryAt=Date.now()+3500;return;}applyCloud(r);syncCloudChecklist(r,k);});}
 function cloudCommand(action,id){if(!cloudActive()||cloudWriting||Date.now()-cloudSeenAt>15000){cloudMessage="Reconnect to control";syncCloud();render();return;}cloudWriting=true;cloudMessage="Saving…";render();var expectedId=cloudRemote.frame.id,k=key;
   tsCall("cloud_get",{p_key:k},function(e,r){if(e||key!==k||!r||!r.frame||r.frame.id!==expectedId||r.frame.status==="archived"){cloudWriting=false;cloudMessage="Reconnect / retry";render();return;}
     var next;try{next=window.TimeSliceCloud.command(r.frame,Number(r.server_ms),action,id);next=withExplicitChecklistCompletion(r.frame,next,action,id,window.TimeSliceCloud,Number(r.server_ms));}catch(err){cloudWriting=false;cloudMessage="Action failed";render();return;}

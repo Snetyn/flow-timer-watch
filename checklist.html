@@ -1744,6 +1744,8 @@ html.phone-mode .assistantGPTPlan .assistantActions button,html.phone-mode .assi
 html.phone-mode .assistantGPTPlan .assistantGPTOpen{background:var(--mobile-card);color:var(--mobile-ink);border:1px solid var(--mobile-border)}
 html.phone-mode .assistantGPTFeedback{margin-top:7px;min-height:16px;line-height:1.35;color:var(--mobile-muted);font-size:13px}
 html.phone-mode #phoneAssistant .assistantGPTFallback[hidden]{display:none}
+
+html.phone-mode .ticktickSource{display:inline-block;margin-left:8px;font-size:10px;font-weight:650;letter-spacing:.02em;vertical-align:middle;color:var(--mobile-muted);border:1px solid var(--mobile-border);border-radius:8px;padding:2px 5px;line-height:1}
 </style>
 </head>
 <body>
@@ -1759,7 +1761,7 @@ html.phone-mode #phoneAssistant .assistantGPTFallback[hidden]{display:none}
 <div id="watchFocusListHead" class="focusListHead" hidden></div><button id="orgWatchFilter" type="button" aria-label="Folders and tags" hidden>All tasks ▾</button><div id="watchTasks" class="list"></div><section id="watchFocus" class="focusPanel" aria-label="Now" hidden></section>
 <div class="footer" id="watchFooter"><div class="footerActions" id="watchActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 <section id="watchDisplayPanel" role="dialog" aria-modal="true" aria-label="Display settings" hidden>
-<div class="panelSettingsHead"><button id="watchMenuBack" type="button" aria-label="Back to menu">‹</button><strong id="watchMenuTitle">More</strong><select id="watchPanelSelect" hidden aria-label="Settings panel"></select><button id="watchFullscreen" type="button" aria-label="Toggle browser fullscreen">Full screen</button></div><div id="watchSettingsScroll"><div id="watchMore" hidden></div><div id="watchConnection" hidden><button id="watchLatest" type="button" aria-label="Reload latest Flow UI">Reload latest · v74</button><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button></div><div id="watchGeneralTools"><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
+<div class="panelSettingsHead"><button id="watchMenuBack" type="button" aria-label="Back to menu">‹</button><strong id="watchMenuTitle">More</strong><select id="watchPanelSelect" hidden aria-label="Settings panel"></select><button id="watchFullscreen" type="button" aria-label="Toggle browser fullscreen">Full screen</button></div><div id="watchSettingsScroll"><div id="watchMore" hidden></div><div id="watchConnection" hidden><button id="watchLatest" type="button" aria-label="Reload latest Flow UI">Reload latest · v75</button><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button></div><div id="watchGeneralTools"><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
 <div class="displayPresets"><button id="watchMinimal" type="button">List only</button><button id="watchShowAll" type="button">Show all</button></div></div><button id="watchOrganize" type="button" hidden>Organize tasks</button><button id="orgWatchEntry" type="button" hidden>Folders &amp; tags</button>
 <div class="displayOptions" id="watchDisplayOptions"></div></div>
 <button id="closeWatchDisplay" type="button">Done</button>
@@ -1772,7 +1774,7 @@ html.phone-mode #phoneAssistant .assistantGPTFallback[hidden]{display:none}
 <h1>Flow Checklist</h1>
 <p id="phoneIntro">Send a checklist to your watch. Enter one task on each line.</p>
 <div id="compactHeader" class="compact-only"><span role="heading" aria-level="1">Flow</span></div><div id="compactPairSlot"></div><div id="compactProgressSlot"></div><div id="compactActions" class="compact-only"></div>
-<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v74</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><div class="phoneSettingsTitle"><strong>Phone settings</strong><small>These controls affect this phone</small></div><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>Done</button></div><nav id="phoneSettingsTabs" aria-label="Phone settings categories"></nav><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
+<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v75</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><div class="phoneSettingsTitle"><strong>Phone settings</strong><small>These controls affect this phone</small></div><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>Done</button></div><nav id="phoneSettingsTabs" aria-label="Phone settings categories"></nav><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
 <button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">+ Extra done</button><span class="extraCount" id="extraPhoneCount">0 extra</span><span class="extraEffortMeter" id="extraEffortPhone" role="img" aria-label="Estimated extra effort"></span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
@@ -1788,12 +1790,12 @@ html.phone-mode #phoneAssistant .assistantGPTFallback[hidden]{display:none}
 <button id="send" class="primary" type="button">Send to watch</button>
 <button id="load" class="secondary" type="button">Load current checklist</button></div>
 <button id="resetPhone" class="secondary" type="button">Reset all completion</button>
-<div id="phoneResetConfirm" class="resetConfirm" hidden><p>Uncheck every task? Your list will stay.</p><button id="confirmPhoneReset" type="button">Reset all</button><button id="cancelPhoneReset" type="button">Cancel</button></div>
+<div id="phoneResetConfirm" class="resetConfirm" hidden><p>Uncheck local tasks? TickTick completions stay as recorded.</p><button id="confirmPhoneReset" type="button">Reset all</button><button id="cancelPhoneReset" type="button">Cancel</button></div>
 <button id="clearPhone" class="secondary" type="button">Clear all tasks</button>
-<div id="phoneClearConfirm" class="resetConfirm" hidden><p>Delete all tasks from the synced list and the editor? The list name will stay.</p><button id="confirmPhoneClear" type="button">Delete all</button><button id="cancelPhoneClear" type="button">Cancel</button></div>
+<div id="phoneClearConfirm" class="resetConfirm" hidden><p>Clear local tasks from the synced list and editor? TickTick tasks stay.</p><button id="confirmPhoneClear" type="button">Delete all</button><button id="cancelPhoneClear" type="button">Cancel</button></div>
 <div id="phoneStatus" class="status" role="status"></div>
 <a id="watchLink" class="link" hidden>Watch pairing link</a>
-<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><div class="settingHeading">Display settings</div><div class="settingsTargets"><button id="scopePhone" type="button">Phone</button><button id="scopeWatch" type="button">Watch</button><button id="scopeBoth" type="button">Both</button></div><div id="scopeHelp" class="scopeHelp">Edit the phone controls or configure the watch with its live preview.</div><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone appearance<small>Theme and display preferences</small></span><b>›</b></button><button id="compactFlowDisplay" type="button" class="compactSettingRow"><span>Flow timer<small>Session view, rewards and timer controls</small></span><b>›</b></button><div id="compactStudioSlot"></div><div class="settingHeading">Activities</div><button id="goTimeSlicePhone" class="compactSettingRow" type="button"><span>TimeSlice<small>Plan exact task durations</small></span><i>›</i></button><button id="moreDaily" type="button" class="compactSettingRow">Daily routines</button><button id="moreRewards" type="button" class="compactSettingRow">Rewards</button><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div class="settingHeading">Synchronization</div><div id="compactSyncSlot"></div><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v74</p></div></div></section>
+<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><div class="settingHeading">Display settings</div><div class="settingsTargets"><button id="scopePhone" type="button">Phone</button><button id="scopeWatch" type="button">Watch</button><button id="scopeBoth" type="button">Both</button></div><div id="scopeHelp" class="scopeHelp">Edit the phone controls or configure the watch with its live preview.</div><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone appearance<small>Theme and display preferences</small></span><b>›</b></button><button id="compactFlowDisplay" type="button" class="compactSettingRow"><span>Flow timer<small>Session view, rewards and timer controls</small></span><b>›</b></button><div id="compactStudioSlot"></div><div class="settingHeading">Activities</div><button id="goTimeSlicePhone" class="compactSettingRow" type="button"><span>TimeSlice<small>Plan exact task durations</small></span><i>›</i></button><button id="moreDaily" type="button" class="compactSettingRow">Daily routines</button><button id="moreRewards" type="button" class="compactSettingRow">Rewards</button><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div class="settingHeading">Synchronization</div><button id="ticktickSyncPhone" class="compactSettingRow" type="button"><span>TickTick APP LIST<small id="ticktickSyncInfo" role="status">Checking connection…</small></span><b>↻</b></button><div id="compactSyncSlot"></div><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v75</p></div></div></section>
 <section id="compactEditorSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactEditorTitle" hidden><div class="compactSheetBody"><header><h2 id="compactEditorTitle">Edit checklist</h2><button class="compactClose" type="button" aria-label="Close editor">×</button></header><div class="compactSheetContent"><div id="compactEditorSlot"></div><div id="compactEditorFeedback"></div></div></div></section>
 <section id="compactActionsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactActionsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactActionsTitle">List actions</h2><button class="compactClose" type="button" aria-label="Close list actions">×</button></header><div class="compactSheetContent"><button id="orgBulkEdit" class="secondary" type="button">Bulk edit all tasks</button><div id="compactListActionsSlot"></div><div id="compactActionsFeedback"></div><p class="compactHelp">Tap a name to time it, a circle to check it. Drag the handle to reorder; swipe left to delete.</p></div></div></section>
 <section id="orgPhoneSheet" class="compactSheet" role="dialog" aria-modal="true" aria-label="Organize tasks" hidden><div class="compactSheetBody"><header><h2 class="orgTitle">Folders &amp; tags</h2><button class="compactClose orgClose" type="button" aria-label="Close">×</button></header><div class="compactSheetContent"><div class="orgContent"></div><div class="orgStatus" role="status"></div></div></div></section><section id="phoneChecklistFlow" class="checklistFlow" role="dialog" aria-modal="true" aria-label="Flow visual timer. Hold to return." tabindex="0" hidden><div class="flowLiquid"></div><canvas class="flowRewards" aria-hidden="true"></canvas><div class="flowHint">Hold to return</div></section>
@@ -2207,7 +2209,7 @@ function emptyLayout(){return {priorities:{},order:null};}
 function hasLayout(){return !!(layoutPending.order||Object.keys(layoutPending.priorities).length);}
 function deleteKey(){return (phone?"flowChecklistPhoneDeletes:":"flowChecklistWatchDeletes:")+token;}
 function storage(){write("flowChecklistState:"+token,state);write(pendingKey(),pending);write(extraKey(),extraPending);write(layoutKey(),layoutPending);write(deleteKey(),deletePending);}
-function withoutDeleted(list,ids){return list.tasks.filter(function(t){return isExtra(t)||ids.indexOf(t.id)<0;});}
+function withoutDeleted(list,ids){return list.tasks.filter(function(t){return isExtra(t)||isTickTickId(t.id)||ids.indexOf(t.id)<0;});}
 function updateReveal(id){
  swipeId=id||"";
  var rows=$(phone?"phoneTasks":"watchTasks").querySelectorAll("[data-task-id]");
@@ -2223,9 +2225,10 @@ function undoToast(text,action,after){
  activityNoticeTimer=setTimeout(function(){var u=activityUndo;activityUndo=null;el.hidden=true;if(u&&u.after)u.after();},5000);
 }
 function showUndoCompletion(id){if(previewMode)return;var pair=token;undoToast('Completed',function(){var t=getTask(id);if(token===pair&&t&&t.done)toggleTaskCompletion(id,false);});}
-function requestTaskDelete(id){var pair=token;undoToast('Delete in 5s',function(){swipeId='';if(phone)phoneLive();else render();},function(){if(token===pair)deleteTask(id);});}
+function requestTaskDelete(id){if(isTickTickId(id)){updateReveal("");syncStatus("Remove from TickTick APP LIST");return;}var pair=token;undoToast('Delete in 5s',function(){swipeId='';if(phone)phoneLive();else render();},function(){if(token===pair)deleteTask(id);});}
 
 function deleteTask(id){
+ if(isTickTickId(id)){syncStatus("Remove from TickTick APP LIST");return;}
  if(clearing||phoneBusy||!validToken(token))return;
  if(phone&&hasDraft()){status("Send or load your edited list before deleting.");return;}
  if(!state.tasks.some(function(t){return !isExtra(t)&&t.id===id;}))return;
@@ -2239,7 +2242,7 @@ function deleteTask(id){
 }
 function wrapSwipe(row,btn,task){
  var face=document.createElement("div");face.className="taskFace";while(row.firstChild)face.appendChild(row.firstChild);row.appendChild(face);
- var remove=document.createElement("button");remove.type="button";remove.className="taskDelete";remove.textContent="Delete";remove.setAttribute("aria-label","Delete "+task.text);remove.tabIndex=-1;remove.onclick=function(e){e.stopPropagation();if(Date.now()>=swipeSuppressUntil)requestTaskDelete(task.id);};row.appendChild(remove);
+ var remove=document.createElement("button");remove.type="button";remove.className="taskDelete";remove.textContent=isTickTickId(task.id)?"TickTick":"Delete";remove.setAttribute("aria-label",(isTickTickId(task.id)?"Manage in TickTick: ":"Delete ")+task.text);remove.tabIndex=-1;remove.onclick=function(e){e.stopPropagation();if(Date.now()>=swipeSuppressUntil)requestTaskDelete(task.id);};row.appendChild(remove);
  if(swipeId===task.id){row.classList.add("swipeOpen");remove.tabIndex=0;}
  [btn,row.querySelector(".taskTick")].forEach(function(tap){
  if(!tap)return;
@@ -2277,6 +2280,7 @@ function finishSwipe(e,cancel){
 function endSwipe(e){finishSwipe(e,false);}
 function cancelSwipe(e){finishSwipe(e,true);}
 function consumeReveal(){if(Date.now()<swipeSuppressUntil)return true;if(swipeId){updateReveal("");return true;}return false;}
+function isTickTickId(id){return typeof id==="string"&&/^tt_[a-f0-9]{24}(_[0-9]{8})?$/.test(id);}
 function isExtra(t){return typeof t.id==="string"&&t.id.indexOf("e87ac0de")===0&&t.text==="Extra accomplishment";}
 function planned(list){return list.tasks.filter(function(t){return !isExtra(t);});}
 function orderedTasks(list){var tasks=planned(list),open=[],done=[];tasks.forEach(function(task){(task.done?done:open).push(task);});return open.concat(done);}
@@ -2874,7 +2878,7 @@ function tapTrackedTask(id){
 function buildTaskActions(row,task){
  var tick=document.createElement("button"),mark=document.createElement("span"),btn=document.createElement("button"),label=document.createElement("span"),meta=document.createElement("span"),track=document.createElement("span"),bar=document.createElement("i");
  tick.type="button";tick.className="taskTick";tick.setAttribute("aria-label",(task.done?"Uncheck ":"Complete ")+task.text);tick.setAttribute("aria-pressed",task.done?"true":"false");mark.className="mark";mark.textContent=task.done?"✓":"";tick.appendChild(mark);tick.disabled=phone?phoneBusy:clearing;tick.onclick=function(){if(!consumeReveal())toggleTaskCompletion(task.id);};
- btn.type="button";btn.className="taskTimerOpen";btn.title=(shouldTrackTap(task)&&!(taskTimer(task.id,false)||{}).startedAt?"Start tracking ":"Open timer for ")+task.text;btn.setAttribute("aria-label",btn.title);btn.disabled=phone?phoneBusy:clearing;label.className="label";label.textContent=(!phone&&task.priority&&!organizing&&!task.done?"★ ":"");if(task.routine_category||task.routine_icon)label.appendChild(routineIconElement(task.routine_icon,task.routine_category));label.appendChild(document.createTextNode(task.text));
+ btn.type="button";btn.className="taskTimerOpen";btn.title=(shouldTrackTap(task)&&!(taskTimer(task.id,false)||{}).startedAt?"Start tracking ":"Open timer for ")+task.text;btn.setAttribute("aria-label",btn.title);btn.disabled=phone?phoneBusy:clearing;label.className="label";label.textContent=(!phone&&task.priority&&!organizing&&!task.done?"★ ":"");if(task.routine_category||task.routine_icon)label.appendChild(routineIconElement(task.routine_icon,task.routine_category));label.appendChild(document.createTextNode(task.text));if(phone&&isTickTickId(task.id)){var source=document.createElement("span");source.className="ticktickSource";source.textContent="TickTick";label.appendChild(source);}
  meta.className="taskTimeMeta";meta.hidden=true;track.className="taskTimeTrack";track.hidden=true;track.appendChild(bar);
  btn.appendChild(label);btn.appendChild(meta);btn.appendChild(track);btn.onclick=function(){if(!consumeReveal())tapTrackedTask(task.id);};
  row.appendChild(tick);row.appendChild(btn);updateTaskTimeRow(row,Date.now());return btn;
@@ -3602,7 +3606,7 @@ function initAssistant(){
   var planner=document.createElement("section");planner.className="assistantGPTPlan";
   planner.innerHTML='<h3>Plan with ChatGPT</h3><p>Use your TickTick habits and Obsidian context. Review suggestions before sending them to your watch.</p><div class="assistantActions"><button type="button" class="assistantGPTCopy assistantPrimary">Copy planning request</button><a class="assistantGPTOpen" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a></div><textarea class="assistantGPTFallback" aria-label="Planning request" readonly hidden></textarea><div class="assistantGPTFeedback" role="status"></div>';
   ae("assistantNextPanel").appendChild(planner);
-  var prompt="Plan my day using my current TickTick habits and due tasks, and the Habit system.md note in my Obsidian BRAIN vault. Use the existing Flow Assistant and TimeSlice workflow. Ask about available time or energy if necessary. Propose a short action list with sources and rough durations. Do not send anything to Flow, change TickTick, or mark anything complete until I approve. After approval, send only the selected occurrences and preserve active tasks, progress and timers.";
+  var prompt="Plan my day using my current TickTick habits and due tasks, and the Habit system.md note in my Obsidian BRAIN vault. Read my TickTick APP LIST folder (INBOX and DATED). Propose a short action list with sources and rough durations, asking about available time or energy only if needed. Do not change TickTick, move tasks, or mark anything complete until I approve. After approval, use APP LIST as the gateway: INBOX for undated actions, DATED for scheduled or repeating actions. Reuse existing tasks rather than creating duplicates. Preserve active Flow and TimeSlice tasks, progress and timers.";
   var copy=planner.querySelector(".assistantGPTCopy"),fallback=planner.querySelector(".assistantGPTFallback"),feedback=planner.querySelector(".assistantGPTFeedback");
   function manualCopy(){fallback.hidden=false;fallback.value=prompt;fallback.focus();fallback.select();feedback.textContent="Select and copy the request, then open ChatGPT and paste it.";}
   copy.onclick=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(prompt).then(function(){feedback.textContent="Copied. Open ChatGPT and paste the request.";fallback.hidden=true;},manualCopy);}else manualCopy();};
@@ -3647,7 +3651,7 @@ function resetWatch(){
 if(clearing||!(counts().done+counts().extra))return;
 if(!resetArmed){armReset(true);return;}
 armReset(false);
-state.tasks.forEach(function(task){if(task.done){task.done=false;pending[task.id]=false;}});
+state.tasks.forEach(function(task){if(task.done&&!isTickTickId(task.id)){task.done=false;pending[task.id]=false;}});
 storage();render();$("watchTasks").scrollTop=0;status("Reset · saved locally");syncWatch();
 }
 function armClear(armed){
@@ -3659,7 +3663,7 @@ $("clearWatch").className=armed?"clear armed":"clear";
 $("resetWatch").hidden=armed;
 $("clearCheckedWatch").hidden=armed;
 $("syncWatch").textContent=armed||resetArmed?"Cancel":"\u21bb Sync";
-if(armed)status("Delete every task");applyWatchDisplay();
+if(armed)status(state.tasks.some(function(t){return isTickTickId(t.id);})?"Clear local tasks · TickTick stays":"Delete every task");applyWatchDisplay();
 }
 function checkedSnapshot(list){return planned(list).filter(function(t){return t.done;}).map(function(t){return {id:t.id,text:t.text};});}
 function remainingAfterChecked(list,snapshot){return list.tasks.filter(function(t){return isExtra(t)||!t.done||!snapshot.some(function(x){return x.id===t.id&&x.text===t.text;});});}
@@ -3696,10 +3700,10 @@ if(busy){status("Syncing · try again");return;}
 if(!validToken(token)||!configured()){status("Pair first");return;}
 var expected=fingerprint(state);
 armClear(false);clearing=true;busy=true;$("syncWatch").disabled=true;render();status("Clearing…");
-endpoint("flow_checklist_get",{}).then(function(latest){
+flushPending().then(function(){return endpoint("flow_checklist_get",{});}).then(function(latest){
 if(fingerprint(latest)!==expected){state=latest;prunePending(latest);applyPending();throw new Error("List changed · review first");}
-return endpoint("flow_checklist_put",{p_title:latest.title||"Checklist",p_tasks:[]});
-}).then(function(result){state=result;pending={};extraPending={};layoutPending=emptyLayout();deletePending=[];swipeId="";storage();status("List cleared");},function(e){status(e.message==="Offline"?"Connect to clear":e.message);}).then(function(){clearing=false;busy=false;$("syncWatch").disabled=false;render();});
+return endpoint("flow_checklist_put",{p_title:latest.title||"Checklist",p_tasks:latest.tasks.filter(function(t){return isTickTickId(t.id);})});
+}).then(function(result){state=result;pending={};extraPending={};layoutPending=emptyLayout();deletePending=[];swipeId="";storage();status(state.tasks.some(function(t){return isTickTickId(t.id);})?"Local tasks cleared · TickTick kept":"List cleared");},function(e){status(e.message==="Offline"?"Connect to clear":e.message);}).then(function(){clearing=false;busy=false;$("syncWatch").disabled=false;render();});
 }
 function progress(){var n=state.tasks.filter(function(t){return t.done;}).length;return n+"/"+state.tasks.length+" done";}
 function flushExtras(){
@@ -3747,6 +3751,30 @@ var keys=Object.keys(pending),chain=keys.length?endpoint("flow_checklist_get",{}
 keys.forEach(function(id){chain=chain.then(function(){if(!Object.prototype.hasOwnProperty.call(pending,id))return;var sent=pending[id];return endpoint("flow_checklist_toggle",{p_id:id,p_done:sent}).then(function(result){if(pending[id]===sent)delete pending[id];storage();});});});
 return chain;
 }
+var ttSyncOwner="",ttSyncBusy=false,ttSyncAt=0,ttSyncDelay=25000,ttSyncText="Checking connection…";
+function ticktickStatus(message){ttSyncText=message;var info=$("ticktickSyncInfo");if(info)info.textContent=message;}
+function ticktickStatusLabel(result){
+ if(result.status==="not_configured")return "Not connected · authorization needed";
+ if(result.status==="unauthorized")return "Not linked to APP LIST";
+ if(result.status==="error"||result.error)return result.error||"Sync unavailable · try again";
+ var text=result.last_success?"Synced · "+new Date(result.last_success).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Connected · waiting for first sync";
+ if(result.pending)text+=" · "+result.pending+" queued";
+ if(result.review)text+=" · "+result.review+" need review";
+ if(result.overflow)text+=" · "+result.overflow+" beyond list capacity";
+ return text;
+}
+function ticktickPoll(force){
+ if(previewMode||!configured()||!validToken(token)||(!force&&document.hidden))return;
+ if(ttSyncOwner!==token){ttSyncOwner=token;ttSyncBusy=false;ttSyncAt=0;ttSyncDelay=25000;}
+ if(ttSyncBusy||(!force&&Date.now()-ttSyncAt<ttSyncDelay))return;
+ var owner=token,x=new XMLHttpRequest();ttSyncBusy=true;ttSyncAt=Date.now();
+ if(force)ticktickStatus("Syncing APP LIST…");
+ function finish(result){if(owner!==token)return;ttSyncBusy=false;ttSyncDelay=result.status==="not_configured"||result.status==="unauthorized"?300000:25000;ticktickStatus(ticktickStatusLabel(result));if(result.changed)setTimeout(syncWatch,0);}
+ try{x.open("POST",PROJECT_URL.replace(/\/$/,"")+"/functions/v1/flow-ticktick-sync",true);x.timeout=90000;x.setRequestHeader("apikey",PUBLIC_KEY);x.setRequestHeader("Content-Type","application/json");
+ x.onload=function(){try{var r=JSON.parse(x.responseText);finish(r&&r.status?r:{status:"error"});}catch(e){finish({status:"error"});}};
+ x.onerror=x.ontimeout=function(){finish({status:"error",error:"Offline · existing list kept"});};x.send(JSON.stringify({token:owner,action:"sync"}));}
+ catch(e){finish({status:"error"});}
+}
 function syncWatch(){
 if(swipe||drag||busy||assistantBusy||phone&&phoneBusy)return;
 if(!validToken(token)||!configured()){syncStatus(configured()?"Not paired":"Sync setup pending");return;}
@@ -3759,6 +3787,7 @@ if(phone)phoneRender(false);else render();
 if(!resetArmed&&!clearArmed&&!checkedArmed)syncStatus(Object.keys(pending).length||Object.keys(extraPending).length||hasLayout()||deletePending.length?"Syncing…":"Synced");ok=true;
 },function(e){syncStatus(e.message==="Offline"?"Offline · saved":e.message);}).then(function(){
 busy=false;if(phone)updatePhoneControls();
+if(ok)ticktickPoll(false);
 if(ok&&(Object.keys(pending).length||Object.keys(extraPending).length||hasLayout()||deletePending.length))setTimeout(syncWatch,0);
 });
 }
@@ -3796,7 +3825,8 @@ flushPending().then(function(){return endpoint("flow_checklist_get",{});}).then(
 var old=planned(latest),extra=extras(latest);
 if((latest.title||"Checklist")!==baselineTitle||old.map(function(t){return t.text;}).join("\n")!==baselineTasks)throw new Error("The list changed on another device. Reload before saving to avoid overwriting it.");
 if(lines.length+extra.length>50)throw new Error("The list is full. Remove a task or undo an extra first.");
-var tasks=lines.map(function(text){for(var i=0;i<old.length;i++){if(old[i].text===text)return old.splice(i,1)[0];}return {id:newId(),text:text,done:false};});
+var tasks=lines.map(function(text){var idx=old.findIndex(function(t){return isTickTickId(t.id)&&t.text===text;});if(idx<0)idx=old.findIndex(function(t){return t.text===text;});if(idx>=0)return old.splice(idx,1)[0];return {id:newId(),text:text,done:false};});
+if(old.some(function(t){return isTickTickId(t.id);}))throw new Error("Edit or remove TickTick tasks in APP LIST, not here.");
 return endpoint("flow_checklist_put",{p_title:title,p_tasks:tasks.concat(extra)});
 }).then(function(result){state=result;applyPending();baselineTitle=originalTitle;baselineTasks=originalTasks;phoneRender(false);syncStatus("Synced");status(compactPhone()?"Saved · synced":"Sent. Your watch will receive it on its next sync.");if(compactPhone()&&compactSheet==="compactEditorSheet"&&!hasDraft())compactCloseSheet(true);},function(e){status(e.message);}).then(function(){setPhoneBusy(false);});
 }
@@ -3809,7 +3839,7 @@ if(!validToken(token)){status("Pair first.");return;}
 setPhoneBusy(true);status("Resetting…");
 flushPending().then(function(){return endpoint("flow_checklist_get",{});}).then(function(latest){
 var chain=Promise.resolve();
-latest.tasks.forEach(function(task){if(task.done)chain=chain.then(function(){return endpoint("flow_checklist_toggle",{p_id:task.id,p_done:false});});});
+latest.tasks.forEach(function(task){if(task.done&&!isTickTickId(task.id))chain=chain.then(function(){return endpoint("flow_checklist_toggle",{p_id:task.id,p_done:false});});});
 return chain.then(function(){return endpoint("flow_checklist_get",{});});
 }).then(function(result){state=result;applyPending();phoneRender(false);syncStatus("Synced");status("Completion reset. Your tasks are unchanged.");},function(e){status("Reset not confirmed: "+e.message+". Retry when connected.");}).then(function(){setPhoneBusy(false);});
 }
@@ -3827,10 +3857,10 @@ $("phoneClearConfirm").hidden=true;
 if(!validToken(token)){status("Pair first.");return;}
 var expected=fingerprint(state);
 setPhoneBusy(true);$("tasks").disabled=true;$("title").disabled=true;status("Clearing…");
-endpoint("flow_checklist_get",{}).then(function(latest){
+flushPending().then(function(){return endpoint("flow_checklist_get",{});}).then(function(latest){
 if(fingerprint(latest)!==expected){state=latest;prunePending(latest);applyPending();phoneRender(false);throw new Error("List changed. Load the current checklist and confirm again.");}
-return endpoint("flow_checklist_put",{p_title:latest.title||"Checklist",p_tasks:[]});
-}).then(function(result){state=result;pending={};extraPending={};layoutPending=emptyLayout();deletePending=[];swipeId="";storage();phoneRender(true);syncStatus("Synced");status("List cleared. Your watch will update on its next sync.");},function(e){status(e.message==="Offline"?"Connect to clear the list.":e.message);}).then(function(){$("tasks").disabled=false;$("title").disabled=false;setPhoneBusy(false);});
+return endpoint("flow_checklist_put",{p_title:latest.title||"Checklist",p_tasks:latest.tasks.filter(function(t){return isTickTickId(t.id);})});
+}).then(function(result){state=result;pending={};extraPending={};layoutPending=emptyLayout();deletePending=[];swipeId="";storage();phoneRender(true);syncStatus("Synced");status(state.tasks.some(function(t){return isTickTickId(t.id);})?"Local tasks cleared. TickTick tasks kept.":"List cleared. Your watch will update on its next sync.");},function(e){status(e.message==="Offline"?"Connect to clear the list.":e.message);}).then(function(){$("tasks").disabled=false;$("title").disabled=false;setPhoneBusy(false);});
 }
 function pair(){if(phoneBusy||busy)return;var t=$("pairToken").value.trim();if(!validToken(t)){status("Invalid pairing key.");return;}closeTaskTimer();if(token!==t){var now=Date.now();pauseFree(now);Object.keys(taskTimers).forEach(function(id){stopWork(taskTimers[id],now);});saveTaskTimers();}token=t;loadTaskTimers();loadRewards();bonusPrevious=-1;bonusPreviousBlocks=-1;write("flowChecklistToken",token);state=read("flowChecklistState:"+token,{title:"Checklist",tasks:[]});pending=read(pendingKey(),{});extraPending=read(extraKey(),{});layoutPending=read(layoutKey(),emptyLayout());deletePending=read(deleteKey(),[]);swipeId="";initPhone();}
 
@@ -4341,7 +4371,7 @@ function drawSetupControls(){
 }
 function openWatchSetup(){
  if(!phone)return;setupLoad();$('setupTargetTitle').textContent=setupBoth?'Both · shared appearance':'Watch Studio';setupOpen=true;$('watchSetupPanel').hidden=false;document.body.classList.add('setup-open');
- if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v74.html?preview=1&v=74',location.href).href;
+ if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v75.html?preview=1&v=75',location.href).href;
  drawSetupControls();setupRefresh();
 }
 function closeWatchSetup(){
@@ -4871,6 +4901,7 @@ function initCompactPhone(){
   $(id).querySelector('.compactClose').onclick=function(){if(id==='compactSettingsSheet')compactSettingsClose();else compactCloseSheet(false);};
  });
  $('goTimeSlicePhone').onclick=goTimeSlice;
+ $('ticktickSyncPhone').onclick=function(){ticktickPoll(true);};
  $('moreDaily').onclick=function(){compactSettingsClose();openRoutines();};
  $('moreRewards').onclick=function(){compactSettingsClose();openActivity();};
  $('scopePhone').onclick=function(){compactSettingsClose();openPanelSettings('general');};

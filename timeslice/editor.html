@@ -42,7 +42,7 @@ $("loadChecklist").onclick=function(){
   var t=tsRead("flowChecklistToken","");if(!checklistKey(t)){ $("status").textContent="Open your paired Checklist first.";return;}
   if(!window.confirm("Import open Checklist tasks into this timed draft? Existing linked durations and colors are preserved."))return;
   $("loadChecklist").disabled=true;
-  var x=new XMLHttpRequest();function fail(msg){$("loadChecklist").disabled=false;$("status").textContent=msg;}
+  function readChecklist(){var x=new XMLHttpRequest();function fail(msg){$("loadChecklist").disabled=false;$("status").textContent=msg;}
   try{x.open("POST",TS_API+"flow_checklist_get",true);x.timeout=9000;x.setRequestHeader("apikey",TS_PUBLIC);x.setRequestHeader("Content-Type","application/json");
   x.onload=function(){if(x.status<200||x.status>=300){fail("Checklist unavailable");return;}try{
     var list=JSON.parse(x.responseText);if(t!==tsRead("flowChecklistToken","")){fail("Connection changed · retry");return;}
@@ -51,7 +51,12 @@ $("loadChecklist").onclick=function(){
     var old=draft.activities;
     draft.activities=tasks.map(function(a,i){var saved=old.filter(function(v){return v.checklistId===a.id;})[0];return {checklistId:a.id,name:String(a.text).slice(0,60),minutes:saved?saved.minutes:5,color:saved?saved.color:COLORS[i%COLORS.length]};});
     key=checklistKey(t);tsWrite("timeslice-editor-pair-v1",key);$("code").value=key.match(/.{1,5}/g).join(" ");draw();fail(tasks.length+" tasks imported. Edit the durations, then send the plan.");
-  }catch(e){fail("Checklist data unavailable");}};x.onerror=x.ontimeout=function(){fail("Checklist offline");};x.send(JSON.stringify({p_token:t}));}catch(e){fail("Checklist offline");}
+  }catch(e){fail("Checklist data unavailable");}};x.onerror=x.ontimeout=function(){fail("Checklist offline");};x.send(JSON.stringify({p_token:t}));}catch(e){fail("Checklist offline");}}
+  // Pull the latest APP LIST before importing. If TickTick is not connected,
+  // the existing Checklist still works and remains usable.
+  $("status").textContent="Refreshing APP LIST…";
+  var sync=new XMLHttpRequest(),once=false;function finish(){if(once)return;once=true;readChecklist();}
+  try{sync.open("POST",TS_API.replace(/rest\/v1\/rpc\/$/,"functions/v1/flow-ticktick-sync"),true);sync.timeout=12000;sync.setRequestHeader("apikey",TS_PUBLIC);sync.setRequestHeader("Content-Type","application/json");sync.onload=sync.onerror=sync.ontimeout=finish;sync.send(JSON.stringify({token:t,action:"sync"}));}catch(e){finish();}
 };
 function check(){if(pairBusy||!tsValidKey(key))return;var current=key;pairBusy=true;tsCall("get",{p_key:key},function(err,r){pairBusy=false;if(current!==key)return;$("pairStatus").textContent=err||(r.revision>0?"Pairing code saved · sync available":"Code saved · send first session");if(err){if(!target)$("status").textContent=err;return;}if(target&&r.received_revision>=target){$("status").textContent="Received by watch · revision "+target;target=0;}else if(target){$("status").textContent="Sent · waiting for watch to load session…";}});}
 $("pair").onclick=function(){var k=tsKey($("code").value);if(!tsValidKey(k)){$("pairStatus").textContent="Enter the 20-character code shown on your watch.";return;}key=k;target=0;tsWrite("timeslice-editor-pair-v1",key);$("code").value=key.match(/.{1,5}/g).join(" ");$("pairStatus").textContent="Checking sync…";$("status").textContent="Ready to send after sync check.";check();refresh();};
