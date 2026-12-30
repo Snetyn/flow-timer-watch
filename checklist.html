@@ -1922,6 +1922,17 @@ html.phone-mode .phone #extraEffortPhone{width:24px;min-width:24px}
 #watchScreen #echoPanel .echoAck{min-height:39px;font-size:15px}
 #echoPanel .echoAck:disabled{opacity:.55}
 #watchScreen #echoPanel .echoClose{min-width:34px;min-height:34px}
+
+#echoPanel .echoReminderActions{display:flex;gap:8px}
+#echoPanel .echoReminderActions[hidden],#echoToast[hidden]{display:none!important}
+#echoPanel .echoReminderActions button{flex:1;min-width:0;margin:0;padding:7px 5px;min-height:43px;border:1px solid var(--wt-border,#39454f);border-radius:16px;background:var(--wt-card,#192127);color:var(--wt-ink,#eff7fa);font:650 13px system-ui;cursor:pointer;white-space:nowrap}
+#echoPanel .echoReminderActions .echoSnooze{color:var(--wt-reward,#ffd166)}
+#echoPanel .echoReminderActions button:disabled{opacity:.55}
+#watchScreen #echoPanel.isReminder .echoCard{gap:6px;max-height:286px;padding:12px}
+#watchScreen #echoPanel.isReminder .echoBody{max-height:89px}
+#watchScreen #echoPanel .echoReminderActions button{min-height:38px;font-size:12px}
+#echoToast{position:fixed;right:14px;bottom:calc(var(--mobile-nav-height,60px) + 12px);z-index:190;min-height:38px;padding:9px 14px;border:1px solid var(--wt-progress,#56e8b4);border-radius:24px;background:var(--wt-panel,#10161b);color:var(--wt-progress,#56e8b4);font:700 13px system-ui;box-shadow:0 3px 14px #0005;pointer-events:none}
+#watchScreen #echoToast{position:absolute;top:11px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:max-content;max-width:145px;min-height:26px;height:26px;padding:3px 8px;font-size:11px;line-height:18px}
 </style>
 </head>
 <body>
@@ -1937,7 +1948,7 @@ html.phone-mode .phone #extraEffortPhone{width:24px;min-width:24px}
 <div id="watchFocusListHead" class="focusListHead" hidden></div><button id="orgWatchFilter" type="button" aria-label="Folders and tags" hidden>All tasks ▾</button><div id="watchTasks" class="list"></div><section id="watchFocus" class="focusPanel" aria-label="Now" hidden></section>
 <div class="footer" id="watchFooter"><div class="footerActions" id="watchActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 <section id="watchDisplayPanel" role="dialog" aria-modal="true" aria-label="Display settings" hidden>
-<div class="panelSettingsHead"><button id="watchMenuBack" type="button" aria-label="Back to menu">‹</button><strong id="watchMenuTitle">More</strong><select id="watchPanelSelect" hidden aria-label="Settings panel"></select><button id="watchFullscreen" type="button" aria-label="Toggle browser fullscreen">Full screen</button></div><div id="watchSettingsScroll"><div id="watchMore" hidden></div><div id="watchConnection" hidden><button id="watchLatest" type="button" aria-label="Reload latest Flow UI">Reload latest · v82</button><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button></div><div id="watchGeneralTools"><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
+<div class="panelSettingsHead"><button id="watchMenuBack" type="button" aria-label="Back to menu">‹</button><strong id="watchMenuTitle">More</strong><select id="watchPanelSelect" hidden aria-label="Settings panel"></select><button id="watchFullscreen" type="button" aria-label="Toggle browser fullscreen">Full screen</button></div><div id="watchSettingsScroll"><div id="watchMore" hidden></div><div id="watchConnection" hidden><button id="watchLatest" type="button" aria-label="Reload latest Flow UI">Reload latest · v83</button><button id="watchSyncView" class="viewSyncToggle" type="button" aria-pressed="false" disabled>Sync screens: OFF</button></div><div id="watchGeneralTools"><button id="watchFocusToggle" type="button">Use Focus mode</button><button id="routineWatchEntry" type="button">Daily routines</button>
 <div class="displayPresets"><button id="watchMinimal" type="button">List only</button><button id="watchShowAll" type="button">Show all</button></div></div><button id="watchOrganize" type="button" hidden>Organize tasks</button><button id="orgWatchEntry" type="button" hidden>Folders &amp; tags</button>
 <div class="displayOptions" id="watchDisplayOptions"></div></div>
 <button id="closeWatchDisplay" type="button">Done</button>
@@ -1950,7 +1961,7 @@ html.phone-mode .phone #extraEffortPhone{width:24px;min-width:24px}
 <h1>Flow Checklist</h1>
 <p id="phoneIntro">Send a checklist to your watch. Enter one task on each line.</p>
 <div id="compactHeader" class="compact-only"><span role="heading" aria-level="1">Flow</span></div><div id="compactPairSlot"></div><div id="compactProgressSlot"></div><div id="compactActions" class="compact-only"></div>
-<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v82</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><div class="phoneSettingsTitle"><strong>Phone settings</strong><small>These controls affect this phone</small></div><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>Done</button></div><nav id="phoneSettingsTabs" aria-label="Phone settings categories"></nav><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
+<button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v83</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><div class="phoneSettingsTitle"><strong>Phone settings</strong><small>These controls affect this phone</small></div><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>Done</button></div><nav id="phoneSettingsTabs" aria-label="Phone settings categories"></nav><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
 <button id="assistantPhone" class="assistantLaunch" type="button">✦ Flow Assistant</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">Extra +2m</button><button id="miniPhone" class="miniExtra" type="button">Mini +1m</button><span class="extraCount" id="extraPhoneCount">0 extra</span><span class="extraEffortMeter" id="extraEffortPhone" role="img" aria-label="Estimated extra effort"></span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
@@ -1971,7 +1982,7 @@ html.phone-mode .phone #extraEffortPhone{width:24px;min-width:24px}
 <div id="phoneClearConfirm" class="resetConfirm" hidden><p>Clear local tasks from the synced list and editor? TickTick tasks stay.</p><button id="confirmPhoneClear" type="button">Delete all</button><button id="cancelPhoneClear" type="button">Cancel</button></div>
 <div id="phoneStatus" class="status" role="status"></div>
 <a id="watchLink" class="link" hidden>Watch pairing link</a>
-<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><div class="settingHeading">Display settings</div><div class="settingsTargets"><button id="scopePhone" type="button">Phone</button><button id="scopeWatch" type="button">Watch</button><button id="scopeBoth" type="button">Both</button></div><div id="scopeHelp" class="scopeHelp">Edit the phone controls or configure the watch with its live preview.</div><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone appearance<small>Theme and display preferences</small></span><b>›</b></button><button id="compactFlowDisplay" type="button" class="compactSettingRow"><span>Flow timer<small>Session view, rewards and timer controls</small></span><b>›</b></button><div id="compactStudioSlot"></div><div class="settingHeading">Activities</div><button id="goTimeSlicePhone" class="compactSettingRow" type="button"><span>TimeSlice<small>Plan exact task durations</small></span><i>›</i></button><button id="moreDaily" type="button" class="compactSettingRow">Daily routines</button><button id="moreRewards" type="button" class="compactSettingRow">Rewards</button><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div class="settingHeading">Synchronization</div><button id="ticktickSyncPhone" class="compactSettingRow" type="button"><span>TickTick APP LIST<small id="ticktickSyncInfo" role="status">Checking connection…</small></span><b>↻</b></button><div id="compactSyncSlot"></div><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v82</p></div></div></section>
+<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><div class="settingHeading">Display settings</div><div class="settingsTargets"><button id="scopePhone" type="button">Phone</button><button id="scopeWatch" type="button">Watch</button><button id="scopeBoth" type="button">Both</button></div><div id="scopeHelp" class="scopeHelp">Edit the phone controls or configure the watch with its live preview.</div><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone appearance<small>Theme and display preferences</small></span><b>›</b></button><button id="compactFlowDisplay" type="button" class="compactSettingRow"><span>Flow timer<small>Session view, rewards and timer controls</small></span><b>›</b></button><div id="compactStudioSlot"></div><div class="settingHeading">Activities</div><button id="goTimeSlicePhone" class="compactSettingRow" type="button"><span>TimeSlice<small>Plan exact task durations</small></span><i>›</i></button><button id="moreDaily" type="button" class="compactSettingRow">Daily routines</button><button id="moreRewards" type="button" class="compactSettingRow">Rewards</button><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div class="settingHeading">Synchronization</div><button id="ticktickSyncPhone" class="compactSettingRow" type="button"><span>TickTick APP LIST<small id="ticktickSyncInfo" role="status">Checking connection…</small></span><b>↻</b></button><div id="compactSyncSlot"></div><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v83</p></div></div></section>
 <section id="compactEditorSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactEditorTitle" hidden><div class="compactSheetBody"><header><h2 id="compactEditorTitle">Edit checklist</h2><button class="compactClose" type="button" aria-label="Close editor">×</button></header><div class="compactSheetContent"><div id="compactEditorSlot"></div><div id="compactEditorFeedback"></div></div></div></section>
 <section id="compactActionsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactActionsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactActionsTitle">List actions</h2><button class="compactClose" type="button" aria-label="Close list actions">×</button></header><div class="compactSheetContent"><button id="orgBulkEdit" class="secondary" type="button">Bulk edit all tasks</button><div id="compactListActionsSlot"></div><div id="compactActionsFeedback"></div><p class="compactHelp">Tap a name to time it, a circle to check it. Drag the handle to reorder; swipe left to delete.</p></div></div></section>
 <section id="orgPhoneSheet" class="compactSheet" role="dialog" aria-modal="true" aria-label="Organize tasks" hidden><div class="compactSheetBody"><header><h2 class="orgTitle">Folders &amp; tags</h2><button class="compactClose orgClose" type="button" aria-label="Close">×</button></header><div class="compactSheetContent"><div class="orgContent"></div><div class="orgStatus" role="status"></div></div></div></section><section id="phoneChecklistFlow" class="checklistFlow" role="dialog" aria-modal="true" aria-label="Flow visual timer. Hold to return." tabindex="0" hidden><div class="flowLiquid"></div><canvas class="flowRewards" aria-hidden="true"></canvas><div class="flowHint">Hold to return</div></section>
@@ -4688,7 +4699,7 @@ function initWatchPreview(){
  var nav=$('watchQuickNav');nav.querySelector('.qList').onclick=function(){focusShow('list');previewTell('list');};nav.querySelector('.qNext').onclick=function(){viewNowOverride=!focusEnabled();focusShow('now');previewTell('now');};nav.querySelector('.qDaily').onclick=function(){routineOpen=true;routineHost().hidden=false;routineStatus('');showRoutineList();applyPanelPresentation();previewTell('daily');};nav.querySelector('.qMore').onclick=function(){showWatchDisplay('more');watchSettingsGroup='more';drawDisplayOptions();previewTell('more');};$('closeWatchDisplay').onclick=function(){closeWatchDisplay();previewTell('list');};routineHost().querySelector('.routineClose').onclick=function(){closeRoutines();previewTell('list');};
  window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin||!e.data||e.data.type!=='checklist-preview-v38')return;show(e.data);});
  window.addEventListener('resize',fitWatchViewport);fitWatchViewport();
- if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38',build:82},location.origin);
+ if(window.parent!==window)window.parent.postMessage({type:'checklist-preview-ready-v38',build:83},location.origin);
 }
 var setupOpen=false,setupTab='general',setupView='list',setupCompare='draft',setupSample=false,setupBase={},setupConfirmed=false,setupOwner='',setupSnapshotBusy=false,setupReportBusy=false,setupReportedFingerprint='',setupFrameReady=false,setupReportedAt='',setupRestoreBusy=false;
 var PANEL_KEYS={
@@ -4886,7 +4897,7 @@ function drawSetupControls(){
 }
 function openWatchSetup(){
  if(!phone)return;setupLoad();$('setupTargetTitle').textContent=setupBoth?'Both · shared appearance':'Watch Studio';setupOpen=true;$('watchSetupPanel').hidden=false;document.body.classList.add('setup-open');
- if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v82.html?preview=1&v=82',location.href).href;
+ if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v83.html?preview=1&v=83',location.href).href;
  drawSetupControls();setupRefresh();
 }
 function closeWatchSetup(){
@@ -4909,7 +4920,7 @@ function initWatchSetup(){
  Array.prototype.forEach.call($('setupPresets').querySelectorAll('button[data-preset]'),function(b){b.onclick=function(){setupPreset(b.getAttribute('data-preset'));};});
  $('setupSaveBackup').onclick=function(){write(setupStorageKey('backup'),setupResolved(setupBase));phoneDisplayStatus('Current look saved');drawSetupControls();};
  $('setupRestore').onclick=function(){setupPreset('backup');};
- window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==$('watchPreviewFrame').contentWindow||!e.data)return;if(e.data.type==='checklist-preview-ready-v38'){if(e.data.build!==82){phoneDisplayStatus('Preview out of date · reload');return;}setupFrameReady=true;setupPreview();}else if(e.data.type==='checklist-preview-view-v38'&&(PANEL_NAMES[e.data.view]||e.data.view==='more')){setupView=e.data.view;$('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||(setupView==='more'?'More':'List'))+' · tap watch nav';}});
+ window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==$('watchPreviewFrame').contentWindow||!e.data)return;if(e.data.type==='checklist-preview-ready-v38'){if(e.data.build!==83){phoneDisplayStatus('Preview out of date · reload');return;}setupFrameReady=true;setupPreview();}else if(e.data.type==='checklist-preview-view-v38'&&(PANEL_NAMES[e.data.view]||e.data.view==='more')){setupView=e.data.view;$('setupPreviewLabel').textContent=(PANEL_NAMES[setupView]||(setupView==='more'?'More':'List'))+' · tap watch nav';}});
  setInterval(function(){if(setupOpen&&!document.hidden)setupRefresh();},5000);setInterval(function(){if(!setupOpen&&!document.hidden)setupRefresh();},15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setupRefresh();});
  window.addEventListener('online',setupRefresh);
 }
@@ -5561,13 +5572,19 @@ function initOrg(){
 
 
 /* Echo Connect: a private inbox over the existing pairing, with shared acknowledgement. */
-var echoOwner='',echoMessages=[],echoCount=0,echoOpen=false,echoBusy=false,echoStatus='',echoAckIntent=null,echoDock=null,echoPanel=null,echoNotified=Object.create(null);
+var echoOwner='',echoMessages=[],echoCount=0,echoOpen=false,echoBusy=false,echoStatus='',echoAckIntent=null,echoDock=null,echoPanel=null,echoToast=null,echoToastTimer=0,echoNotified=Object.create(null);
 function echoDevice(){return phone?'phone':'watch';}
-function echoRPC(action,id,key){
- return displayRpc('flow_echo_inbox',{p_token:key,p_device:echoDevice(),p_action:action,p_id:id||null});
+function echoRPC(action,m,key){
+ return displayRpc('flow_echo_inbox_v2',{p_token:key,p_device:echoDevice(),p_action:action,p_id:m?m.id:null,p_revision:m?m.revision:null});
+}
+function echoReminder(m){return !!m&&m.kind==='reminder';}
+function echoSame(m,request){return !!m&&m.id===request.id&&m.revision===request.revision;}
+function echoFlash(message){
+ if(!echoToast)return;clearTimeout(echoToastTimer);echoToast.textContent=message;echoToast.hidden=false;
+ echoToastTimer=setTimeout(function(){echoToast.hidden=true;},2200);
 }
 function echoReset(key){
- echoOwner=key;echoMessages=[];echoCount=0;echoOpen=false;echoStatus='';echoAckIntent=null;echoNotified=Object.create(null);if(echoPanel){var body=echoPanel.querySelector('.echoBody');body.textContent='';delete body.dataset.id;}echoPaint();
+ echoOwner=key;echoMessages=[];echoCount=0;echoOpen=false;if(echoToast){clearTimeout(echoToastTimer);echoToast.hidden=true;}echoStatus='';echoAckIntent=null;echoNotified=Object.create(null);if(echoPanel){var body=echoPanel.querySelector('.echoBody');body.textContent='';delete body.dataset.id;}echoPaint();
 }
 function echoAccept(data,key){
  if(key!==token||key!==echoOwner||!data||!Array.isArray(data.messages))return false;
@@ -5582,14 +5599,19 @@ function echoPaint(){
  if(echoDock.hidden===show)echoDock.hidden=!show;
  if(echoPanel.hidden===open)echoPanel.hidden=!open;
  if(!show)return;
+ if(echoToast&&!echoToast.hidden)echoToast.hidden=true;
  echoDock.textContent='✦ Echo · '+echoCount;
  echoDock.setAttribute('aria-label',echoCount+' pending Echo message'+(echoCount===1?'':'s'));
  echoDock.setAttribute('aria-expanded',String(open));
  echoPanel.querySelector('.echoSender').textContent=m.sender==='Dot'?'Dot':'Echo';
- echoPanel.querySelector('.echoMeta').textContent=echoCount>1?'1 of '+echoCount+' messages':'Private message';
+ var reminder=echoReminder(m);
+ echoPanel.classList.toggle('isReminder',reminder);
+ echoPanel.querySelector('.echoMeta').textContent=(reminder?'Reminder':'Private message')+(echoCount>1?' · 1 of '+echoCount:'');
+ var extras=echoPanel.querySelector('.echoReminderActions');if(extras.hidden===reminder)extras.hidden=!reminder;
  var body=echoPanel.querySelector('.echoBody');
  if(body.dataset.id!==m.id){body.textContent=m.body;body.dataset.id=m.id;body.scrollTop=0;}
- var button=echoPanel.querySelector('.echoAck');button.disabled=echoBusy&&echoStatus==='Acknowledging…';
+ var button=echoPanel.querySelector('.echoAck');button.textContent=reminder?'Done':'Got it';
+ var blocked=echoBusy&&echoStatus==='Sending…';button.disabled=blocked;echoPanel.querySelector('.echoSnooze').disabled=blocked;echoPanel.querySelector('.echoDismiss').disabled=blocked;
  echoPanel.querySelector('.echoStatus').textContent=echoStatus;
 }
 function echoClose(){echoOpen=false;echoPaint();}
@@ -5604,24 +5626,30 @@ async function echoPoll(){
   var m=echoMessages[0];
   if(!document.hidden&&m&&!m.received){
    // Receipt means this browser accepted the message and rendered its badge; only Got it means acknowledgement.
-   if(!echoNotified[m.id]){echoNotified[m.id]=true;
+   var delivery=m.id+':'+m.revision;if(!echoNotified[delivery]){echoNotified[delivery]=true;
     if(localDisplay().uiHaptics===true&&navigator.vibrate)try{navigator.vibrate([45,80,45]);}catch(e){}
    }
    await new Promise(function(resolve){requestAnimationFrame(resolve);});
    if(!document.hidden&&key===token&&key===echoOwner&&!echoDock.hidden){
-    var receipt=await echoRPC('received',m.id,key);echoAccept(receipt,key);
+    var receipt=await echoRPC('received',m,key);echoAccept(receipt,key);
    }
   }
   if(key===token&&key===echoOwner&&!echoAckIntent){echoStatus='';echoPaint();}
  }catch(e){if(key===token&&key===echoOwner){echoStatus='Offline · retrying';echoPaint();}}
- finally{echoBusy=false;if(key!==token)echoPoll();else if(echoAckIntent){var intended=echoAckIntent;echoAckIntent=null;if(echoMessages[0]&&echoMessages[0].id===intended)echoAcknowledge();else{echoStatus='';echoPaint();}}}
+ finally{echoBusy=false;if(key!==token)echoPoll();else if(echoAckIntent){var intended=echoAckIntent;echoAckIntent=null;if(echoSame(echoMessages[0],intended))echoRespond(intended.action);else{echoStatus='';echoPaint();}}}
 }
-async function echoAcknowledge(){
- var key=token,m=echoMessages[0];if(!m||key!==echoOwner)return;if(echoBusy){echoAckIntent=m.id;echoStatus='Acknowledging…';echoPaint();return;}
- echoBusy=true;echoStatus='Acknowledging…';echoPaint();
+async function echoRespond(action){
+ var key=token,m=echoMessages[0];if(!m||key!==echoOwner)return;
+ if(echoReminder(m)?['done','snooze','dismiss'].indexOf(action)<0:action!=='ack')return;
+ if(echoBusy){echoAckIntent={id:m.id,revision:m.revision,action:action};echoStatus='Sending…';echoPaint();return;}
+ echoBusy=true;echoStatus='Sending…';echoPaint();
  try{
-  var data=await echoRPC('ack',m.id,key);
-  if(echoAccept(data,key)){echoStatus='';echoPaint();}
+  var data=await echoRPC(action,m,key);
+  if(echoAccept(data,key)){
+   echoStatus=data.applied?({ack:'Acknowledged',done:'Marked done',dismiss:'Dismissed',snooze:'Snoozed · 5 min'}[action]):'Already updated';
+   if(!echoCount){echoFlash(echoStatus);echoStatus='';}
+   echoPaint();
+  }
  }catch(e){if(key===token&&key===echoOwner){echoStatus='Could not send · try again';}}
  finally{echoBusy=false;echoPaint();if(key!==token)echoPoll();}
 }
@@ -5629,12 +5657,15 @@ function initEchoInbox(){
  if(previewMode)return;
  var host=phone?document.body:$('watchScreen');
  echoDock=document.createElement('button');echoDock.id='echoDock';echoDock.type='button';echoDock.hidden=true;echoDock.setAttribute('aria-controls','echoPanel');host.appendChild(echoDock);
+ echoToast=document.createElement('div');echoToast.id='echoToast';echoToast.hidden=true;echoToast.setAttribute('role','status');host.appendChild(echoToast);
  echoPanel=document.createElement('section');echoPanel.id='echoPanel';echoPanel.hidden=true;echoPanel.setAttribute('role','dialog');echoPanel.setAttribute('aria-modal','true');echoPanel.setAttribute('aria-label','Echo message');
- echoPanel.innerHTML='<div class="echoCard"><div class="echoHeader"><span class="echoMark" aria-hidden="true">✦</span><strong class="echoSender">Echo</strong><button class="echoClose" type="button" aria-label="Close message">×</button></div><div class="echoMeta"></div><div class="echoBody" tabindex="0"></div><button class="echoAck" type="button">Got it</button><div class="echoStatus" role="status"></div></div>';
+ echoPanel.innerHTML='<div class="echoCard"><div class="echoHeader"><span class="echoMark" aria-hidden="true">✦</span><strong class="echoSender">Echo</strong><button class="echoClose" type="button" aria-label="Close message">×</button></div><div class="echoMeta"></div><div class="echoBody" tabindex="0"></div><button class="echoAck" type="button">Got it</button><div class="echoReminderActions" hidden><button class="echoSnooze" type="button">Snooze 5m</button><button class="echoDismiss" type="button">Dismiss</button></div><div class="echoStatus" role="status"></div></div>';
  host.appendChild(echoPanel);
  echoDock.onclick=function(){echoOpen=true;echoPaint();echoPanel.querySelector('.echoAck').focus({preventScroll:true});};
  echoPanel.querySelector('.echoClose').onclick=echoClose;
- echoPanel.querySelector('.echoAck').onclick=echoAcknowledge;
+ echoPanel.querySelector('.echoAck').onclick=function(){echoRespond(echoReminder(echoMessages[0])?'done':'ack');};
+ echoPanel.querySelector('.echoSnooze').onclick=function(){echoRespond('snooze');};
+ echoPanel.querySelector('.echoDismiss').onclick=function(){echoRespond('dismiss');};
  echoPoll();setInterval(echoPoll,8000);document.addEventListener('visibilitychange',function(){if(!document.hidden)echoPoll();});window.addEventListener('online',echoPoll);
 }
 
