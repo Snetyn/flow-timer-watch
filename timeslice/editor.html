@@ -23,7 +23,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#1d3349,#101a29 45%,#090f19)}
 .phoneVoiceSettings input[type=checkbox]{width:22px;height:22px;accent-color:#72dfb1}
 .phoneVoiceSettings input[type=range]{width:46%;accent-color:#72dfb1;margin:0}
 .phoneVoiceSettings .voiceTest{width:100%;margin:12px 0 0;min-height:44px;background:var(--mobile-progress,#86eac2);color:#08241b;border:0;border-radius:12px;font-size:15px;font-weight:750;cursor:pointer}
-</style></head><body><header><h1>TimeSlice <span>Watch plan</span></h1><a href="../checklist.html?phone=1&v=86" rel="noopener">Flow ↗</a><a href="./?v=23" target="_blank" rel="noopener">Watch view ↗</a></header><main><section class="card"><h2>Plan your time</h2><div class="top"><label class="label" for="title">Session name</label><input id="title" maxlength="60" placeholder="Session name"></div><div class="rowHeader"><span></span><span>Activity</span><span>Minutes</span></div><div id="rows"></div><button id="add" class="add">+ Add activity</button><button id="loadChecklist" class="add">Import open Checklist tasks</button><p class="planHelp">Assign an exact duration to each activity. The checklist remains your execution list; this draft is a timed plan.</p><div class="total"><span id="count"></span><strong id="total"></strong></div><button class="send" id="send">Send plan to watch (local)</button><div class="status" id="status" role="status">Pair your watch first.</div><a class="fullPlanner" href="https://timeslice-gemini-bolt-exp-njwt.vercel.app/" target="_blank" rel="noopener">Open full TimeSlice · shared sessions ↗</a></section><aside class="card right"><details class="editor-preview"><summary>Watch preview <span>›</span></summary><svg class="preview" viewBox="0 0 360 360" aria-label="Session ring preview"><circle cx="180" cy="180" r="151" fill="none" stroke="#26394c" stroke-width="12"/><g id="ring"></g><circle cx="180" cy="180" r="137" fill="none" stroke="#354c61" stroke-width="3"/><circle id="activeRing" cx="180" cy="180" r="137" fill="none" stroke="#78d5aa" stroke-width="4"/><g font-family="Arial" text-anchor="middle"><text id="ptitle" x="180" y="71" font-size="12" fill="#a1aebf"></text><text id="pname" x="180" y="108" font-size="24" font-weight="bold" fill="#edf2f7"></text><text id="ptime" x="180" y="165" font-size="57" font-weight="bold" fill="#edf2f7"></text><text id="pnext" x="180" y="204" font-size="13" fill="#a1aebf"></text><rect x="78" y="223" width="47" height="47" rx="23.5" fill="#263a50"/><rect x="141" y="221" width="78" height="52" rx="26" fill="#a6e8ed"/><rect x="235" y="223" width="47" height="47" rx="23.5" fill="#263a50"/><text x="101" y="254" font-size="23" fill="white">↺</text><text x="180" y="253" font-size="16" font-weight="bold" fill="#102934">Start</text><text x="258" y="254" font-size="22" fill="white">✓</text><rect x="122" y="284" width="116" height="34" rx="17" fill="#263a50"/><text x="180" y="306" font-size="13" fill="#c7d4e4">Local plan</text></g></svg><div class="legend" id="legend"></div></details><div class="pairbox"><h2>Connection</h2><label class="label" for="code">Watch pairing code</label><div class="pair"><input id="code" placeholder="XXXXX XXXXX XXXXX XXXXX" autocomplete="off" spellcheck="false"><button id="pair">Pair</button></div><p class="hint">Use your existing paired Checklist to connect automatically. If you have an existing pairing code, enter it here. Keep the code private.</p><div class="status" id="pairStatus" role="status">Not paired</div></div></aside><section class="card" id="tsVoiceCard"></section></main><script>
+</style></head><body><header><h1>TimeSlice <span>Watch plan</span></h1><a href="../checklist.html?phone=1&v=87" rel="noopener">Flow ↗</a><a href="./?v=24" target="_blank" rel="noopener">Watch view ↗</a></header><main><section class="card"><h2>Plan your time</h2><div class="top"><label class="label" for="title">Session name</label><input id="title" maxlength="60" placeholder="Session name"></div><div class="rowHeader"><span></span><span>Activity</span><span>Minutes</span></div><div id="rows"></div><button id="add" class="add">+ Add activity</button><button id="loadChecklist" class="add">Import open Checklist tasks</button><p class="planHelp">Assign an exact duration to each activity. The checklist remains your execution list; this draft is a timed plan.</p><div class="total"><span id="count"></span><strong id="total"></strong></div><button class="send" id="send">Send plan to watch (local)</button><div class="status" id="status" role="status">Pair your watch first.</div><a class="fullPlanner" href="https://timeslice-gemini-bolt-exp-njwt.vercel.app/" target="_blank" rel="noopener">Open full TimeSlice · shared sessions ↗</a></section><aside class="card right"><details class="editor-preview"><summary>Watch preview <span>›</span></summary><svg class="preview" viewBox="0 0 360 360" aria-label="Session ring preview"><circle cx="180" cy="180" r="151" fill="none" stroke="#26394c" stroke-width="12"/><g id="ring"></g><circle cx="180" cy="180" r="137" fill="none" stroke="#354c61" stroke-width="3"/><circle id="activeRing" cx="180" cy="180" r="137" fill="none" stroke="#78d5aa" stroke-width="4"/><g font-family="Arial" text-anchor="middle"><text id="ptitle" x="180" y="71" font-size="12" fill="#a1aebf"></text><text id="pname" x="180" y="108" font-size="24" font-weight="bold" fill="#edf2f7"></text><text id="ptime" x="180" y="165" font-size="57" font-weight="bold" fill="#edf2f7"></text><text id="pnext" x="180" y="204" font-size="13" fill="#a1aebf"></text><rect x="78" y="223" width="47" height="47" rx="23.5" fill="#263a50"/><rect x="141" y="221" width="78" height="52" rx="26" fill="#a6e8ed"/><rect x="235" y="223" width="47" height="47" rx="23.5" fill="#263a50"/><text x="101" y="254" font-size="23" fill="white">↺</text><text x="180" y="253" font-size="16" font-weight="bold" fill="#102934">Start</text><text x="258" y="254" font-size="22" fill="white">✓</text><rect x="122" y="284" width="116" height="34" rx="17" fill="#263a50"/><text x="180" y="306" font-size="13" fill="#c7d4e4">Local plan</text></g></svg><div class="legend" id="legend"></div></details><div class="pairbox"><h2>Connection</h2><label class="label" for="code">Watch pairing code</label><div class="pair"><input id="code" placeholder="XXXXX XXXXX XXXXX XXXXX" autocomplete="off" spellcheck="false"><button id="pair">Pair</button></div><p class="hint">Use your existing paired Checklist to connect automatically. If you have an existing pairing code, enter it here. Keep the code private.</p><div class="status" id="pairStatus" role="status">Not paired</div></div></aside><section class="card" id="tsVoiceCard"></section></main><script>
 /* Generated from TimeSlice src/lib/session.ts and src/domain/sessionRun.ts; only compatibility syntax adapted. */
 (function(root){
 function finite(n){return typeof n==="number"&&isFinite(n);}
@@ -458,7 +458,7 @@ $("send").onclick=function(){if(!tsValidKey(key)||!tsValidSession(draft))return;
 /* Phone-only timer speech. Timer state is read, never mutated. */
 function voiceDefaults(raw){
  raw=raw&&typeof raw==='object'?raw:{};
- return {enabled:raw.enabled===true,mode:['elapsed','remaining','both'].indexOf(raw.mode)>=0?raw.mode:'remaining',interval:[1,2,3,5,10,15,20,30].indexOf(Number(raw.interval))>=0?Number(raw.interval):5,lang:raw.lang==='hu-HU'?'hu-HU':'en-US',voice:String(raw.voice||'').slice(0,200),volume:Math.max(0,Math.min(1,Number.isFinite(raw.volume)?raw.volume:.85)),rate:Math.max(.7,Math.min(1.4,Number.isFinite(raw.rate)?raw.rate:1)),finish:raw.finish!==false,transitions:raw.transitions!==false,finalMinute:raw.finalMinute===true};
+ return {enabled:raw.enabled===true,mode:['elapsed','remaining','both'].indexOf(raw.mode)>=0?raw.mode:'remaining',interval:[1,2,3,5,10,15,20,30].indexOf(Number(raw.interval))>=0?Number(raw.interval):5,lang:raw.lang==='hu-HU'?'hu-HU':'en-US',voice:String(raw.voice||'').slice(0,200),volume:Math.max(0,Math.min(1,Number.isFinite(raw.volume)?raw.volume:.85)),rate:Math.max(.7,Math.min(1.4,Number.isFinite(raw.rate)?raw.rate:1)),finish:raw.finish!==false,transitions:raw.transitions!==false,finalMinute:raw.finalMinute===true,keepAwake:raw.keepAwake===true};
 }
 function voiceTime(ms,lang,roundUp){
  var sec=Math.max(0,roundUp?Math.ceil(ms/1000):Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60,p=[],hu=lang==='hu-HU';
@@ -476,11 +476,13 @@ function makeVoiceSchedule(){
  var state=null;
  function reset(){state=null;}
  function step(m,p,now){
-  if(!p.enabled||!m||!m.id||!Number.isFinite(m.elapsed)||m.elapsed<0){reset();return '';}
+  if(!p.enabled){reset();return '';}
+  // An unavailable snapshot is not a new timer. Retain the last valid boundary.
+  if(!m||!m.id||!Number.isFinite(m.elapsed)||m.elapsed<0)return '';
   var bucket=Math.floor(m.elapsed/(p.interval*60000)),finite=Number.isFinite(m.remaining),phase=m.phase||'work',hu=p.lang==='hu-HU',key=m.id,active=!!m.running,prev=state;
   var n={id:key,phase:phase,active:active,bucket:bucket,elapsed:m.elapsed,remaining:finite?m.remaining:null,at:now,completed:finite&&m.remaining<=0,interval:p.interval,final:finite&&m.remaining<=60000};
   state=n;
-  if(!prev||prev.interval!==p.interval||now-prev.at>12000||now<prev.at)return '';
+  if(!prev||prev.interval!==p.interval||now<prev.at)return '';
   if(prev.id!==key){
    return p.transitions&&active&&prev.active&&m.name?(hu?'Következő tevékenység: ':'Next activity: ')+m.name+'.':'';
   }
@@ -497,9 +499,19 @@ function makeVoiceSchedule(){
  return {step:step,reset:reset};
 }
 function createPhoneVoice(storageKey,readFn,writeFn,getModel){
- var prefs=voiceDefaults(readFn(storageKey,null)),scheduler=makeVoiceSchedule(),status='',lastUtterance=null,unlock=false,owner=String(Date.now())+':'+Math.random(),leaseKey='flowPhoneVoiceSpeaker-v1',panel=null,voiceOptionsCurrent=null;
+ var prefs=voiceDefaults(readFn(storageKey,null)),scheduler=makeVoiceSchedule(),status='',lastUtterance=null,pending=null,inflight=null,lastPlayed=null,lastError='',unlock=false,awake=null,awakePending=false,awakeWanted=false,awakeRetry=0,owner=String(Date.now())+':'+Math.random(),leaseKey='flowPhoneVoiceSpeaker-v1',panel=null,voiceOptionsCurrent=null;
  var synth=typeof window!=='undefined'&&window.speechSynthesis,available=!!(synth&&typeof window.SpeechSynthesisUtterance==='function');
- function sayStatus(s){status=s;if(panel){var node=panel.querySelector('.voiceStatus');if(node&&node.textContent!==s)node.textContent=s;}}
+ function detailText(){return (lastPlayed?'Last playback started '+new Date(lastPlayed.at).toLocaleTimeString()+' · '+lastPlayed.text:'No playback confirmed this visit')+(lastError?' · Last speech issue: '+lastError:'')+(awake&&!awake.released?' · Screen kept awake':'');}
+ function updateDetail(){if(panel){var d=panel.querySelector('.voiceDetail'),t=detailText();if(d&&d.textContent!==t)d.textContent=t;}}
+ function sayStatus(s){status=s;if(panel){var node=panel.querySelector('.voiceStatus');if(node&&node.textContent!==s)node.textContent=s;}updateDetail();}
+ function keepAwake(want){
+  var nav=typeof navigator!=='undefined'?navigator:null,doc=typeof document!=='undefined'?document:null;
+  awakeWanted=!!(want&&prefs.keepAwake&&doc&&!doc.hidden&&nav&&nav.wakeLock&&nav.wakeLock.request);
+  if(!awakeWanted){if(awake){var l=awake;awake=null;try{Promise.resolve(l.release()).catch(function(){});}catch(e){}}updateDetail();return;}
+  if(awake&&!awake.released||awakePending||Date.now()<awakeRetry)return;
+  awakePending=true;awakeRetry=Date.now()+15000;
+  try{nav.wakeLock.request('screen').then(function(lock){awakePending=false;if(!awakeWanted){lock.release().catch(function(){});return;}awake=lock;lock.addEventListener('release',function(){if(awake===lock)awake=null;updateDetail();});updateDetail();},function(){awakePending=false;});}catch(e){awakePending=false;}
+ }
  function voiceLease(){
   var now=Date.now();try{
    var lease=JSON.parse(localStorage.getItem(leaseKey)||'null');
@@ -508,37 +520,84 @@ function createPhoneVoice(storageKey,readFn,writeFn,getModel){
   }catch(e){}return true;
  }
  function release(){try{var l=JSON.parse(localStorage.getItem(leaseKey)||'null');if(l&&l.owner===owner)localStorage.removeItem(leaseKey);}catch(e){}}
- function speak(text,manual){
-  if(!available){sayStatus('Speech is unavailable in this browser.');return false;}
-  if(!manual&&!voiceLease()){sayStatus('Voice is active in another phone tab.');return false;}
-  if(manual){release();if(!voiceLease()){sayStatus('Close or disable voice in the other phone tab first.');return false;}}
-  if(!manual&&(synth.speaking||synth.pending))return false;
+ function cancelEngine(){
+  inflight=null;lastUtterance=null;
+  if(available){try{synth.cancel();}catch(e){}}
+ }
+ function clearQueue(){pending=null;cancelEngine();}
+ function failure(job,error){
+  if(inflight!==job)return;
+  inflight=null;lastUtterance=null;lastError=String(error||'unknown');
+  if(lastError==='not-allowed'||lastError==='audio-busy')unlock=false;
+  // Only retry a message that the engine never reported starting.
+  if(!job.started&&!job.manual&&job.attempts<2&&lastError!=='not-allowed'&&Date.now()<job.expires&&!pending){job.retryAt=Date.now()+1400;pending=job;}
+  sayStatus('Speech '+lastError+(pending?' · retrying':' · tap Test voice'));
+ }
+ function started(job){
+  if(inflight!==job||job.started)return;
+  job.started=true;unlock=true;lastError='';lastPlayed={at:Date.now(),text:job.text};sayStatus('Speaking from phone');
+ }
+ function launch(job){
+  if(!available)return false;
   try{
-   if(manual)synth.cancel();
-   var u=new window.SpeechSynthesisUtterance(text);u.lang=prefs.lang;u.rate=prefs.rate;u.volume=prefs.volume;
+   var u=new window.SpeechSynthesisUtterance(job.text);u.lang=prefs.lang;u.rate=prefs.rate;u.volume=prefs.volume;
    var voices=synth.getVoices?Array.from(synth.getVoices()):[],v=voices.find(function(x){return x.voiceURI===prefs.voice&&x.lang.toLowerCase().slice(0,2)===prefs.lang.slice(0,2).toLowerCase();})||voices.find(function(x){return x.lang.toLowerCase().slice(0,2)===prefs.lang.slice(0,2).toLowerCase()&&x.localService;})||voices.find(function(x){return x.lang.toLowerCase().slice(0,2)===prefs.lang.slice(0,2).toLowerCase();});
    if(v)u.voice=v;
-   lastUtterance=u;u.onstart=function(){unlock=true;sayStatus('Speaking from phone');};
-   u.onend=function(){if(lastUtterance===u){lastUtterance=null;sayStatus(prefs.enabled?'Voice ready · waiting for timer':'Test finished');}};
-   u.onerror=function(e){if(lastUtterance===u){lastUtterance=null;sayStatus('Voice '+(e.error||'unavailable')+' · tap Test voice');unlock=false;}};
-   synth.speak(u);sayStatus('Voice requested');return true;
-  }catch(e){sayStatus('Speech unavailable · try Test voice');return false;}
+   job.attempts++;job.started=false;job.requested=Date.now();inflight=job;lastUtterance=u;
+   u.onstart=function(){if(lastUtterance===u)started(job);};
+   u.onend=function(){if(lastUtterance===u){started(job);inflight=null;lastUtterance=null;sayStatus(prefs.enabled?'Voice ready · waiting for timer':'Test finished');}};
+   u.onerror=function(e){if(lastUtterance===u)failure(job,e.error||'unavailable');};
+   if(synth.paused&&synth.resume)synth.resume();
+   sayStatus(job.attempts>1?'Retrying speech':'Voice requested');
+   synth.speak(u);return true;
+  }catch(e){failure(job,'unavailable');return false;}
  }
- function cancel(){if(lastUtterance&&available){try{synth.cancel();}catch(e){}}lastUtterance=null;}
+ function speak(text,manual){
+  if(!available){sayStatus('Speech is unavailable in this browser.');return false;}
+  if(!voiceLease()){sayStatus('Close or disable voice in the other phone tab first.');return false;}
+  if(manual){clearQueue();return launch({text:text,manual:true,started:false,attempts:0,expires:Date.now()+20000});}
+  return false;
+ }
+ function queue(text,m,now){
+  // At most one delayed message. If the device wakes after multiple intervals, the latest reading wins.
+  pending={text:text,id:m.id,phase:m.phase||'work',completion:!m.running,attempts:0,requested:0,retryAt:now,expires:now+20000,busyAt:0};
+ }
+ function service(m,now){
+  if(inflight){
+   var job=inflight;
+   if(!job.started&&now-job.requested>6000){failure(job,'start timeout');var retry=pending;cancelEngine();pending=retry;}
+   else if(job.started&&now-job.requested>30000){cancelEngine();lastError='end timeout';sayStatus('Speech engine recovered');}
+  }
+  if(!pending)return;
+  if(now>pending.expires||!m||m.id!==pending.id||(m.phase||'work')!==pending.phase||(!m.running&&!pending.completion)){if(now>pending.expires||m)pending=null;return;}
+  if(inflight||now<pending.retryAt)return;
+  if(!voiceLease()){sayStatus('Voice is active in another phone tab.');return;}
+  if(synth.speaking||synth.pending||synth.paused){
+   if(!pending.busyAt)pending.busyAt=now;
+   if(now-pending.busyAt<3000){sayStatus('Speech engine busy · waiting');return;}
+   // Clear only this page's stale utterances; no continuous/silent playback.
+   cancelEngine();if(synth.paused&&synth.resume)try{synth.resume();}catch(e){}
+  }
+  var next=pending;pending=null;launch(next);
+ }
  function set(k,v){
-  prefs[k]=v;prefs=voiceDefaults(prefs);writeFn(storageKey,prefs);scheduler.reset();
-  if(k==='enabled'){if(prefs.enabled){sayStatus('Enabled · tap Test voice to activate');speak(prefs.lang==='hu-HU'?'Hangjelzés bekapcsolva.':'Voice feedback enabled.',true);}else{cancel();release();sayStatus('Voice feedback off');}}
+  prefs[k]=v;prefs=voiceDefaults(prefs);writeFn(storageKey,prefs);scheduler.reset();pending=null;
+  if(k==='enabled'){if(prefs.enabled){sayStatus('Enabled · tap Test voice to activate');speak(prefs.lang==='hu-HU'?'Hangjelzés bekapcsolva.':'Voice feedback enabled.',true);}else{clearQueue();release();keepAwake(false);sayStatus('Voice feedback off');}}
+  if(k==='keepAwake'&&!prefs.keepAwake)keepAwake(false);
  }
  function test(){speak(prefs.lang==='hu-HU'?'Öt perc van hátra.':'Five minutes remaining.',true);}
  function speakNow(){var m=null;try{m=getModel(Date.now());}catch(e){}if(!m){sayStatus('No active timer yet.');return;}speak(voiceTimerText(m,prefs),true);}
  function tick(){
-  if(!prefs.enabled||!available){scheduler.reset();release();return;}
+  if(!prefs.enabled||!available){scheduler.reset();release();keepAwake(false);return;}
   var m=null,now=Date.now();try{m=getModel(now);}catch(e){}
-  if(!m){scheduler.reset();release();if(!lastUtterance)sayStatus('Waiting for an active synced timer');return;}
+  keepAwake(!!(m&&m.running));
+  if(!m){service(null,now);if(!inflight){release();sayStatus('Waiting for a fresh synced timer');}return;}
   var text=scheduler.step(m,prefs,now);
-  if(!m.running&&!text){release();if(!lastUtterance)sayStatus('Timer paused or complete');return;}
+  if(!m.running&&!text&&!pending&&!inflight){if(!inflight){release();sayStatus('Timer paused or complete');}return;}
+  if(text)queue(text,m,now);
   if(m.running&&!voiceLease()){sayStatus('Voice is active in another phone tab.');return;}
-  if(text)speak(text,false);else if(!lastUtterance)sayStatus(unlock?'Listening to '+(m.name||'timer'):'Listening · tap Test voice if silent');
+  service(m,now);
+  if(!inflight&&!pending)sayStatus(lastError?'Speech issue · tap Test voice':unlock?'Listening to '+(m.name||'timer'):'Listening · tap Test voice if silent');
  }
  function draw(parent,heading,detail){
   var box=document.createElement('section');box.className='phoneVoiceSettings';box.setAttribute('aria-label','Voice feedback');panel=box;
@@ -552,20 +611,20 @@ function createPhoneVoice(storageKey,readFn,writeFn,getModel){
   function voiceOptions(){var vs=available&&synth.getVoices?Array.from(synth.getVoices()):[];voicesInput.innerHTML='';var def=document.createElement('option');def.value='';def.textContent='Device default';voicesInput.appendChild(def);vs.filter(function(v){return v.lang.toLowerCase().slice(0,2)===prefs.lang.slice(0,2).toLowerCase();}).forEach(function(v){var o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+(v.localService?'':' · online');voicesInput.appendChild(o);});voicesInput.value=prefs.voice; if(voicesInput.selectedIndex<0)voicesInput.value='';}
   voicesInput.onchange=function(){set('voice',voicesInput.value);};voiceOptionsCurrent=voiceOptions;voiceOptions();
   function range(k,label,min,max,step){var x=document.createElement('input');x.type='range';x.min=String(min);x.max=String(max);x.step=String(step);x.value=String(prefs[k]);row(label,x);x.onchange=function(){set(k,Number(x.value));};}
-  range('volume','Volume',0,1,.05);range('rate','Speed',.7,1.4,.05);check('finish','Timer completion');check('transitions','Activity / work-rest changes');check('finalMinute','Final minute');
+  range('volume','Volume',0,1,.05);range('rate','Speed',.7,1.4,.05);check('finish','Timer completion');check('transitions','Activity / work-rest changes');check('finalMinute','Final minute');check('keepAwake','Keep phone screen awake');
   var b=add('button','Test voice');b.type='button';b.className='voiceTest';b.disabled=!available;b.onclick=test;var live=add('button','Speak now');live.type='button';live.className='voiceTest';live.disabled=!available;live.onclick=speakNow;
-  var stateText=add('p',status||(!available?'Speech unavailable on this device.':prefs.enabled?'Voice enabled · tap Test voice':'Voice feedback off'));stateText.className='voiceStatus';stateText.setAttribute('role','status');
+  var stateText=add('p',status||(!available?'Speech unavailable on this device.':prefs.enabled?'Voice enabled · tap Test voice':'Voice feedback off'));stateText.className='voiceStatus';stateText.setAttribute('role','status');var log=add('p',detailText());log.className='voiceDetail voiceHint';
   parent.appendChild(box);
  }
  if(available&&synth.addEventListener)synth.addEventListener('voiceschanged',function(){if(panel&&panel.isConnected&&voiceOptionsCurrent)voiceOptionsCurrent();});
- if(typeof window!=='undefined'){window.addEventListener('pagehide',release);window.addEventListener('storage',function(e){if(e.key===storageKey){prefs=voiceDefaults(readFn(storageKey,null));scheduler.reset();if(!prefs.enabled){cancel();release();}}});}
+ if(typeof window!=='undefined'){window.addEventListener('pagehide',function(){release();keepAwake(false);});window.addEventListener('storage',function(e){if(e.key===storageKey){prefs=voiceDefaults(readFn(storageKey,null));scheduler.reset();if(!prefs.enabled){clearQueue();release();keepAwake(false);}}});}
  return {tick:tick,draw:draw,test:test,get enabled(){return prefs.enabled;},set:set,reset:scheduler.reset};
 }
 
 
 var tsVoiceRemote=null,tsVoiceBusy=false,tsVoiceAt=0;
 function tsVoiceModel(now){
- if(!tsVoiceRemote||tsVoiceRemote.key!==key||now-tsVoiceRemote.at>=12000||!window.TimeSliceCloud)return null;
+ if(!tsVoiceRemote||tsVoiceRemote.key!==key||now-tsVoiceRemote.at>=45000||!window.TimeSliceCloud)return null;
  var raw=tsVoiceRemote.response;if(!raw||!raw.frame||raw.frame.status==='archived')return null;
  var session=window.TimeSliceCloud.project(raw.frame,Number(raw.server_ms)+Math.max(0,now-tsVoiceRemote.at)),a=session.activities[session.index];
  if(!a)return null;
@@ -575,7 +634,7 @@ var tsVoice=createPhoneVoice('timesliceVoicePrefs-v1',tsRead,tsWrite,tsVoiceMode
 function tsVoicePoll(){
  if(!tsVoice.enabled||!tsValidKey(key)||tsVoiceBusy||Date.now()-tsVoiceAt<3000)return;
  var k=key;tsVoiceBusy=true;tsVoiceAt=Date.now();
- tsCall('cloud_get',{p_key:k},function(err,r){tsVoiceBusy=false;if(k!==key)return;if(err||!r||!r.frame||!Number.isFinite(Number(r.server_ms))){tsVoiceRemote=null;return;}tsVoiceRemote={key:k,response:r,at:Date.now()};});
+ tsCall('cloud_get',{p_key:k},function(err,r){tsVoiceBusy=false;if(k!==key)return;if(err)return;if(!r||!r.frame||!Number.isFinite(Number(r.server_ms))){tsVoiceRemote=null;return;}tsVoiceRemote={key:k,response:r,at:Date.now()};});
 }
 tsVoice.draw($('tsVoiceCard'),'Voice feedback','Phone speaker for a running shared TimeSlice session. Watch-local-only plans cannot be heard here yet.');
 setInterval(function(){tsVoicePoll();tsVoice.tick();},750);
