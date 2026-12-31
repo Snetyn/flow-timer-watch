@@ -27,6 +27,14 @@ self.addEventListener("activate",function(event){
 self.addEventListener("fetch",function(event){
   var req=event.request,u=new URL(req.url);
   if(req.method!=="GET"||u.origin!==self.location.origin)return;
+  // Cache the pinned release separately so it never replaces the stable fallback.
+  if(u.pathname===new URL('checklist-v92.html',ROOT).pathname){
+    var pinned=new URL(u.pathname,ROOT).href;
+    event.respondWith(caches.open(NAME).then(function(cache){
+      return freshPage(req.url).then(function(response){return keepPage(cache,pinned,response);})
+        .catch(function(error){return cache.match(pinned).then(function(hit){if(hit)return hit;throw error;});});
+    }));return;
+  }
   var page=u.pathname===new URL(ROOT).pathname||u.pathname===new URL("index.html",ROOT).pathname;
   var checklist=u.pathname===new URL(CHECKLIST).pathname;
   if(page||checklist){
