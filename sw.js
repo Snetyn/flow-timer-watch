@@ -28,7 +28,7 @@ self.addEventListener("fetch",function(event){
   var req=event.request,u=new URL(req.url);
   if(req.method!=="GET"||u.origin!==self.location.origin)return;
   // Cache the pinned release separately so it never replaces the stable fallback.
-  if(u.pathname===new URL('checklist-v98.html',ROOT).pathname||u.pathname===new URL('checklist-v97.html',ROOT).pathname||u.pathname===new URL('checklist-v96.html',ROOT).pathname||u.pathname===new URL('checklist-v95.html',ROOT).pathname||u.pathname===new URL('checklist-v94.html',ROOT).pathname||u.pathname===new URL('checklist-v92.html',ROOT).pathname||u.pathname===new URL('checklist-v93.html',ROOT).pathname){
+  if(u.pathname===new URL('checklist-v99.html',ROOT).pathname||u.pathname===new URL('checklist-v98.html',ROOT).pathname||u.pathname===new URL('checklist-v97.html',ROOT).pathname||u.pathname===new URL('checklist-v96.html',ROOT).pathname||u.pathname===new URL('checklist-v95.html',ROOT).pathname||u.pathname===new URL('checklist-v94.html',ROOT).pathname||u.pathname===new URL('checklist-v92.html',ROOT).pathname||u.pathname===new URL('checklist-v93.html',ROOT).pathname){
     var pinned=new URL(u.pathname,ROOT).href;
     event.respondWith(caches.open(NAME).then(function(cache){
       return freshPage(req.url).then(function(response){return keepPage(cache,pinned,response);})
