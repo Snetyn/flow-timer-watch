@@ -2064,9 +2064,9 @@ html.phone-mode .phone #extraEffortPhone{width:24px;min-width:24px}
 var launchURL=new URL(location.href);
 if(launchURL.searchParams.get('watch')==='1'&&!launchURL.searchParams.has('preview')&&
    (launchURL.searchParams.has('_flowFresh')||launchURL.searchParams.get('latest')==='1')){
- var target=new URL('checklist-v92.html',location.href);
+ var target=new URL('checklist-v93.html',location.href);
  target.searchParams.set('watch','1');
- target.searchParams.set('v','92');
+ target.searchParams.set('v','93');
  target.searchParams.set('_flowFresh',String(Date.now()));
  target.hash=location.hash;
  if(navigator.onLine!==false){location.replace(target.href);return;}
