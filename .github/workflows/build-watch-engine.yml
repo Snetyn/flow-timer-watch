@@ -20,7 +20,7 @@ jobs:
       - uses: android-actions/setup-android@v4
         with:
           cmdline-tools-version: 15859902
-          packages: "platforms;android-37.0 build-tools;36.0.0"
+          packages: "platforms;android-37.2 build-tools;36.0.0"
       - name: Use verified stable Mozilla GeckoView version
         run: echo 'GECKO_VERSION=162.0.20261218144139' >> "$GITHUB_ENV"
       - name: Test URL policy
@@ -37,8 +37,10 @@ jobs:
           mkdir -p deliver/arm32 deliver/arm64
           cp flow-watch-gecko/app/build/outputs/apk/release/app-armeabi-v7a-release-unsigned.apk deliver/arm32/Flow-Watch-Engine-0.2.0-armv7-unsigned.apk
           cp flow-watch-gecko/app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk deliver/arm64/Flow-Watch-Engine-0.2.0-arm64-unsigned.apk
-          unzip -Z1 deliver/arm32/*.apk | grep -q '^lib/armeabi-v7a/libxul.so$'
-          unzip -Z1 deliver/arm64/*.apk | grep -q '^lib/arm64-v8a/libxul.so$'
+          unzip -Z1 deliver/arm32/*.apk > /tmp/arm32-entries
+          grep -q '^lib/armeabi-v7a/libxul.so$' /tmp/arm32-entries
+          unzip -Z1 deliver/arm64/*.apk > /tmp/arm64-entries
+          grep -q '^lib/arm64-v8a/libxul.so$' /tmp/arm64-entries
           echo "$GECKO_VERSION" > deliver/arm32/gecko-version.txt
           echo "$GECKO_VERSION" > deliver/arm64/gecko-version.txt
           cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" deliver/arm32/
