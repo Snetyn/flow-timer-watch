@@ -16,21 +16,12 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.13'
+          gradle-version: '9.5.0'
       - uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-36 build-tools;36.0.0"
-      - name: Resolve Mozilla stable engine version
-        run: |
-          curl --fail --silent --show-error --location 'https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/maven-metadata.xml' -o /tmp/gecko-metadata.xml
-          python3 - <<'PY'
-          import xml.etree.ElementTree as ET,os,re
-          root=ET.parse('/tmp/gecko-metadata.xml').getroot()
-          version=root.findtext('versioning/release') or root.findtext('versioning/latest')
-          assert version and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',version), version
-          print("Stable GeckoView",version)
-          with open(os.environ['GITHUB_ENV'],'a') as f:f.write('GECKO_VERSION='+version+'\n')
-          PY
+          packages: "platforms;android-37 build-tools;36.0.0"
+      - name: Use verified stable Mozilla GeckoView version
+        run: echo 'GECKO_VERSION=162.0.20261218144139' >> "$GITHUB_ENV"
       - name: Test URL policy
         working-directory: flow-watch-gecko
         run: |
