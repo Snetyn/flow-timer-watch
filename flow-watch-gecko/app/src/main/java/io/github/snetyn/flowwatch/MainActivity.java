@@ -236,7 +236,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showShellMenu() {
-        panel("Flow Watch", "Embedded engine 0.2.1");
+        panel("Flow Watch", "Engine 0.2.2 · Home to exit");
         addButton("Return to Flow", () -> {
             if (session == null) { if (createViewer()) latest(null); }
             else if (failed || !FlowPolicy.allowed(currentUrl)) latest(null);

@@ -3,6 +3,8 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowFullscreen">true</item>
+        <!-- Flow uses horizontal and circular drag controls; Home remains available to leave. -->
+        <item name="android:windowSwipeToDismiss">false</item>
         <item name="android:windowBackground">#071013</item>
         <item name="android:colorAccent">#57D9BC</item>
         <item name="android:colorControlHighlight">#28474B</item>

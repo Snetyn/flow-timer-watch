@@ -1,8 +1,8 @@
-# Flow Watch Engine 0.2.1
+# Flow Watch Engine 0.2.2
 
 A standalone, experimental Wear OS app embedding Mozilla GeckoView (the Firefox rendering engine). Designed for watches without Android System WebView. Uses the identical public Flow site, same package/signature as the 0.1.0 system-WebView pilot but requires one new pairing because the browser storage engines are separate. No Samsung browser UI, fixed watch viewport and touch events handled by the Flow web app. Latest build loads on startup and explicit reload. This version is larger and its startup/RAM/battery performance must be tested on real watch hardware.
 
-Check `adb shell getprop ro.product.cpu.abilist` to choose arm32 (armeabi-v7a) or arm64 (arm64-v8a). Install signed APK using `adb install -r APK_FILENAME.apk`. Open Flow Watch, pair privately using existing key or watch pairing link. Native Back opens the shell menu; Flow's own close buttons handle page overlays. External navigation is restricted to the existing HTTPS Flow project, no JS bridge or imported browser credentials. No location, camera, contact or microphone permissions requested. The device's normal back/swipe UI remains.
+Check `adb shell getprop ro.product.cpu.abilist` to choose arm32 (armeabi-v7a) or arm64 (arm64-v8a). Install signed APK using `adb install -r APK_FILENAME.apk`. Open Flow Watch, pair privately using existing key or watch pairing link. Native Back opens the shell menu; Flow's own close buttons handle page overlays. External navigation is restricted to the existing HTTPS Flow project, no JS bridge or imported browser credentials. No location, camera, contact or microphone permissions requested. The 0.2.2 native activity disables Wear OS swipe-to-dismiss; use the physical Home button to leave Flow. Native Back and Flow's controls remain available. No gesture recognizers within Flow were changed.
 
 0.2.1 fixes false offline overlays after Gecko redirect cancellation and blank/preview frames. Only a current main Flow document error or a 25-second no-commit timeout invokes recovery; successful navigation clears an offline overlay. Pairing storage and signing identity are unchanged.
 
