@@ -2264,7 +2264,7 @@ html.phone-mode #phoneFocus .focusModeRow .focusByTime{background:var(--mobile-c
 </style>
 <style>
 /* v110: daily effort and recurring habits */
-#watchScreen #watchRewardRow #rankWatch{max-width:145px;font-size:11px}
+#watchScreen #watchRewardRow #rankWatch{max-width:145px;font-size:11px}#watchScreen[data-watch-theme=daylight] #rankWatch{background:#152637!important}
 .habitTask .taskTick .mark{border-color:#c4a4ff!important}
 .habitTask .taskTimerOpen .label{color:#c4a4ff!important}
 .habitTask.done .taskTimerOpen .label{color:#a798bf!important}
@@ -2285,7 +2285,7 @@ html[data-phone-theme="daylight"] .habitInline{color:#624399;background:#eee7fa}
 html[data-phone-theme="daylight"] .habitInlineRow button,html[data-phone-theme="daylight"] .habitInlineHead button{color:#624399!important}
 #missionHub{display:none}
 html.mission-hub #missionHub{display:grid;position:fixed;inset:0;z-index:10;grid-template-columns:220px minmax(0,1fr);background:#10141c;color:#e8edf5;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;text-align:left}
-html.mission-hub #phoneQuickNav{display:none!important}
+html.mission-hub #phoneQuickNav,html.mission-hub #compactHeader,html.mission-hub #compactActions,html.mission-hub #compactProgressSlot,html.mission-hub #compactPairSlot,html.mission-hub .phone .liveList{display:none!important}
 html.mission-hub #phoneRoutines,html.mission-hub #activityPanel{bottom:0;z-index:120}
 html.mission-hub #phoneActiveSession{z-index:121}
 html.mission-hub #phoneFocus:not([hidden]){z-index:120}
@@ -2358,7 +2358,7 @@ html.mission-hub #missionHub *{box-sizing:border-box}
 <div class="watchProgress" id="watchProgress" role="status" aria-live="polite"><strong id="watchCount">0/0</strong><span id="watchCountLabel">done</span></div>
 </div><div class="watchTools" id="watchTools"><div class="watchHudLine" id="watchHudLine"><div class="extraRow extraWatchRow" id="extraWatchRow"><button id="extraWatch" type="button" aria-label="Record an unplanned accomplishment">+2</button><button id="miniWatch" class="miniExtra" type="button" aria-label="Record a one minute task">+1</button><span class="extraBadge" id="extraWatchBadge" aria-live="polite"><strong id="extraWatchCount">0</strong> <small>extra</small><span class="extraEffortMeter" id="extraEffortWatch" role="img" aria-label="Estimated extra effort"></span></span><button class="undoExtra" id="undoExtraWatch" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div>
 <button id="assistantWatch" class="assistantShortcut" type="button" aria-label="Flow Assistant">✦</button><button id="watchDisplayButton" type="button" aria-label="Display settings">⚙</button>
-</div><div class="watchRewardRow" id="watchRewardRow"><button id="freeWatch" type="button" aria-label="Free work timer">◷</button><button id="rankWatch" type="button" aria-label="Open rank">◆ Bronze I · 0 ★</button></div></div></header>
+</div><div class="watchRewardRow" id="watchRewardRow"><button id="freeWatch" type="button" aria-label="Free work timer">◷</button><button id="rankWatch" type="button" aria-label="Daily goal">0% · Fresh day</button></div></div></header>
 <div id="watchFocusListHead" class="focusListHead" hidden></div><button id="orgWatchFilter" type="button" aria-label="Folders and tags" hidden>All tasks ▾</button><div id="watchTasks" class="list"></div><section id="watchFocus" class="focusPanel" aria-label="Now" hidden></section>
 <div class="footer" id="watchFooter"><div class="footerActions" id="watchActions"><button id="syncWatch" type="button">&#8635; Sync</button><button class="reset" id="resetWatch" type="button" disabled>Reset</button><button class="checked" id="clearCheckedWatch" type="button" aria-label="Clear checked items" disabled>✓ Clear</button><button class="clear" id="clearWatch" type="button" disabled>Clear</button></div><div id="watchStatus" class="status">Connecting…</div></div>
 <section id="watchDisplayPanel" role="dialog" aria-modal="true" aria-label="Display settings" hidden>
@@ -2377,7 +2377,7 @@ html.mission-hub #missionHub *{box-sizing:border-box}
 <p id="phoneIntro">Send a checklist to your watch. Enter one task on each line.</p>
 <div id="compactHeader" class="compact-only"><span role="heading" aria-level="1">Today</span></div><div id="compactPairSlot"></div><div id="compactProgressSlot"></div><div id="compactActions" class="compact-only"></div>
 <button id="focusPhoneLaunch" type="button">Try Focus mode</button><section id="phoneFocus" class="focusPanel" aria-label="Now" hidden></section><button id="watchSetupLaunch" type="button" class="watchSetupLaunch"><span class="setupLaunchIcon">◉</span><span><strong>Watch Studio</strong><small>Preview and customize your watch</small></span><span class="setupLaunchArrow">›</span></button><button id="phoneSyncView" class="viewSyncToggle secondary" type="button" aria-pressed="false" disabled>Sync screens: OFF</button><details class="displayPanel" id="phoneDisplayPanel"><summary>⚙ Phone display settings · v110</summary><button id="routinePhoneEntry" class="secondary" type="button">Daily routines</button><div class="phonePanelPicker"><div class="phoneSettingsTitle"><strong>Phone settings</strong><small>Display controls apply to this phone</small></div><select id="phonePanelSelect" aria-label="Phone settings panel"></select><button id="phoneLocalDone" type="button" aria-label="Close phone display settings" hidden>Done</button></div><nav id="phoneSettingsTabs" aria-label="Phone settings categories"></nav><div id="phoneDisplayOptions"></div><button id="classicReturnCompact" class="secondary" type="button">Switch to compact phone layout</button></details>
-<button id="assistantPhone" class="assistantLaunch" type="button" aria-label="Open Flow Assistant">✦ Echo</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Bronze I</strong><small>0 min today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Checklist progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">Extra +2m</button><button id="miniPhone" class="miniExtra" type="button">Mini +1m</button><span class="extraCount" id="extraPhoneCount">0 extra</span><span class="extraEffortMeter" id="extraEffortPhone" role="img" aria-label="Estimated extra effort"></span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
+<button id="assistantPhone" class="assistantLaunch" type="button" aria-label="Open Flow Assistant">✦ Echo</button><div class="rewardCard" id="phoneRewardCard"><button id="freePhone" type="button">◷ Free work timer</button><button id="rankPhone" type="button"><strong>Fresh day · 0%</strong><small>0 credits today</small></button></div><div class="summary" id="phoneSummary"><div id="compactSummaryTop"><canvas id="phoneProgressCircle" width="144" height="144" role="img" aria-label="Daily goal progress" hidden></canvas><div id="compactSummaryDetails"><div id="compactRankSlot"></div><div class="summaryLine"><span>List progress</span><strong id="phoneCount">0/0 done</strong></div><div class="meter" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="phoneMeter"><i id="phoneFill"></i></div></div></div><div class="extraRow"><button id="extraPhone" type="button">Extra +2m</button><button id="miniPhone" class="miniExtra" type="button">Mini +1m</button><span class="extraCount" id="extraPhoneCount">0 extra</span><span class="extraEffortMeter" id="extraEffortPhone" role="img" aria-label="Estimated extra effort"></span><button id="undoExtraPhone" type="button" aria-label="Undo one extra accomplishment" disabled>−</button></div><div id="phoneBonus" class="bonusReward" aria-label="Bonus accomplishments"></div></div>
 <div id="pairPanel" class="pair" hidden>
 <label for="pairToken">Pairing key</label>
 <input id="pairToken" autocomplete="off" placeholder="Paste pairing key">
@@ -3957,7 +3957,7 @@ function loadRewards(){
 }
 function saveRewards(){write(rewardKey(),rewardState);}
 function rewardDay(ts){var d=new Date(ts),pad=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
-function queueReward(id,stars,source,at){if(!rewardState||!validToken(token)||!stars)return;var priorRank=rankFor(rewardTotals().total).name;rewardState.queue.push({id:id,stars:stars,source:source,at:new Date(at).toISOString()});saveRewards();updateRewardUI();if(priorRank!==rankFor(rewardTotals().total).name)rankFlash();}
+function queueReward(id,stars,source,at){if(!rewardState||!validToken(token)||!stars)return;rewardState.queue.push({id:id,stars:stars,source:source,at:new Date(at).toISOString()});saveRewards();updateRewardUI();}
 function manualExtraEvent(e){
  if(!e||e.source!=="manual")return 0;
  return e.id.indexOf("x2_")===0?1:e.id.indexOf("x2u_")===0?-1:e.id.indexOf("x1_")===0?.5:e.id.indexOf("x1u_")===0?-.5:0;
@@ -5725,7 +5725,7 @@ function drawSetupControls(){
 }
 function openWatchSetup(){
  if(!phone)return;setupLoad();$('setupTargetTitle').textContent=setupBoth?'Both · shared appearance':'Watch Studio';setupOpen=true;$('watchSetupPanel').hidden=false;document.body.classList.add('setup-open');
- if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v108.html?preview=1&v=108',location.href).href;
+ if(!$('watchPreviewFrame').getAttribute('src'))$('watchPreviewFrame').src=new URL('checklist-v110.html?preview=1&v=110',location.href).href;
  drawSetupControls();setupRefresh();
 }
 function closeWatchSetup(){
@@ -5802,7 +5802,7 @@ function focusTodayText(n){return n+' timed ★ today';}
 function drawFocusOrbit(ctx,x,y,r,blocks,goal,pulse,showRing,showDots){
  var start=-Math.PI/2,turn=2*Math.PI;
  ctx.save();ctx.lineCap='round';if(showRing!==false){ctx.lineWidth=Math.max(2,r*.018);ctx.strokeStyle=watchPalette()?watchPalette().track:'#294748';ctx.beginPath();ctx.arc(x,y,r,start,start+turn);ctx.stroke();
- var pct=Math.min(1,blocks/Math.max(1,goal));if(pct){ctx.strokeStyle=dailyScore().color;ctx.beginPath();ctx.arc(x,y,r,start,start+turn*pct);ctx.stroke();}
+ var pct=dailyScore().progress;if(pct){ctx.strokeStyle=dailyScore().color;ctx.beginPath();ctx.arc(x,y,r,start,start+turn*pct);ctx.stroke();}
  }var count=blocks%12;if(blocks&&count===0)count=12;if(showDots!==false){
  for(var i=0;i<12;i++){var a=start+i*turn/12;ctx.beginPath();ctx.arc(x+Math.cos(a)*(r-8),y+Math.sin(a)*(r-8),i<count?3.7:2.1,0,turn);ctx.fillStyle=watchPalette()?(i<count?watchPalette().reward:watchPalette().rewardTrack):i<count?(pulse>0?'#ffda82':'#92f3cb'):'#476162';ctx.fill();}
  }ctx.restore();
@@ -5817,7 +5817,7 @@ function focusPaintNow(){
  if(document.hidden||focusHost().classList.contains('actionMinimal'))return;
  if((!focusEnabled()&&!viewNowOverride)||focusPage!=='now'||!rewardState)return;
  var m=momentumTotals(),r=rewardTotals(),pulse=Math.max(0,(bonusPulseUntil-Date.now())/600);
- focusCanvas(fe('focusOrbit'),function(ctx,w,h){drawFocusOrbit(ctx,w/2,h/2,Math.min(w,h)*.47,dailyScore().stars,dailyGoal(m),pulse,panelOn(localDisplay(),"nowRing"),panelOn(localDisplay(),"nowRewards"));});
+ focusCanvas(fe('focusOrbit'),function(ctx,w,h){drawFocusOrbit(ctx,w/2,h/2,Math.min(w,h)*.47,m.today,dailyGoal(m),pulse,panelOn(localDisplay(),"nowRing"),panelOn(localDisplay(),"nowRewards"));});
  if(panelOn(localDisplay(),'nowRank'))focusCanvas(fe('focusGem'),function(ctx,w,h){drawRankCrystal(ctx,w/2,h/2,Math.min(w,h)*.40,r.total,pulse);});
 }
 function focusApply(){
@@ -6468,7 +6468,7 @@ function compactOpenSheet(id){
 }
 function compactSettingsClose(){if(!compactPhone())['watchSetupLaunch','phoneSyncView','watchLink'].forEach(compactRestore);compactCloseSheet(true);}
 function compactLayout(on){
- compactEnabled=!!on;document.documentElement.classList.toggle('compact-phone',compactEnabled);write('flowPhoneCompact-v1',compactEnabled);
+ compactEnabled=!!on;document.documentElement.classList.toggle('compact-phone',compactEnabled);if(new URL(location.href).searchParams.get('hub')!=='1')write('flowPhoneCompact-v1',compactEnabled);
  var moves=[['phoneSyncInfo','compactHeader'],['pairPanel','compactPairSlot'],['phoneSummary','compactProgressSlot'],['freePhone','compactActions'],['assistantPhone','compactActions'],['rankPhone','compactRankSlot'],['watchSetupLaunch','compactStudioSlot'],['phoneSyncView','compactSyncSlot'],['watchLink','compactLinkSlot'],['phoneEditorFields','compactEditorSlot'],['clearCheckedPhone','compactListActionsSlot'],['phoneCheckedConfirm','compactListActionsSlot'],['resetPhone','compactListActionsSlot'],['phoneResetConfirm','compactListActionsSlot'],['clearPhone','compactListActionsSlot'],['phoneClearConfirm','compactListActionsSlot']];
  moves.forEach(function(m){if(on)compactMove($(m[0]),$(m[1]));else compactRestore(m[0]);});
  $('send').textContent=on?'Save & sync':'Send to watch';$('load').textContent=on?'Reload from watch':'Load current checklist';
@@ -6490,7 +6490,7 @@ function compactUpdate(){
 }
 function initCompactPhone(){
  if(!phone)return;
- compactLayout(read('flowPhoneCompact-v1',true)!==false);
+ compactLayout(new URL(location.href).searchParams.get('hub')==='1'||read('flowPhoneCompact-v1',true)!==false);
  $('compactEdit').onclick=function(){if(validToken(token))compactOpenSheet('compactEditorSheet');};
  $('compactListMenu').onclick=function(){compactOpenSheet('compactActionsSheet');};
  ['compactEditorSheet','compactActionsSheet','compactSettingsSheet'].forEach(function(id){
@@ -7428,13 +7428,13 @@ function habitInline(list){
  var manage=makeRoutineButton('⋯','',function(){openRoutines();});manage.setAttribute('aria-label','Manage daily habits');head.appendChild(manage);wrap.appendChild(head);
  due.forEach(function(r){
   var line=document.createElement('div');line.className='habitInlineRow';var name=document.createElement('span');name.textContent=r.text;line.appendChild(name);
-  var add=makeRoutineButton('+','',function(){if(routineBusy||busy||phoneBusy)return;routineMutation('add',{id:r.id});});add.disabled=routineBusy||busy||phoneBusy;add.setAttribute('aria-label','Add habit '+r.text+' to list');line.appendChild(add);wrap.appendChild(line);
+  var add=makeRoutineButton('+','',function(){routineMutation('add',{id:r.id});});add.disabled=routineBusy;add.setAttribute('aria-label','Add habit '+r.text+' to list');line.appendChild(add);wrap.appendChild(line);
  });
  if(!due.length){var note=document.createElement('div');note.className='habitNotice';note.textContent='Added habits appear in violet in your list.';wrap.appendChild(note);}
  if(routineNotice&&/^(Not saved|Offline|Syncing|Send or load|Added ·)/.test(routineNotice)){var error=document.createElement('div');error.className='habitNotice';error.textContent=routineNotice;wrap.appendChild(error);}
  list.insertBefore(wrap,list.firstChild);
 }
-var hubRoot=null,hubFingerprint='',hubTab='overview';
+var hubRoot=null,hubFingerprint='',hubTab='overview',hubPairOpen=false;
 function habitRefresh(){
  if(previewMode||!routineData)return;
  if(typeof hubPaint==='function')hubPaint();
@@ -7471,19 +7471,19 @@ function hubRoutineRow(r,parent){
  hubNode('small','',r.category+' · '+routineRepeatLabel(r)+(r.reminder?' · '+r.reminder:''),name);
  var added=r.added_day===routineData.day;
  var b=hubButton(added?'Added today':'+ Add to list',function(){routineMutation('add',{id:r.id});},row,'mHubSmall');
- b.disabled=added||!validToken(token)||routineBusy||busy||phoneBusy;
+ b.disabled=added||!validToken(token)||routineBusy;
  if(added)b.title='This habit was added today; its task may have been cleared or already exist in the checklist.';
 }
 function hubPaint(){
  if(!hubRoot||!rewardState)return;
  var d=dailyScore(),m=momentumTotals(),t=rewardTotals(),n=counts(),day=rewardDay(Date.now()),habits=habitTodayRows(),ordinary=orderedTasks(state).filter(function(x){return !habitTask(x);}),habitTasks=orderedTasks(state).filter(habitTask),summary=activitySummary(activityCurrentEvents(day)),sync=$('phoneSyncInfo').textContent;
  // Avoid DOM replacement every timer tick; controls retain focus while data is unchanged.
- var key=JSON.stringify([hubTab,token,d.stars,d.goal,n,ordinary,habitTasks,habits,routineNotice,sync,m.today,t.days,summary.work,summary.rest,summary.done,summary.extra,!!busy,!!phoneBusy,!!routineBusy]);
+ var key=JSON.stringify([hubTab,token,d.stars,d.goal,n,ordinary,habitTasks,habits,routineNotice,sync,m.today,t.days,summary.work,summary.rest,summary.done,summary.extra,!!phoneBusy,!!routineBusy]);
  if(key===hubFingerprint)return;hubFingerprint=key;
  var get=function(id){return document.getElementById(id);};
  get('mHubDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
  get('mHubSyncText').textContent=!validToken(token)?'Not paired':sync||'Connecting…';get('mHubDot').classList.toggle('synced',sync==='Synced');
- get('mHubPair').hidden=validToken(token);get('mHubGoalPct').textContent=d.percent+'%';get('mHubGauge').style.setProperty('--goalArc',360*d.progress+'deg');get('mHubGauge').style.setProperty('--goalColor',d.color);get('mHubGoalTitle').textContent=d.name;get('mHubGoalTitle').style.color=d.color;
+ get('mHubPair').hidden=validToken(token)&&!hubPairOpen&&!/not recognized|not paired/i.test(sync);get('mHubGoalPct').textContent=validToken(token)&&!/not recognized/i.test(sync)?d.percent+'%':'—';get('mHubGauge').style.setProperty('--goalArc',360*d.progress+'deg');get('mHubGauge').style.setProperty('--goalColor',d.color);get('mHubGoalTitle').textContent=validToken(token)&&!/not recognized/i.test(sync)?d.name:'Connect Flow';get('mHubGoalTitle').style.color=d.color;
  get('mHubGoalDetail').textContent=d.stars+' / '+d.goal+' daily credits · '+m.today+' timed + '+Math.max(0,d.stars-m.today)+' bonus';
  get('mHubTracked').textContent=summary.work+'m';get('mHubTasksStat').textContent=n.done+'/'+n.total;get('mHubHabitStat').textContent=habits.filter(function(r){var x=habitMatch(r);return x&&x.done&&r.added_day===routineData.day;}).length+'/'+habits.length;
  var list=get('mHubTasks');list.textContent='';ordinary.forEach(function(x){hubTaskRow(x,list,false);});if(!ordinary.length)hubNode('div','mHubDim',validToken(token)?'No ordinary tasks in your checklist.':'Pair your Flow devices to see your tasks.',list);
@@ -7493,7 +7493,7 @@ function hubPaint(){
  for(var i=6;i>=0;i--){var dt=new Date();dt.setDate(dt.getDate()-i);var k=rewardDay(dt.getTime());week.push({label:dt.toLocaleDateString(undefined,{weekday:'short'}),value:k===day?d.stars:Object.prototype.hasOwnProperty.call(t.days,k)?t.days[k]:null});}
  var max=Math.max(1,...week.map(function(x){return x.value||0;}));week.forEach(function(x){var cell=hubNode('div','mHubDay',null,chart),v=hubNode('span','',x.value===null?'—':x.value,cell),bar=hubNode('i','',null,cell);bar.style.height=(x.value===null?0:Math.max(2,Math.round(86*x.value/max)))+'px';hubNode('span','',x.label,cell);cell.title=x.value===null?'No reward record':x.value+' credits';});
  var rank=rankFor(t.total);get('mHubLifetime').textContent=rank.name+' · '+t.total+' lifetime stars';get('mHubLifetime').style.color=rank.color;
- get('mHubDataSummary').textContent=summary.work+' min tracked · '+summary.rest+' min rest · '+summary.done+' completions in today’s activity log';
+ get('mHubStart').disabled=!validToken(token)||/not recognized/i.test(sync);get('mHubEdit').disabled=get('mHubStart').disabled;get('mHubExport').disabled=get('mHubStart').disabled;get('mHubDataSummary').textContent=summary.work+' min tracked · '+summary.rest+' min rest · '+summary.done+' completions in today’s activity log';
  get('mHubDashboard').hidden=hubTab!=='overview';
  get('mHubTaskCard').hidden=hubTab!=='overview'&&hubTab!=='tasks';
  get('mHubHabitCard').hidden=hubTab!=='overview'&&hubTab!=='habits';
@@ -7507,14 +7507,15 @@ function initMissionHub(){
  if(!phone||previewMode)return;
  var q=new URL(location.href).searchParams;
  if(q.get('hub')!=='1')return;
- document.documentElement.classList.add('mission-hub');
+ document.documentElement.classList.add('mission-hub');document.title='Flow · Mission Hub';
  hubRoot=hubNode('section','',null,document.querySelector('main.phone'));hubRoot.id='missionHub';
  // This uses the already initialized phone renderer, RPCs and device tools; no second data store.
- hubRoot.innerHTML='<aside id="mHubSide"><div class="mHubBrand"><span class="mHubLogo">◈</span> Flow</div><div class="mHubSideLabel">Workspace</div><button data-hubtab="overview">◉ &nbsp; Overview</button><button data-hubtab="tasks">☷ &nbsp; Tasks</button><button data-hubtab="habits">↻ &nbsp; Daily habits</button><button data-hubtab="data">▥ &nbsp; Progress & data</button><button data-hubtab="settings">⚙ &nbsp; Settings</button><div class="mHubSideLabel">Tools</div><button id="mHubTimeSlice">◷ &nbsp; TimeSlice</button><button id="mHubEcho">✦ &nbsp; Echo</button><button id="mHubMobile">↗ &nbsp; Phone layout</button><div class="mHubSideFoot">Flow v110<br>Shared checklist · Phone & watch</div></aside><main id="mHubMain"><div class="mHubTop"><div><h1 id="mHubHeading">Mission Hub</h1><div class="mHubDim" id="mHubDate"></div></div><div class="mHubSync"><i class="mHubDot" id="mHubDot"></i><span id="mHubSyncText">Connecting…</span><button id="mHubSync">Refresh</button></div></div><div class="mHubPair" id="mHubPair" hidden><label for="mHubToken">Pair your existing Flow list</label><input id="mHubToken" type="password" placeholder="Pairing key" autocomplete="off"><button id="mHubConnect" class="mHubPrimary">Connect</button><span class="mHubDim" id="mHubPairStatus"></span></div><section id="mHubDashboard"><div class="mHubGrid"><div class="mHubCard mHubHero"><div class="mHubGauge" id="mHubGauge"><div class="mHubGaugeInner"><strong id="mHubGoalPct">0%</strong><small>DAILY GOAL</small></div></div><div><div class="mHubDim">Daily momentum</div><div id="mHubGoalTitle">Fresh day</div><div id="mHubGoalDetail" class="mHubDim"></div><button class="mHubPrimary" id="mHubStart">Start free timer</button></div></div><div class="mHubCard"><div class="mHubCardHeader"><h2>7-day effort</h2><span class="mHubDim">Credits</span></div><div id="mHubChart" class="mHubChart"></div><div class="mHubDim">A missing day is not a failure.</div></div></div><div class="mHubStatGrid"><div class="mHubStat"><strong id="mHubTracked">0m</strong><span>Tracked activity today</span></div><div class="mHubStat"><strong id="mHubTasksStat">0/0</strong><span>Checklist completed</span></div><div class="mHubStat"><strong id="mHubHabitStat">0/0</strong><span>Scheduled habits checked</span></div></div></section><div class="mHubGrid" id="mHubWorkGrid"><section class="mHubCard" id="mHubTaskCard"><div class="mHubCardHeader"><h2>Current checklist</h2><button id="mHubEdit">＋ Edit list</button></div><div class="mHubRows" id="mHubTasks"></div><div class="mHubSection"><button id="mHubFolders">Folders & tags</button> <button id="mHubListActions">List actions</button></div></section><section class="mHubCard" id="mHubHabitCard"><div class="mHubCardHeader"><h2 style="color:#d7c3ff">↻ Daily habits</h2><button id="mHubManageHabits">Manage</button></div><div class="mHubRows" id="mHubHabits"></div><div id="mHubHabitNotice" class="mHubDim mHubSection"></div></section></div><section id="mHubDataCard" class="mHubCard mHubSection"><div class="mHubCardHeader"><h2>Activity & records</h2><span id="mHubLifetime" class="mHubDim"></span></div><div id="mHubDataSummary" class="mHubDim"></div><div class="mHubSection"><button id="mHubActivity">Activity history</button> <button id="mHubRewards">Reward collection</button> <button id="mHubExport">Export current data (JSON)</button></div></section><section id="mHubManagement" class="mHubManagement"><div class="mHubCard"><h2>Watch Studio</h2><div class="mHubDim">Live watch preview, layout, themes and controls.</div><button id="mHubWatch">Configure watch</button></div><div class="mHubCard"><h2>Device appearance</h2><div class="mHubDim">Change this browser’s phone display, or apply both.</div><button id="mHubPhone">Local display</button><button id="mHubBoth">Configure both</button></div><div class="mHubCard"><h2>Sync & timing</h2><div class="mHubDim">Timer, pairing and integration controls.</div><button id="mHubSettings">Open settings</button><button id="mHubTickTick">Refresh TickTick</button></div></section></main>';
+ hubRoot.innerHTML='<aside id="mHubSide"><div class="mHubBrand"><span class="mHubLogo">◈</span> Flow</div><div class="mHubSideLabel">Workspace</div><button data-hubtab="overview">◉ &nbsp; Overview</button><button data-hubtab="tasks">☷ &nbsp; Tasks</button><button data-hubtab="habits">↻ &nbsp; Daily habits</button><button data-hubtab="data">▥ &nbsp; Progress & data</button><button data-hubtab="settings">⚙ &nbsp; Settings</button><div class="mHubSideLabel">Tools</div><button id="mHubTimeSlice">◷ &nbsp; TimeSlice</button><button id="mHubEcho">✦ &nbsp; Echo</button><button id="mHubMobile">↗ &nbsp; Phone layout</button><div class="mHubSideFoot">Flow v110<br>Shared checklist · Phone & watch</div></aside><main id="mHubMain"><div class="mHubTop"><div><h1 id="mHubHeading">Mission Hub</h1><div class="mHubDim" id="mHubDate"></div></div><div class="mHubSync"><i class="mHubDot" id="mHubDot"></i><span id="mHubSyncText">Connecting…</span><button id="mHubSync">Refresh</button><button id="mHubPairToggle">Pair</button></div></div><div class="mHubPair" id="mHubPair" hidden><label for="mHubToken">Pair your existing Flow list</label><input id="mHubToken" type="password" placeholder="Pairing key" autocomplete="off"><button id="mHubConnect" class="mHubPrimary">Connect</button><span class="mHubDim" id="mHubPairStatus"></span></div><section id="mHubDashboard"><div class="mHubGrid"><div class="mHubCard mHubHero"><div class="mHubGauge" id="mHubGauge"><div class="mHubGaugeInner"><strong id="mHubGoalPct">0%</strong><small>DAILY GOAL</small></div></div><div><div class="mHubDim">Daily momentum</div><div id="mHubGoalTitle">Fresh day</div><div id="mHubGoalDetail" class="mHubDim"></div><button class="mHubPrimary" id="mHubStart">Start free timer</button></div></div><div class="mHubCard"><div class="mHubCardHeader"><h2>7-day effort</h2><span class="mHubDim">Credits</span></div><div id="mHubChart" class="mHubChart"></div><div class="mHubDim">A missing day is not a failure.</div></div></div><div class="mHubStatGrid"><div class="mHubStat"><strong id="mHubTracked">0m</strong><span>Tracked activity today</span></div><div class="mHubStat"><strong id="mHubTasksStat">0/0</strong><span>Checklist completed</span></div><div class="mHubStat"><strong id="mHubHabitStat">0/0</strong><span>Scheduled habits checked</span></div></div></section><div class="mHubGrid" id="mHubWorkGrid"><section class="mHubCard" id="mHubTaskCard"><div class="mHubCardHeader"><h2>Current checklist</h2><button id="mHubEdit">＋ Edit list</button></div><div class="mHubRows" id="mHubTasks"></div><div class="mHubSection"><button id="mHubFolders">Folders & tags</button> <button id="mHubListActions">List actions</button></div></section><section class="mHubCard" id="mHubHabitCard"><div class="mHubCardHeader"><h2 style="color:#d7c3ff">↻ Daily habits</h2><button id="mHubManageHabits">Manage</button></div><div class="mHubRows" id="mHubHabits"></div><div id="mHubHabitNotice" class="mHubDim mHubSection"></div></section></div><section id="mHubDataCard" class="mHubCard mHubSection"><div class="mHubCardHeader"><h2>Activity & records</h2><span id="mHubLifetime" class="mHubDim"></span></div><div id="mHubDataSummary" class="mHubDim"></div><div class="mHubSection"><button id="mHubActivity">Activity history</button> <button id="mHubRewards">Reward collection</button> <button id="mHubExport">Export current data (JSON)</button></div></section><section id="mHubManagement" class="mHubManagement"><div class="mHubCard"><h2>Watch Studio</h2><div class="mHubDim">Live watch preview, layout, themes and controls.</div><button id="mHubWatch">Configure watch</button></div><div class="mHubCard"><h2>Device appearance</h2><div class="mHubDim">Change this browser’s phone display, or apply both.</div><button id="mHubPhone">Local display</button><button id="mHubBoth">Configure both</button></div><div class="mHubCard"><h2>Sync & timing</h2><div class="mHubDim">Timer, pairing and integration controls.</div><button id="mHubSettings">Open settings</button><button id="mHubTickTick">Refresh TickTick</button></div></section></main>';
  function on(id,fn){$(id).onclick=fn;}
  Array.prototype.forEach.call(hubRoot.querySelectorAll('[data-hubtab]'),function(b){b.onclick=function(){hubSelect(b.dataset.hubtab);};});
  on('mHubSync',function(){syncWatch();refreshRoutines();rewardSync();historySync(true);});
- on('mHubConnect',function(){$('pairToken').value=$('mHubToken').value.trim();$('pairButton').click();$('mHubToken').value='';setTimeout(function(){$('mHubPairStatus').textContent=$('phoneStatus').textContent;hubFingerprint='';hubPaint();},1000);});
+ on('mHubPairToggle',function(){hubPairOpen=!hubPairOpen;hubFingerprint='';hubPaint();if(!$('mHubPair').hidden)$('mHubToken').focus();});
+ on('mHubConnect',function(){var key=$('mHubToken').value.trim();if(!validToken(key)){$('mHubPairStatus').textContent='Enter a valid Flow pairing key.';return;}if(busy||phoneBusy){$('mHubPairStatus').textContent='Syncing · try again shortly.';return;}hubPairOpen=true;$('pairToken').value=key;$('pairButton').click();$('mHubToken').value='';$('pairToken').value='';setTimeout(function(){$('mHubPairStatus').textContent=$('phoneStatus').textContent;if($('phoneSyncInfo').textContent==='Synced')hubPairOpen=false;refreshRoutines();hubFingerprint='';hubPaint();},1300);});
  on('mHubStart',function(){openFreeTimer();});on('mHubEdit',function(){if(validToken(token))compactOpenSheet('compactEditorSheet');});on('mHubFolders',orgOpenFilters);on('mHubListActions',function(){compactOpenSheet('compactActionsSheet');});on('mHubManageHabits',openRoutines);on('mHubActivity',openActivity);on('mHubRewards',function(){ $('rankPhone').click();});on('mHubExport',function(){if(validToken(token))hubExport();});
  on('mHubWatch',function(){setupBoth=false;openWatchSetup();});on('mHubBoth',function(){setupBoth=true;openWatchSetup();});on('mHubPhone',function(){openPanelSettings('general');});on('mHubSettings',function(){compactOpenSheet('compactSettingsSheet');});on('mHubTickTick',function(){ticktickPoll(true);});on('mHubTimeSlice',goTimeSlice);on('mHubEcho',assistantOpenPanel);on('mHubMobile',function(){location.href='checklist.html?phone=1&latest=1';});
  hubSelect('overview');setInterval(hubPaint,1200);
