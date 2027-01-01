@@ -2265,15 +2265,8 @@ html.phone-mode #phoneFocus .focusModeRow .focusByTime{background:var(--mobile-c
 <style>
 /* v112: daily effort and recurring habits */
 #watchScreen #watchRewardRow #rankWatch{max-width:145px;font-size:11px}#watchScreen[data-watch-theme=daylight] #rankWatch{background:#152637!important}
-.habitTask .taskTick .mark{border-color:#c4a4ff!important}
-.habitTask .taskTimerOpen .label{color:#c4a4ff!important}
-.habitTask.done .taskTimerOpen .label{color:#a798bf!important}
-.habitTask.done .taskTick .mark{background:#a78bfa!important;color:#221539!important}
-html[data-phone-theme="daylight"] .habitTask .taskTimerOpen .label{color:#6941a8!important}
 
 .habitTask .repeatMark{display:inline;font-size:1.04em;font-weight:700;color:inherit}
-#watchScreen .habitTask .watchTaskTitle,.focusPanel .focusTask.ttRepeat span{color:#c4a4ff!important}
-#watchScreen[data-watch-theme=daylight] .habitTask .watchTaskTitle,html[data-phone-theme=daylight] .focusPanel .focusTask.ttRepeat span,#watchScreen[data-watch-theme=daylight] .focusPanel .focusTask.ttRepeat span{color:#653797!important}
 #missionHub .mHubCardHeader .ttOpen{font-size:13px;font-weight:600;color:#d7c3ff;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 #missionHub .mHubCardHeader .ttOpen:hover{color:white}
 #missionHub{display:none}
@@ -2318,12 +2311,10 @@ html.mission-hub #missionHub *{box-sizing:border-box}
 .mHubStat span{font-size:12px;color:#a6b3c5}
 .mHubRows{display:flex;flex-direction:column;gap:7px;min-height:45px}
 .mHubRow{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #374356;border-radius:9px;background:#202a38;min-width:0}
-.mHubRow.habit{border-color:#68588d;background:#302942}
 .mHubRow.done{opacity:.62}
 .mHubRow.done .mHubName{text-decoration:line-through}
 .mHubRow .mHubName{flex:1;min-width:0;font-size:14px;font-weight:560;overflow-wrap:anywhere}
 .mHubRow .mHubName small{display:block;color:#aeb5c6;font-size:11px;font-weight:400;margin-top:3px}
-.mHubRow.habit .mHubName{color:#d7c3ff}
 #missionHub .mHubRow .mHubCheck{padding:4px;width:33px;min-width:33px;min-height:33px;border-radius:8px}
 #missionHub .mHubRow .mHubCheck[aria-pressed=true]{background:#246d59;color:#e2fff0}
 #missionHub .mHubRow .mHubSmall{font-size:12px;padding:5px 9px;min-height:32px}
@@ -2417,13 +2408,8 @@ html.mission-hub #missionHub *{box-sizing:border-box}
 html[data-phone-theme=daylight] .liveItem[data-momentum=advancement],#watchScreen[data-watch-theme=daylight] .item[data-momentum=advancement]{--momentum-color:#18684d}
 html[data-phone-theme=daylight] .liveItem[data-momentum=obligation],#watchScreen[data-watch-theme=daylight] .item[data-momentum=obligation]{--momentum-color:#865010}
 html[data-phone-theme=daylight] .liveItem[data-momentum=maintenance],#watchScreen[data-watch-theme=daylight] .item[data-momentum=maintenance]{--momentum-color:#6941a8}
-.item[data-momentum]:not([data-momentum=other]) .momentumMark,.liveItem[data-momentum]:not([data-momentum=other]) .momentumMark{color:var(--momentum-color);font-weight:750}
-.item[data-momentum=advancement]:not(.done) .taskTick .mark,.liveItem[data-momentum=advancement]:not(.done) .taskTick .mark,.item[data-momentum=obligation]:not(.done) .taskTick .mark,.liveItem[data-momentum=obligation]:not(.done) .taskTick .mark,.item[data-momentum=maintenance]:not(.done) .taskTick .mark,.liveItem[data-momentum=maintenance]:not(.done) .taskTick .mark{border-color:var(--momentum-color)!important}
-.focusTask[data-momentum=advancement] span,.focusTask[data-momentum=obligation] span{color:var(--momentum-color)!important}
 html[data-phone-theme=daylight] .focusTask[data-momentum=advancement],#watchScreen[data-watch-theme=daylight] .focusTask[data-momentum=advancement]{--momentum-color:#18684d}
 html[data-phone-theme=daylight] .focusTask[data-momentum=obligation],#watchScreen[data-watch-theme=daylight] .focusTask[data-momentum=obligation]{--momentum-color:#865010}
-#missionHub .mHubRow[data-momentum]:not([data-momentum=other]){border-left:3px solid var(--momentum-color)}
-#missionHub .mHubRow[data-momentum]:not([data-momentum=other]) .mHubName{color:var(--momentum-color)}
 #mHubMomentum{margin-bottom:18px}
 .mHubMomentumMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .mHubMomentumStat{background:#121c27;border:1px solid #364454;border-top:3px solid var(--momentum-color);border-radius:11px;padding:12px;min-width:0}
@@ -2442,6 +2428,23 @@ html[data-phone-theme=daylight] .focusTask[data-momentum=obligation],#watchScree
 .mHubMomentumProject button{flex-shrink:0}
 html.mission-hub #phonePlan{bottom:0;z-index:125}
 @media(max-width:600px){.mHubMomentumMetrics{grid-template-columns:1fr}.mHubMomentumProject{align-items:flex-start;flex-direction:column}}
+</style>
+
+<style id="taskPurposeColors">
+/* Task-list accents are independent from progress metrics and priority. */
+[data-task-color=habit]{--task-color:#e5ae49}
+[data-task-color=maintenance]{--task-color:#60a5fa}
+[data-task-color=advancement]{--task-color:#a78bfa}
+html[data-phone-theme=daylight] :is(.liveItem,.focusTask)[data-task-color=habit],#watchScreen[data-watch-theme=daylight] [data-task-color=habit]{--task-color:#916006}
+html[data-phone-theme=daylight] :is(.liveItem,.focusTask)[data-task-color=maintenance],#watchScreen[data-watch-theme=daylight] [data-task-color=maintenance]{--task-color:#185eae}
+html[data-phone-theme=daylight] :is(.liveItem,.focusTask)[data-task-color=advancement],#watchScreen[data-watch-theme=daylight] [data-task-color=advancement]{--task-color:#7042bb}
+:is(.item,.liveItem)[data-task-color]:not([data-task-color=other])::before{content:"";position:absolute;left:2px;top:24%;height:52%;width:3px;border-radius:4px;background:var(--task-color);pointer-events:none;z-index:2}
+:is(.item,.liveItem)[data-task-color]:not([data-task-color=other]) :is(.momentumMark,.repeatMark){color:var(--task-color)!important;font-weight:750}
+:is(.item,.liveItem)[data-task-color]:not([data-task-color=other]):not(.done) .taskTick .mark{border-color:var(--task-color)!important}
+:is(.item,.liveItem).done::before{opacity:.55}
+#missionHub .mHubRow[data-task-color]:not([data-task-color=other]){border-left:3px solid var(--task-color)}
+#missionHub .taskColorGlyph{color:var(--task-color);font-weight:750}
+.focusTask[data-task-color]:not([data-task-color=other]) span{color:var(--task-color)!important}
 </style>
 </head>
 <body>
@@ -3997,7 +4000,7 @@ function buildTaskActions(row,task){
  btn.type="button";btn.className="taskTimerOpen";btn.title=(shouldTrackTap(task)&&!(taskTimer(task.id,false)||{}).startedAt?"Start tracking ":"Open timer for ")+task.text;btn.setAttribute("aria-label",btn.title);btn.disabled=phone?phoneBusy:clearing;label.className="label";var titleText=label;if(!phone){titleText=document.createElement("span");titleText.className="watchTaskTitle";label.appendChild(titleText);}titleText.textContent=(!phone&&task.priority&&!organizing&&!task.done?"★ ":"");if(isRecurringTickTick(task)){
  var repeat=document.createElement('span');repeat.className='repeatMark';repeat.textContent='↻ ';repeat.setAttribute('aria-hidden','true');titleText.appendChild(repeat);
  btn.setAttribute('aria-label',btn.title+' · Recurring TickTick task');tick.setAttribute('aria-label',tick.getAttribute('aria-label')+' · Recurring TickTick task');
-}var mk=momentumKind(task);row.dataset.momentum=mk;var marker=momentumMark(task);if(marker){var mp=document.createElement('span');mp.textContent=marker;mp.className='momentumMark';mp.setAttribute('aria-hidden','true');titleText.appendChild(mp);}if(task.routine_category||task.routine_icon)titleText.appendChild(routineIconElement(task.routine_icon,task.routine_category));titleText.appendChild(document.createTextNode(task.text));if(phone&&isTickTickId(task.id)){var source=document.createElement("span");source.className="ticktickSource";source.textContent="TickTick"+(sourceListLabel(task.id)?" · "+sourceListLabel(task.id):"")+(isRecurringTickTick(task)?" · repeats":"");label.appendChild(source);}
+}var mk=momentumKind(task);row.dataset.momentum=mk;row.dataset.taskColor=taskColorKind(task);var typeLabel=taskColorLabel(task);if(typeLabel){btn.setAttribute('aria-label',btn.getAttribute('aria-label')+' · '+typeLabel);tick.setAttribute('aria-label',tick.getAttribute('aria-label')+' · '+typeLabel);}var marker=isRecurringTickTick(task)?'':taskColorMark(task);if(marker){var mp=document.createElement('span');mp.textContent=marker;mp.className='momentumMark';mp.setAttribute('aria-hidden','true');titleText.appendChild(mp);}if(task.routine_category||task.routine_icon)titleText.appendChild(routineIconElement(task.routine_icon,task.routine_category));titleText.appendChild(document.createTextNode(task.text));if(phone&&isTickTickId(task.id)){var source=document.createElement("span");source.className="ticktickSource";source.textContent="TickTick"+(sourceListLabel(task.id)?" · "+sourceListLabel(task.id):"")+(isRecurringTickTick(task)?" · repeats":"");label.appendChild(source);}
  meta.className="taskTimeMeta";meta.hidden=true;track.className="taskTimeTrack";track.hidden=true;track.appendChild(bar);
  btn.appendChild(label);btn.appendChild(meta);btn.appendChild(track);btn.onclick=function(){if(!consumeReveal())tapTrackedTask(task.id);};
  row.appendChild(tick);row.appendChild(btn);actionRowMeta(row,task,btn);updateTaskTimeRow(row,Date.now());return btn;
@@ -5967,7 +5970,7 @@ function updateFocusNow(){
  var stuck=focusStuck&&!active,ready=validToken(token);
  fe('focusTask').classList.toggle('long',(stuck?focusTinyStep(t):title).length>42);
  var repeating=active!==FREE_WORK&&isRecurringTickTick(t);fe('focusTask').classList.toggle('ttRepeat',repeating);
- fe('focusTask').dataset.momentum=active===FREE_WORK?'other':momentumKind(t);fe('focusTask').querySelector('span').textContent=(active===FREE_WORK?'':momentumMark(t))+(repeating?'↻ ':'')+(stuck?focusTinyStep(t):title);
+ fe('focusTask').dataset.momentum=active===FREE_WORK?'other':momentumKind(t);fe('focusTask').dataset.taskColor=active===FREE_WORK?'other':taskColorKind(t);fe('focusTask').querySelector('span').textContent=(active===FREE_WORK?'':taskColorMark(t))+(stuck?focusTinyStep(t):title);
  fe('focusTask').title=stuck?focusTinyStep(t):title;
  fe('focusContext').textContent=active?(active===FREE_WORK?formatWork(freeElapsed(Date.now())):formatWork(elapsedWork(taskTimer(active,false),Date.now())))+' · working':stuck?(t?'For '+(t.text.length>27?t.text.slice(0,26)+'…':t.text):'A tiny first step'):t?capacityWhy(t):capacityNoTask();
  if(!active&&!stuck&&!previewMode&&orgSelection()!=='all'){
@@ -6737,6 +6740,15 @@ function actionPolicy(tags,date,active){
  return {must:must,optional:optional,unavailable:unavailable,active:active,close:hard.close,status:status,available:!unavailable,windowed:hard.present,preferred:pref.present,outsidePreferred:outsidePreferred};
 }
 function momentumKind(t){return !t||!window.FlowMomentum?'other':window.FlowMomentum.classify(orgTaskTags(t.id),habitTask(t));}
+function taskColorKind(t){
+ if(!t)return 'other';
+ var tags=orgTaskTags(t.id).map(function(x){return String(x).trim().toLowerCase().replace(/^#+/,'');});
+ if(habitTask(t)||tags.indexOf('habit')>=0||tags.indexOf('flow-habit')>=0)return 'habit';
+ var k=momentumKind(t);
+ return k==='advancement'?'advancement':k==='maintenance'||k==='obligation'?'maintenance':'other';
+}
+function taskColorLabel(t){return {habit:'Habit',maintenance:'Everyday responsibility',advancement:'Project advancement',other:''}[taskColorKind(t)];}
+function taskColorMark(t){return {habit:'↻ ',maintenance:'◆ ',advancement:'↗ ',other:''}[taskColorKind(t)];}
 function momentumInfo(t){return window.FlowMomentum?window.FlowMomentum.info[momentumKind(t)]:{label:'Unclassified',icon:''};}
 function momentumLabel(t){var k=momentumKind(t);return k==='other'?'':momentumInfo(t).label;}
 function momentumMark(t){var k=momentumKind(t);return k==='advancement'?'↗ ':k==='obligation'?'◆ ':k==='maintenance'&&!isRecurringTickTick(t)?'↻ ':'';}
@@ -6826,7 +6838,7 @@ function actionRowMeta(row,task,btn){
  if(task.done)return;var m=actionMeta(task),label=actionLabel(m),r=capacityRow(task.id);if(r&&r.hardWindow&&!m.active&&!m.unavailable&&!m.optional&&!r.fitNow)label=[label,'~'+window.DayCapacity.fmt(Math.ceil(r.remaining))+' won’t fit'].filter(Boolean).join(' · ');if(!label)return;
  row.classList.toggle('actionRequired',m.must);row.classList.toggle('actionDeferred',m.unavailable);row.classList.toggle('actionPreference',m.outsidePreferred&&!m.unavailable);var chip=document.createElement('span');chip.className='actionTaskMeta'+(m.unavailable?' later':m.outsidePreferred?' preferred':m.must?' must':'');chip.textContent=label;btn.appendChild(chip);
 }
-function actionFingerprint(tasks){var date=new Date();return JSON.stringify(tasks.map(function(t){var m=actionMeta(t,date);return [t.id,actionRank(t,m),actionLabel(m),momentumKind(t)];}));}
+function actionFingerprint(tasks){var date=new Date();return JSON.stringify(tasks.map(function(t){var m=actionMeta(t,date);return [t.id,actionRank(t,m),actionLabel(m),momentumKind(t),taskColorKind(t)];}));}
 function actionClockRefresh(){
  if(document.hidden||drag||swipe||clearing||organizing||watchReorderId||orgOpen)return;
  var current=actionFingerprint(planned(state))+'|'+capacityFitKey();if(current===actionLastKey)return;actionLastKey=current;if(phone)phoneLive();else render();
@@ -6913,7 +6925,7 @@ function orgTaskForm(task){
  var select=document.createElement('select');select.id='orgTaskFolder';var opt=document.createElement('option');opt.value='';opt.textContent='No folder';select.appendChild(opt);orgData.folders.forEach(function(f){var o=document.createElement('option');o.value=f.id;o.textContent=f.name;select.appendChild(o);});select.value=m.folder;if(select.selectedIndex<0)select.value='';orgLabelInput(c,'Folder (optional)',select);
  var tags=orgInput('orgTaskTags',m.tags.join(', '),'quick, errands',220);orgLabelInput(c,'Flow tags (optional, comma-separated)',tags);var imported=task?orgSourceTags(task.id):[];if(imported.length){var source=document.createElement('p');source.className='orgHint';source.textContent='TickTick: '+imported.map(function(t){return '#'+t;}).join(' · ')+' (edit in TickTick)';c.appendChild(source);}
  actionTagHelp(c,tags);
- var progressHint=document.createElement('p');progressHint.className='orgHint';progressHint.textContent='Progress type · add one tag in TickTick: #flow-advance (advancement), #flow-maintenance (maintenance), or #flow-obligation (obligation). Recurring / habit tasks default to maintenance; Must do defaults to obligation. Other tasks stay unclassified.';c.appendChild(progressHint);
+ var progressHint=document.createElement('p');progressHint.className='orgHint';progressHint.textContent='Progress type · add one tag in TickTick: #flow-advance (advancement), #flow-maintenance (maintenance), or #flow-obligation (obligation). Recurring / habit tasks default to maintenance; Must do defaults to obligation. For list colors, #flow-habit marks a habit without changing recurrence or progress type. Other tasks stay unclassified.';c.appendChild(progressHint);
  var suggestions=orgTagKeys().filter(function(t){return t.length<=24&&imported.indexOf(t)<0;});if(suggestions.length){var chips=document.createElement('div');chips.className='orgTagsExisting';suggestions.slice(0,12).forEach(function(t){chips.appendChild(orgButton('#'+t,'',function(){var a=orgTagsFrom(tags.value);if(a.indexOf(t)<0)a.push(t);tags.value=a.join(', ');}));});c.appendChild(chips);}
  var save=orgFormFooter(c,task?'Save':'Add task',function(){var tg=orgTagsFrom(tags.value),text=task?task.text:name.value.trim();if(!text){orgNotice('Enter a task.');return;}if(tg.length>8||tg.some(function(t){return t.length>24;})){orgNotice('Use up to 8 tags, 24 characters each.');return;}if(task){orgWrite('assign',{id:id,folder:select.value,tags:tg},function(){orgClose();orgRenderHome();});return;}
  if(phoneBusy||busy){orgNotice('Syncing. Try again in a moment.');return;}if(hasDraft()){orgNotice('Save or discard your bulk edit first.');return;}orgSetBusy(true);setPhoneBusy(true);orgNotice('Adding…');
@@ -7730,7 +7742,7 @@ function hubTaskRow(t,parent,habit){
  var row=hubNode('div','mHubRow'+(habit?' habit':'')+(t.done?' done':''),null,parent),check=hubButton(t.done?'✓':'○',function(){toggleTaskCompletion(t.id);},row,'mHubCheck');
  check.setAttribute('aria-pressed',String(!!t.done));check.setAttribute('aria-label',(t.done?'Uncheck ':'Complete ')+t.text);
  check.disabled=!validToken(token)||phoneBusy||clearing;
- row.dataset.momentum=momentumKind(t);var name=hubNode('div','mHubName',momentumMark(t)+t.text,row),meta=(momentumLabel(t)?momentumLabel(t)+' · ':'')+(t.priority?'Priority · ':'')+(isRecurringTickTick(t)?'↻ TickTick · recurring':habit?'Flow routine':isTickTickId(t.id)?'TickTick':'Task');hubNode('small','',meta+(t.done?'':actionLabel(actionMeta(t))?' · '+actionLabel(actionMeta(t)):''),name);
+ row.dataset.momentum=momentumKind(t);row.dataset.taskColor=taskColorKind(t);var name=hubNode('div','mHubName','',row);var glyph=taskColorMark(t);if(glyph){var mark=hubNode('span','taskColorGlyph',glyph,name);mark.setAttribute('aria-hidden','true');}name.appendChild(document.createTextNode(t.text));var meta=(taskColorLabel(t)?taskColorLabel(t)+' · ':'')+(t.priority?'Priority · ':'')+(isRecurringTickTick(t)?'↻ TickTick · recurring':habit?'Flow routine':isTickTickId(t.id)?'TickTick':'Task');hubNode('small','',meta+(t.done?'':actionLabel(actionMeta(t))?' · '+actionLabel(actionMeta(t)):''),name);
  var timer=hubButton('Timer',function(){tapTrackedTask(t.id);},row,'mHubSmall');timer.disabled=t.done||!validToken(token);var edit=hubButton('Edit',function(){orgTaskForm(t);},row,'mHubSmall');edit.disabled=!validToken(token);edit.title='Edit task visibility, folder and tags';
  if(!t.done){var p=hubButton(t.priority?'★':'☆',function(){togglePriority(t.id);},row,'mHubSmall');p.setAttribute('aria-label',(t.priority?'Remove priority from ':'Prioritize ')+t.text);}
 }
