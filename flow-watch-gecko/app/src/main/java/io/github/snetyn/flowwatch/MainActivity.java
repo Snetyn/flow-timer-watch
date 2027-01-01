@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.InputType;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -34,7 +35,8 @@ public final class MainActivity extends Activity {
     private LinearLayout overlay;
     private SharedPreferences prefs;
     private String currentUrl;
-    private boolean failed, retryingCache, destroying;
+    private boolean failed, retryingCache, destroying, offlineOverlay;
+    private final FlowPolicy.LoadState load = new FlowPolicy.LoadState();
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -72,26 +74,46 @@ public final class MainActivity extends Activity {
             });
             session.setNavigationDelegate(new GeckoSession.NavigationDelegate() {
                 @Override public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession s, LoadRequest req) {
-                    if (FlowPolicy.allowed(req.uri)) return GeckoResult.fromValue(AllowOrDeny.ALLOW);
+                    if (FlowPolicy.allowed(req.uri) || FlowPolicy.internalBlank(req.uri))
+                        return GeckoResult.fromValue(AllowOrDeny.ALLOW);
                     Toast.makeText(MainActivity.this, "External link — open it on your phone.", Toast.LENGTH_SHORT).show();
                     return GeckoResult.fromValue(AllowOrDeny.DENY);
                 }
                 @Override public void onLocationChange(GeckoSession s, String url,
                         List<GeckoSession.PermissionDelegate.ContentPermission> perms, Boolean gesture) {
-                    if (s == session && FlowPolicy.allowed(url)) currentUrl = url;
+                    if (s != session || destroying || !load.commit(url)) return;
+                    currentUrl = url;
+                    failed = false;
+                    if (offlineOverlay) removeOverlay();
+                    Log.d("FlowWatch", "Main Flow document committed");
                 }
                 @Override public GeckoResult<String> onLoadError(GeckoSession s, String uri, WebRequestError error) {
-                    if (s == session && !destroying) offline();
+                    if (s == session && !destroying && load.mainError(uri)) {
+                        int generation = load.epoch();
+                        Log.d("FlowWatch", "Main document error; waiting for redirects/recovery");
+                        root.postDelayed(() -> {
+                            if (s == session && !destroying && load.pendingError(generation)) offline();
+                        }, 2200);
+                    }
                     return GeckoResult.fromValue(null);
                 }
             });
             session.setProgressDelegate(new GeckoSession.ProgressDelegate() {
+                @Override public void onPageStart(GeckoSession s, String url) {
+                    if (s != session || destroying || !load.start(url)) return;
+                    watchForTimeout(s);
+                }
                 @Override public void onPageStop(GeckoSession s, boolean success) {
                     if (s != session || destroying) return;
-                    if (success && !failed) {
+                    // Gecko reports false stops for normal redirects and replaced loads.
+                    // Never cover the visible page just because an intermediate stop failed.
+                    if (load.stop(success)) {
+                        failed = false;
+                        if (offlineOverlay) removeOverlay();
                         String saved = FlowPolicy.lastGood(currentUrl);
                         if (saved != null) prefs.edit().putString("gecko_last_good", saved).apply();
-                    } else if (!success) offline();
+                        Log.d("FlowWatch", "Flow load completed");
+                    }
                 }
             });
             session.setPromptDelegate(new GeckoSession.PromptDelegate() {
@@ -140,22 +162,41 @@ public final class MainActivity extends Activity {
         removeOverlay();
         failed = false;
         retryingCache = false;
-        session.loadUri(FlowPolicy.latest(System.currentTimeMillis(), key));
+        loadFlow(FlowPolicy.latest(System.currentTimeMillis(), key));
+    }
+
+    private void loadFlow(String url) {
+        GeckoSession s = session;
+        if (s == null || destroying) return;
+        load.begin(url);
+        watchForTimeout(s);
+        s.loadUri(url);
+    }
+
+    private void watchForTimeout(GeckoSession s) {
+        int generation = load.epoch();
+        root.postDelayed(() -> {
+            if (s == session && !destroying && load.pendingTimeout(generation)) {
+                Log.d("FlowWatch", "No Flow document committed within 25 seconds");
+                offline();
+            }
+        }, 25000);
     }
 
     private void offline() {
-        if (session == null || failed) return;
+        if (session == null || failed || destroying) return;
         failed = true;
+        // Don't interrupt the user while they are deliberately using the shell/pairing menu.
+        if (overlay != null && !offlineOverlay) return;
         String last = prefs.getString("gecko_last_good", null);
         if (!retryingCache && last != null && FlowPolicy.allowed(last)) {
             retryingCache = true;
-            root.post(() -> {
-                if (session == null || destroying) return;
-                failed = false; session.loadUri(last);
-            });
+            failed = false;
+            loadFlow(last);
             return;
         }
         showProblem("Flow is offline", "Connect your watch or try again.");
+        offlineOverlay = true;
     }
 
     // The webpage handles its own panel exits; native Back provides shell controls.
@@ -195,7 +236,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showShellMenu() {
-        panel("Flow Watch", "Embedded engine 0.2.0");
+        panel("Flow Watch", "Embedded engine 0.2.1");
         addButton("Return to Flow", () -> {
             if (session == null) { if (createViewer()) latest(null); }
             else if (failed || !FlowPolicy.allowed(currentUrl)) latest(null);
@@ -247,6 +288,7 @@ public final class MainActivity extends Activity {
     }
     private void removeOverlay() {
         if (overlay != null) { root.removeView(overlay); overlay = null; }
+        offlineOverlay = false;
     }
 
 

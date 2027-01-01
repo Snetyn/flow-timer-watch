@@ -1,7 +1,9 @@
-# Flow Watch Engine 0.2.0
+# Flow Watch Engine 0.2.1
 
 A standalone, experimental Wear OS app embedding Mozilla GeckoView (the Firefox rendering engine). Designed for watches without Android System WebView. Uses the identical public Flow site, same package/signature as the 0.1.0 system-WebView pilot but requires one new pairing because the browser storage engines are separate. No Samsung browser UI, fixed watch viewport and touch events handled by the Flow web app. Latest build loads on startup and explicit reload. This version is larger and its startup/RAM/battery performance must be tested on real watch hardware.
 
 Check `adb shell getprop ro.product.cpu.abilist` to choose arm32 (armeabi-v7a) or arm64 (arm64-v8a). Install signed APK using `adb install -r APK_FILENAME.apk`. Open Flow Watch, pair privately using existing key or watch pairing link. Native Back opens the shell menu; Flow's own close buttons handle page overlays. External navigation is restricted to the existing HTTPS Flow project, no JS bridge or imported browser credentials. No location, camera, contact or microphone permissions requested. The device's normal back/swipe UI remains.
+
+0.2.1 fixes false offline overlays after Gecko redirect cancellation and blank/preview frames. Only a current main Flow document error or a 25-second no-commit timeout invokes recovery; successful navigation clears an offline overlay. Pairing storage and signing identity are unchanged.
 
 Built with Gradle 9.5, Android SDK 37, Java 17 and a stable GeckoView version 162.0.20261218144139 resolved explicitly from Mozilla Maven and pinned, using separate ABI splits. Source: https://firefox-source-docs.mozilla.org/mobile/android/geckoview/consumer/geckoview-quick-start.html and https://www.mozilla.org/MPL/2.0/. GeckoView/Firefox engine source: https://hg.mozilla.org/releases/mozilla-release/ and https://github.com/mozilla/gecko-dev. GeckoView is a Mozilla project and separate from Flow.
