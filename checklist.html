@@ -6,6 +6,32 @@
 <meta name="theme-color" content="#080b0f">
 <title>Flow Checklist</title>
 <link rel="icon" href="icon.png">
+<link rel="manifest" href="flow-phone.webmanifest">
+<link rel="apple-touch-icon" href="flow-phone-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+(function(){
+ var promptEvent=null,installed=false;
+ function standalone(){return installed||navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches;}
+ function update(){var button=document.getElementById('installPhoneApp');if(button)button.hidden=standalone();}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptEvent=e;update();});
+ window.addEventListener('appinstalled',function(){installed=true;promptEvent=null;update();});
+ document.addEventListener('DOMContentLoaded',function(){
+  var button=document.getElementById('installPhoneApp'),note=document.getElementById('installPhoneNote');
+  if(!button||!note)return;update();
+  button.addEventListener('click',async function(){
+   if(standalone())return;
+   if(!promptEvent){note.hidden=false;note.textContent='Open your browser menu and choose Install app or Add to Home screen.';return;}
+   var p=promptEvent;promptEvent=null;button.disabled=true;
+   try{await p.prompt();var choice=await p.userChoice;if(choice.outcome==='accepted'){installed=true;note.hidden=true;}else{note.hidden=false;note.textContent='You can install later from the browser menu.';}}
+   catch(e){note.hidden=false;note.textContent='Use your browser menu to install Flow.';}
+   finally{button.disabled=false;update();}
+  });
+ });
+})();
+</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;background:#0b1115;color:#edf5f2;font-family:Arial,sans-serif}
@@ -2031,7 +2057,7 @@ html.phone-mode .phone #extraEffortPhone{width:24px;min-width:24px}
 <div id="phoneClearConfirm" class="resetConfirm" hidden><p>Clear local tasks from the synced list and editor? TickTick tasks stay.</p><button id="confirmPhoneClear" type="button">Delete all</button><button id="cancelPhoneClear" type="button">Cancel</button></div>
 <div id="phoneStatus" class="status" role="status"></div>
 <a id="watchLink" class="link" hidden>Watch pairing link</a>
-<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><div class="settingHeading">Display settings</div><div class="settingsTargets"><button id="scopePhone" type="button">Phone</button><button id="scopeWatch" type="button">Watch</button><button id="scopeBoth" type="button">Both</button></div><div id="scopeHelp" class="scopeHelp">Edit the phone controls or configure the watch with its live preview.</div><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone appearance<small>Theme and display preferences</small></span><b>›</b></button><button id="compactFlowDisplay" type="button" class="compactSettingRow"><span>Flow timer<small>Session view, rewards and timer controls</small></span><b>›</b></button><div id="compactStudioSlot"></div><div class="settingHeading">Activities</div><button id="goTimeSlicePhone" class="compactSettingRow" type="button"><span>TimeSlice<small>Plan exact task durations</small></span><i>›</i></button><button id="moreDaily" type="button" class="compactSettingRow">Daily routines</button><button id="moreRewards" type="button" class="compactSettingRow">Rewards</button><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div class="settingHeading">Synchronization</div><button id="phoneLatest" class="compactSettingRow" type="button"><span>Reload latest<small>Current version · v90 · Remember on this device</small></span><b>↻</b></button><button id="phoneStable" class="compactSettingRow" type="button"><span>Use stable<small>Return to v90 on this device</small></span><b>↩</b></button><div id="phoneUpdateNotice" role="status" hidden></div><button id="ticktickSyncPhone" class="compactSettingRow" type="button"><span>TickTick APP LIST<small id="ticktickSyncInfo" role="status">Checking connection…</small></span><b>↻</b></button><div id="compactSyncSlot"></div><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v90</p></div></div></section>
+<section id="compactSettingsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactSettingsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactSettingsTitle">Settings</h2><button class="compactClose" type="button" aria-label="Close settings">×</button></header><div class="compactSheetContent"><div class="settingHeading">Display settings</div><div class="settingsTargets"><button id="scopePhone" type="button">Phone</button><button id="scopeWatch" type="button">Watch</button><button id="scopeBoth" type="button">Both</button></div><div id="scopeHelp" class="scopeHelp">Edit the phone controls or configure the watch with its live preview.</div><button id="compactPhoneDisplay" class="compactSettingRow" type="button"><span>Phone appearance<small>Theme and display preferences</small></span><b>›</b></button><button id="compactFlowDisplay" type="button" class="compactSettingRow"><span>Flow timer<small>Session view, rewards and timer controls</small></span><b>›</b></button><div id="compactStudioSlot"></div><div class="settingHeading">Activities</div><button id="goTimeSlicePhone" class="compactSettingRow" type="button"><span>TimeSlice<small>Plan exact task durations</small></span><i>›</i></button><button id="moreDaily" type="button" class="compactSettingRow">Daily routines</button><button id="moreRewards" type="button" class="compactSettingRow">Rewards</button><button id="compactLayoutToggle" class="compactSettingRow" type="button"><span>Phone layout<small id="compactLayoutValue">Compact</small></span><b>↔</b></button><div class="settingHeading">Synchronization</div><button id="installPhoneApp" type="button" class="compactSettingRow" hidden><span>Install Flow<small>Home-screen icon · Full screen</small></span><b>↓</b></button><p id="installPhoneNote" class="compactHelp" role="status" hidden></p><button id="phoneLatest" class="compactSettingRow" type="button"><span>Reload latest<small>Current version · v90 · Remember on this device</small></span><b>↻</b></button><button id="phoneStable" class="compactSettingRow" type="button"><span>Use stable<small>Return to v90 on this device</small></span><b>↩</b></button><div id="phoneUpdateNotice" role="status" hidden></div><button id="ticktickSyncPhone" class="compactSettingRow" type="button"><span>TickTick APP LIST<small id="ticktickSyncInfo" role="status">Checking connection…</small></span><b>↻</b></button><div id="compactSyncSlot"></div><div id="compactLinkSlot"></div><p class="compactVersion">Flow · v90</p></div></div></section>
 <section id="compactEditorSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactEditorTitle" hidden><div class="compactSheetBody"><header><h2 id="compactEditorTitle">Edit checklist</h2><button class="compactClose" type="button" aria-label="Close editor">×</button></header><div class="compactSheetContent"><div id="compactEditorSlot"></div><div id="compactEditorFeedback"></div></div></div></section>
 <section id="compactActionsSheet" class="compactSheet" role="dialog" aria-modal="true" aria-labelledby="compactActionsTitle" hidden><div class="compactSheetBody"><header><h2 id="compactActionsTitle">List actions</h2><button class="compactClose" type="button" aria-label="Close list actions">×</button></header><div class="compactSheetContent"><button id="orgBulkEdit" class="secondary" type="button">Bulk edit all tasks</button><div id="compactListActionsSlot"></div><div id="compactActionsFeedback"></div><p class="compactHelp">Tap a name to time it, a circle to check it. Drag the handle to reorder; swipe left to delete.</p></div></div></section>
 <section id="orgPhoneSheet" class="compactSheet" role="dialog" aria-modal="true" aria-label="Organize tasks" hidden><div class="compactSheetBody"><header><h2 class="orgTitle">Folders &amp; tags</h2><button class="compactClose orgClose" type="button" aria-label="Close">×</button></header><div class="compactSheetContent"><div class="orgContent"></div><div class="orgStatus" role="status"></div></div></div></section><section id="phoneChecklistFlow" class="checklistFlow" role="dialog" aria-modal="true" aria-label="Flow visual timer. Hold to return." tabindex="0" hidden><div class="flowLiquid"></div><canvas class="flowRewards" aria-hidden="true"></canvas><div class="flowHint">Hold to return</div></section>
@@ -2097,8 +2123,8 @@ if(phone){
   preferLatest=localStorage.getItem('flowPhoneLatestChoice')==='1';
  }catch(e){}
  if(!stableRequest&&(latestRequest||preferLatest)&&navigator.onLine!==false){
-  var nextPhone=new URL('checklist-v108.html',location.href);
-  nextPhone.searchParams.set('phone','1');nextPhone.searchParams.set('v','108');nextPhone.searchParams.set('follow','1');
+  var nextPhone=new URL('checklist-v109.html',location.href);
+  nextPhone.searchParams.set('phone','1');nextPhone.searchParams.set('v','109');nextPhone.searchParams.set('follow','1');
   nextPhone.searchParams.set('_flowFresh',String(Date.now()));nextPhone.hash=location.hash;
   location.replace(nextPhone.href);return;
  }

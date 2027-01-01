@@ -3,6 +3,7 @@ var NAME="flow-timer-offline-v90";
 var ROOT=new URL("./",self.location.href).href;
 var ICON=new URL("icon.png",ROOT).href;
 var CHECKLIST=new URL("checklist.html",ROOT).href;
+var PHONE_ASSETS=["flow-phone.webmanifest","flow-phone-192.png","flow-phone-512.png","flow-phone-maskable.png"].map(function(name){return new URL(name,ROOT).href;});
 function freshPage(url){
   var fresh=new URL(url);
   fresh.searchParams.set("_flowFresh",String(Date.now()));
@@ -16,7 +17,7 @@ function keepPage(cache,key,response){
 }
 self.addEventListener("install",function(event){
   event.waitUntil(caches.open(NAME).then(function(cache){
-    return Promise.all([cache.addAll([ROOT,ICON]),freshPage(CHECKLIST).then(function(response){return cache.put(CHECKLIST,response);})]);
+    return Promise.all([cache.addAll([ROOT,ICON].concat(PHONE_ASSETS)),freshPage(CHECKLIST).then(function(response){return cache.put(CHECKLIST,response);})]);
   }).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener("activate",function(event){
@@ -28,7 +29,7 @@ self.addEventListener("fetch",function(event){
   var req=event.request,u=new URL(req.url);
   if(req.method!=="GET"||u.origin!==self.location.origin)return;
   // Cache the pinned release separately so it never replaces the stable fallback.
-  if(u.pathname===new URL('checklist-v108.html',ROOT).pathname||u.pathname===new URL('checklist-v107.html',ROOT).pathname||u.pathname===new URL('checklist-v106.html',ROOT).pathname||u.pathname===new URL('checklist-v104.html',ROOT).pathname||u.pathname===new URL('checklist-v100.html',ROOT).pathname||u.pathname===new URL('checklist-v99.html',ROOT).pathname||u.pathname===new URL('checklist-v98.html',ROOT).pathname||u.pathname===new URL('checklist-v97.html',ROOT).pathname||u.pathname===new URL('checklist-v96.html',ROOT).pathname||u.pathname===new URL('checklist-v95.html',ROOT).pathname||u.pathname===new URL('checklist-v94.html',ROOT).pathname||u.pathname===new URL('checklist-v92.html',ROOT).pathname||u.pathname===new URL('checklist-v93.html',ROOT).pathname){
+  if(u.pathname===new URL('checklist-v109.html',ROOT).pathname||u.pathname===new URL('checklist-v108.html',ROOT).pathname||u.pathname===new URL('checklist-v107.html',ROOT).pathname||u.pathname===new URL('checklist-v106.html',ROOT).pathname||u.pathname===new URL('checklist-v104.html',ROOT).pathname||u.pathname===new URL('checklist-v100.html',ROOT).pathname||u.pathname===new URL('checklist-v99.html',ROOT).pathname||u.pathname===new URL('checklist-v98.html',ROOT).pathname||u.pathname===new URL('checklist-v97.html',ROOT).pathname||u.pathname===new URL('checklist-v96.html',ROOT).pathname||u.pathname===new URL('checklist-v95.html',ROOT).pathname||u.pathname===new URL('checklist-v94.html',ROOT).pathname||u.pathname===new URL('checklist-v92.html',ROOT).pathname||u.pathname===new URL('checklist-v93.html',ROOT).pathname){
     var pinned=new URL(u.pathname,ROOT).href;
     event.respondWith(caches.open(NAME).then(function(cache){
       return freshPage(req.url).then(function(response){return keepPage(cache,pinned,response);})
@@ -45,7 +46,7 @@ self.addEventListener("fetch",function(event){
       });
     }));return;
   }
-  if(u.href===ICON){
-    event.respondWith(caches.open(NAME).then(function(cache){return cache.match(ICON).then(function(response){return response||fetch(req);});}));
+  if(u.href===ICON||PHONE_ASSETS.indexOf(u.href)!==-1){
+    event.respondWith(caches.open(NAME).then(function(cache){return cache.match(u.href).then(function(response){return response||fetch(req);});}));
   }
 });
