@@ -20,7 +20,7 @@ jobs:
       - uses: android-actions/setup-android@v4
         with:
           cmdline-tools-version: 15859902
-          packages: "platforms;android-37 build-tools;36.0.0"
+          packages: "platforms;android-37.0 build-tools;36.0.0"
       - name: Use verified stable Mozilla GeckoView version
         run: echo 'GECKO_VERSION=162.0.20261218144139' >> "$GITHUB_ENV"
       - name: Test URL policy
