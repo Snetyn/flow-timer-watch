@@ -5,7 +5,7 @@
 html:not(.watch-mode) .watch-only{display:none!important}
 .watch-mode.demo-mode .hero{width:min(360px,100vw,100vh);height:min(360px,100vw,100vh);margin:18px auto}.watch-mode.demo-mode .center .balance{font-size:36px}.watch-mode.demo-mode .center .caption{font-size:13px}.watch-mode.demo-mode .center .clock,.watch-mode.demo-mode .center .context{font-size:11px}.watch-mode.demo-mode .watch-nav button,.watch-mode.demo-mode .watch-nav a,.watch-mode.demo-mode .watch-bottom button{font-size:12px}.watch-mode.demo-mode .watch-status{font-size:10px}
 @media(max-width:760px){.wrap{padding:16px 14px 40px}.layout{grid-template-columns:1fr;gap:14px}.intro{align-items:start}.nav{gap:5px}.nav .btn{padding:8px;font-size:12px}.top{margin-bottom:18px}.brand b{font-size:16px}.brand small{font-size:9px}.logo{width:32px;height:32px}.status{white-space:normal}.intro h1{font-size:29px}.card{padding:17px}.hero{padding:16px 19px}.ringShell{width:min(100%,310px)}.center .balance{font-size:38px}.controls{grid-template-columns:1fr 1fr}.controls .primary{grid-column:span 2}.date{font-size:12px}.metric b{font-size:22px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.meta .slot{color:#8fddc5;font-weight:650}.task .meta .over{color:#ff9794}.nextAction small,.next small{display:block;margin-top:3px}</style></head>
+.meta .slot{color:#8fddc5;font-weight:650}.task .meta .over{color:#ff9794}.nextAction small,.next small{display:block;margin-top:3px}.meta .purpose{font-weight:650}</style></head>
 <body><main class="wrap"><header class="top"><div class="brand"><div class="logo"><i></i></div><div><small>TimeSlice</small><b>Day capacity</b></div></div><nav class="nav"><a id="flowLink" class="btn" href="../checklist.html?phone=1&latest=1">Flow ↗</a><a id="timeLink" class="btn" href="https://timeslice-gemini-bolt-exp-njwt.vercel.app/">TimeSlice ↗</a><button id="refresh" aria-label="Refresh shared tasks">↻</button></nav></header>
 <section class="intro"><div><div class="eyebrow">Today's available time</div><h1>Workload &amp; available time</h1><div id="date" class="date"></div></div><span class="status" id="status"><i></i><span>Connecting</span></span></section>
 <section class="pair card" id="pair" hidden><h2>Connect your Flow checklist</h2><p>Use your existing paired Flow browser, or enter your pairing key. Your checklist stays shared.</p><form id="pairForm"><input id="pairInput" type="password" placeholder="Flow pairing key" autocomplete="off" required><button class="primary" type="submit">Connect</button></form><p id="pairError" class="error"></p><a class="btn" href="../checklist.html?phone=1&latest=1">Open Flow</a> <a class="btn" href="?demo=1">Preview sample</a></section>
@@ -86,7 +86,7 @@ function el(tag,cls,text,parent){const n=document.createElement(tag);if(cls)n.cl
 function demoData(){let d=new Date();let now=d.getHours()*60+d.getMinutes(),hhmm=n=>{n=Math.max(0,Math.min(1440,n));return String(Math.floor(n/60)).padStart(2,'0')+String(n%60).padStart(2,'0')};return {day:C.dayKey(Date.now()),end:Math.min(1440,now+180),reserve:25,configured:true,tasks:[
 {id:'d1',text:'Walk Mogyi',recurring:true,base:25,estimated:true,learn:true,samples:4,median:28,elapsed_ms:0},
 {id:'d2',text:'Prepare tomorrow’s work bag',tags:['flow-window-'+hhmm(now+45)+'-'+hhmm(now+120)],recurring:true,base:10,estimated:true,learn:true,samples:3,median:8,elapsed_ms:0},
-{id:'d3',text:'Captain America shield · cut file',priority:true,base:45,estimated:true,learn:false,elapsed_ms:600000},
+{id:'d3',text:'Captain America shield · cut file',tags:['flow-advance'],priority:true,base:45,estimated:true,learn:false,elapsed_ms:600000},
 {id:'d4',text:'Pick up essentials',tags:['flow-must','flow-window-'+hhmm(Math.max(0,now-30))+'-'+hhmm(now+12)],priority:true,base:20,estimated:true,learn:false,elapsed_ms:0},
 {id:'d5',text:'Tidy the living room',tags:['flow-optional'],base:15,estimated:true,learn:true,samples:0,elapsed_ms:0},
 {id:'d6',text:'Read 5 minutes',recurring:true,base:5,estimated:true,learn:true,samples:4,median:5,elapsed_ms:300000,done:true}]};}
@@ -102,10 +102,65 @@ const overflow=$('overflowArc'),oc=2*Math.PI*165;overflow.setAttribute('visibili
 $('gauge').setAttribute('aria-label',minutes(m.work)+' workload, '+minutes(m.available)+' available, '+(m.unplacedWork>0.001?minutes(m.unplacedWork)+' unplaced; '+minutes(m.free)+' unallocated':minutes(m.free)+' free'));
 $('balance').textContent=m.unplacedWork>0.001?minutes(m.unplacedWork):minutes(m.free);$('balance').className='balance '+(m.unplacedWork>0.001?'badText':'okText');$('centerCaption').textContent=m.unplacedWork>0.001?'Unplaced work':'Unallocated';$('centerWork').textContent=minutes(m.scheduledWork)+' placed / '+minutes(m.work)+' work';$('centerClock').textContent=clockText(new Date())+' → '+clockText(m.finish);
 }
-function row(t,parent,m){let r=el('div','task'+(t.done?' done':''),undefined,parent);r.style.setProperty('--c',t.color);el('div','rail',undefined,r);let body=el('div','',undefined,r);el('span','name',(t.done?'✓ ':t.recurring?'↻ ':t.priority?'★ ':'')+t.text,body);let meta=el('div','meta',undefined,body);el('span','tag',t.must?'Must do':t.priority?'Priority':t.recurring?'Recurring':'Task',meta);if(t.recurring&&(t.must||t.priority))el('span','tag','Recurring',meta);if(!t.done){if(t.start!==null){el('span','slot',C.slotLabel(t,m),meta);if(t.planReason)el('span',t.planStatus==='partial'?'over':'',t.planReason,meta);}else if(t.planReason)el('span',t.planStatus==='unplaced'?'over':'tag',t.planReason,meta);if(t.hardWindow&&t.start===null&&t.planStatus!=='deferred'&&Number.isFinite(t.latestEnd))el('span','','Window ends '+C.clockLabel(m.now+t.latestEnd*60000),meta);}if(t.learned)el('span','',t.samples+' measured',meta);if(t.provisional)el('span','', 'Provisional',meta);if(t.running)el('span','tag','▶ Tracking',meta);if(t.overrun)el('span','over','Over estimate',meta);if(t.actual>0)el('span','',fmt(t.actual)+' recorded',meta);if(t.actual>0&&!t.done){let p=el('div','progress',undefined,body),i=el('i','',undefined,p);i.style.width=Math.min(100,t.actual/t.minutes*100)+'%';}
+/* Flow Project Momentum — read-only interpretation of the existing task and history records. */
+(function(root){
+  'use strict';
+  var kinds=['advancement','maintenance','obligation'], tagByKind={advancement:'flow-advance',maintenance:'flow-maintenance',obligation:'flow-obligation'};
+  var info={advancement:{label:'Advancement',icon:'↗',color:'#69dfb4'},maintenance:{label:'Maintenance',icon:'↻',color:'#c4a4ff'},obligation:{label:'Obligation',icon:'◆',color:'#f7bd63'},other:{label:'Unclassified',icon:'',color:'#98a9be'}};
+  function normalize(tags){return (Array.isArray(tags)?tags:[]).filter(function(t){return typeof t==='string';}).map(function(t){return t.trim().toLowerCase().replace(/^#+/,'');});}
+  function classify(tags,recurring){
+    tags=normalize(tags);var explicit=kinds.filter(function(k){return tags.indexOf(tagByKind[k])>=0;});
+    if(explicit.length>1)return 'other'; // Never silently resolve conflicting classifications.
+    if(explicit.length===1)return explicit[0];
+    if(recurring||tags.indexOf('habit')>=0)return 'maintenance';
+    if(tags.indexOf('flow-must')>=0)return 'obligation';
+    return 'other';
+  }
+  function historyCategory(kind){return kind==='advancement'?'Growth':kind==='maintenance'?'Maintenance':'';}
+  function eventKind(e,byId){
+    if(e.category==='Growth')return 'advancement';
+    if(e.category==='Maintenance')return 'maintenance';
+    if(e.category==='Recovery'||e.categoryExplicit)return 'other';
+    var x=typeof e.extra==='string'?e.extra:'';
+    if((e.kind==='work'||e.kind==='scheduled')&&/^project:[0-9a-f]{32}$/.test(x))return 'advancement';
+    var id=e.kind==='done'?x:x.indexOf('task:')===0?x.slice(5):'';
+    return byId[id]||'other';
+  }
+  function unionMs(events){
+    var ranges=events.filter(function(e){return Number.isFinite(e.at)&&Number.isFinite(e.end)&&e.end>e.at;}).map(function(e){return [e.at,e.end];}).sort(function(a,b){return a[0]-b[0];});
+    var ms=0,start=null,end=null;
+    ranges.forEach(function(r){if(start===null){start=r[0];end=r[1];}else if(r[0]<=end)end=Math.max(end,r[1]);else{ms+=end-start;start=r[0];end=r[1];}});
+    return ms+(start===null?0:end-start);
+  }
+  function summarize(events,byId){
+    var result={advancement:{done:0,ms:0},maintenance:{done:0,ms:0},obligation:{done:0,ms:0},other:{done:0,ms:0},totalDone:0,totalMs:0},latest=Object.create(null),work=[],adv=[];
+    (events||[]).forEach(function(e){
+      if(!e||e.active)return; // Only confirmed, finished intervals; no inferred timer completion.
+      var k=eventKind(e,byId);if(!result[k])k='other';
+      if(e.kind==='done'){var id=e.extra||e.eventId;if(!id)return;var prev=latest[id];if(!prev||e.at>=prev.event.at)latest[id]={event:e,kind:k};}
+      else if((e.kind==='work'||e.kind==='scheduled')&&e.end>e.at){work.push(e);if(k==='advancement')adv.push(e);}
+    });
+    Object.keys(latest).forEach(function(id){result[latest[id].kind].done++;result.totalDone++;});
+    result.advancement.ms=unionMs(adv);result.totalMs=unionMs(work);
+    return result;
+  }
+  function projectState(project,linked,known,eligible){
+    if(!project||project.status!=='active')return null;
+    var note=String(project.next_action||'').trim(),blocker=String(project.blocker||'').trim();
+    if(!project.linked_filter)return {state:note?'unlinked':'missing',label:note?'Next step noted · not linked':'No next action recorded',attention:true};
+    if(!known)return {state:'unknown',label:'Waiting for task sync',attention:false};
+    var open=(linked||[]).filter(function(t){return !t.done;});
+    if(!open.length)return {state:'missing',label:note?'Next step noted · no open linked task':'No open linked task in Flow',attention:true};
+    if(open.some(eligible))return {state:'ready',label:blocker?'Action available · blocker noted':'Action available',attention:!!blocker};
+    return {state:'deferred',label:'No linked action available now',attention:false};
+  }
+  root.FlowMomentum={classify:classify,info:info,tags:tagByKind,historyCategory:historyCategory,summarize:summarize,projectState:projectState};
+})(typeof window!=='undefined'?window:globalThis);
+
+function row(t,parent,m){let r=el('div','task'+(t.done?' done':''),undefined,parent);r.style.setProperty('--c',t.color);el('div','rail',undefined,r);let body=el('div','',undefined,r);el('span','name',(t.done?'✓ ':t.recurring?'↻ ':t.priority?'★ ':'')+t.text,body);let meta=el('div','meta',undefined,body);el('span','tag',t.must?'Must do':t.priority?'Priority':t.recurring?'Recurring':'Task',meta);if(t.recurring&&(t.must||t.priority))el('span','tag','Recurring',meta);var purpose=window.FlowMomentum.classify(t.tags,t.recurring);if(purpose!=='other'){var info=window.FlowMomentum.info[purpose],chip=el('span','purpose',info.icon+' '+info.label,meta);chip.style.color=info.color;}if(!t.done){if(t.start!==null){el('span','slot',C.slotLabel(t,m),meta);if(t.planReason)el('span',t.planStatus==='partial'?'over':'',t.planReason,meta);}else if(t.planReason)el('span',t.planStatus==='unplaced'?'over':'tag',t.planReason,meta);if(t.hardWindow&&t.start===null&&t.planStatus!=='deferred'&&Number.isFinite(t.latestEnd))el('span','','Window ends '+C.clockLabel(m.now+t.latestEnd*60000),meta);}if(t.learned)el('span','',t.samples+' measured',meta);if(t.provisional)el('span','', 'Provisional',meta);if(t.running)el('span','tag','▶ Tracking',meta);if(t.overrun)el('span','over','Over estimate',meta);if(t.actual>0)el('span','',fmt(t.actual)+' recorded',meta);if(t.actual>0&&!t.done){let p=el('div','progress',undefined,body),i=el('i','',undefined,p);i.style.width=Math.min(100,t.actual/t.minutes*100)+'%';}
 let right=el('div','times',undefined,r),v=el('span','mins',t.done?fmt(t.actual):minutes(t.remaining),right);if(!t.done)el('small','', ' left',v);if(!t.done){let b=el('button','edit',t.excluded?'Include / edit':t.minutes+'m · Edit',right);b.type='button';b.disabled=!online&&!demo;b.onclick=()=>openEdit(t.id)}}
-function renderLists(m){const recommended=C.recommend(m)[0];const sig=JSON.stringify(m.rows.map(t=>[t.id,t.text,t.done,t.excluded,t.priority,t.recurring,t.minutes,Math.ceil(t.remaining),Math.floor(t.actual),t.learned,t.provisional,t.overrun,t.running,t.samples,t.must,t.planStatus,t.planReason,C.slotLabel(t,m),recommended?.id,online]));if(sig===signature)return;signature=sig;[['taskList',m.active],['laterList',m.later],['doneList',m.done]].forEach(([id,rows])=>{let root=$(id);root.textContent='';rows.forEach(t=>row(t,root,m));if(!rows.length)el('div','empty',id==='taskList'?'No open tasks in today’s plan.':'Nothing here.',root)});
-$('activeCount').textContent=m.active.length+' tasks'+(m.unplaced.length?' · '+m.unplaced.length+' unplaced':'');$('laterSummary').textContent='Later / optional · '+m.later.length;$('laterDetails').hidden=!m.later.length;$('doneSummary').textContent='Completed · '+m.done.length;let n=recommended,root=$('nextAction');root.textContent='';if(n){let a=el('div','',undefined,root);el('span','eyebrow','Suggested next',a);el('strong','',n.text,a);el('small','quiet',minutes(n.remaining)+' estimated'+(Number.isFinite(n.closesIn)?' · window closes in '+minutes(n.closesIn):' · fits now'),a);let link=el('a','btn','Open Flow',root);link.href=demo?flowBase:'../checklist-v117.html?'+(watch?'watch=1':'phone=1')+'&capacityTask='+encodeURIComponent(n.id)}else el('div','quiet',m.active.length?'Nothing planned fits right now. Review the next time slot or unplaced work.':'Everything planned is complete or deferred.',root);
+function renderLists(m){const recommended=C.recommend(m)[0];const sig=JSON.stringify(m.rows.map(t=>[t.id,t.text,t.done,t.excluded,t.priority,t.recurring,t.minutes,Math.ceil(t.remaining),Math.floor(t.actual),t.learned,t.provisional,t.overrun,t.running,t.samples,t.must,t.tags,t.planStatus,t.planReason,C.slotLabel(t,m),recommended?.id,online]));if(sig===signature)return;signature=sig;[['taskList',m.active],['laterList',m.later],['doneList',m.done]].forEach(([id,rows])=>{let root=$(id);root.textContent='';rows.forEach(t=>row(t,root,m));if(!rows.length)el('div','empty',id==='taskList'?'No open tasks in today’s plan.':'Nothing here.',root)});
+$('activeCount').textContent=m.active.length+' tasks'+(m.unplaced.length?' · '+m.unplaced.length+' unplaced':'');$('laterSummary').textContent='Later / optional · '+m.later.length;$('laterDetails').hidden=!m.later.length;$('doneSummary').textContent='Completed · '+m.done.length;let n=recommended,root=$('nextAction');root.textContent='';if(n){let a=el('div','',undefined,root);el('span','eyebrow','Suggested next',a);el('strong','',n.text,a);el('small','quiet',minutes(n.remaining)+' estimated'+(Number.isFinite(n.closesIn)?' · window closes in '+minutes(n.closesIn):' · fits now'),a);let link=el('a','btn','Open Flow',root);link.href=demo?flowBase:'../checklist-v118.html?'+(watch?'watch=1':'phone=1')+'&capacityTask='+encodeURIComponent(n.id)}else el('div','quiet',m.active.length?'Nothing planned fits right now. Review the next time slot or unplaced work.':'Everything planned is complete or deferred.',root);
 $('taskHint').textContent=m.provisional?m.provisional+' task'+(m.provisional===1?' uses':'s use')+' a provisional 10-minute estimate. Edit to improve the plan.':'Recurring estimates carry into the next occurrence. Learning uses the median of up to seven completed observations.'}
 function paint(){if(!data)return;const now=Date.now(),m=C.model(data,now,receivedAt,online);$('date').textContent=new Date(now).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});ring(m);$('range').textContent=clockText(new Date(now))+' → '+clockText(m.finish);$('available').textContent=minutes(m.available);$('remaining').textContent=minutes(m.work);$('protected').textContent=minutes(m.reserve);$('completed').textContent=m.done.length+'/'+m.rows.length;let legends=[['Must / priority',m.active.filter(t=>t.must||t.priority).reduce((a,t)=>a+t.scheduled,0),'#f7bd63'],['Recurring',m.active.filter(t=>!t.must&&!t.priority&&t.recurring).reduce((a,t)=>a+t.scheduled,0),'#b59af7'],['Other tasks',m.active.filter(t=>!t.must&&!t.priority&&!t.recurring).reduce((a,t)=>a+t.scheduled,0),'#73b5fc'],['Protected',m.reserve,'#526173'],['Unallocated',m.free,'#6ddabe']];if(m.unplacedWork>0.001)legends.push(['Unplaced · not on timeline',m.unplacedWork,'#ff8b89']);$('legend').textContent='';legends.forEach(([label,num,color])=>{if(num<0.001)return;let l=el('div','',undefined,$('legend')),d=el('span','dot',undefined,l);d.style.setProperty('--c',color);el('span','',label,l);el('b','',minutes(num),l)});
 let denom=Math.max(1,m.clock),bar=$('timeline');bar.textContent='';C.segments(m).forEach(t=>{let b=el('span','',undefined,bar);b.style.width=100*t.value/denom+'%';b.style.background=t.color;b.title=t.label+' · '+C.clockLabel(m.now+t.start*60000)+'–'+C.clockLabel(m.now+t.end*60000)});$('finishLabel').textContent=clockText(m.finish);
