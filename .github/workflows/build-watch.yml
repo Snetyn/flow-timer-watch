@@ -1,0 +1,40 @@
+name: Build Flow Watch
+on:
+  push:
+    branches: [wear-shell-v0.1.0]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Install Android SDK 35 components
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Test URL and pairing policy
+        working-directory: flow-watch-native
+        run: |
+          mkdir -p /tmp/flowwatch-tests
+          javac -d /tmp/flowwatch-tests app/src/main/java/io/github/snetyn/flowwatch/FlowPolicy.java tests/FlowPolicyTest.java
+          java -cp /tmp/flowwatch-tests io.github.snetyn.flowwatch.FlowPolicyTest
+      - name: Build APK
+        working-directory: flow-watch-native
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Gather unsigned build and Android signing utility
+        run: |
+          mkdir -p deliver
+          cp flow-watch-native/app/build/outputs/apk/release/app-release-unsigned.apk deliver/Flow-Watch-0.1.0-unsigned.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" deliver/apksigner.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Flow-Watch-0.1.0-build
+          path: deliver/
+          if-no-files-found: error
