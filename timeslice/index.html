@@ -113,7 +113,7 @@
 <div class="controls"><button id="restart" aria-label="Restart session">↺</button><button id="toggle">Start</button><button id="skip" aria-label="Complete activity">✓</button></div><button id="pairBtn" aria-label="Menu and connection status">Menu</button>
 <section id="sheet" aria-label="TimeSlice menu"><h2 id="sheetTitle"></h2><div id="sheetScroll"><p id="sheetText"></p><div id="pairCode" class="hide"></div>
 <div id="menuItems" class="hide">
-<button id="planMenu" type="button" class="menuRow"><span>Activities<small>View and select slices</small></span><b>›</b></button>
+<button id="capacityMenu" type="button" class="menuRow"><span>Day capacity<small>Workload vs time left</small></span><b>›</b></button><button id="planMenu" type="button" class="menuRow"><span>Activities<small>View and select slices</small></span><b>›</b></button>
 <button id="appearanceMenu" type="button" class="menuRow"><span>Appearance<small>Colors, rings and HUD</small></span><b>›</b></button>
 <button id="connectionMenu" type="button" class="menuRow"><span>Connection<small id="connectionSummary">Control and pairing</small></span><b>›</b></button>
 </div>
@@ -949,7 +949,7 @@ $("restart").onclick=function(){if(cloudActive()){var c=cloudView();for(var i=1;
 $("pairBtn").onclick=function(){refreshSharedKey();show("menu");syncCloud();sync();syncLive();};
 $("themeToggle").onclick=function(){watchTheme=watchTheme==="light"?"dark":"light";tsWrite("timeslice-watch-theme",watchTheme);applyTheme();settingsLabels();render();};$("vividToggle").onclick=function(){watchVivid=!watchVivid;tsWrite("timeslice-watch-vivid",watchVivid);lastGeometry="";settingsLabels();render();};$("liveToggle").onclick=function(){ignoreLive=!ignoreLive;tsWrite("timeslice-watch-local-only",ignoreLive);liveFrame=null;liveClock=null;liveRevision=0;liveCommandId="";settingsLabels();render();if(!ignoreLive){syncCloud();syncLive();}};
 function cycleSetting(current,values){var i=values.indexOf(current);return values[(i+1)%values.length];}
-$("planMenu").onclick=function(){show("plan");};
+$("capacityMenu").onclick=function(){location.href="capacity.html?watch=1&from=timeslice";};$("planMenu").onclick=function(){show("plan");};
 $("appearanceMenu").onclick=function(){show("settings");};
 $("connectionMenu").onclick=function(){show("connection");};
 $("retrySync").onclick=function(){refreshSharedKey();syncCloud();sync();syncLive();show("connection");};
