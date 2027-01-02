@@ -3,6 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(function(){
+"use strict";
+var current=new URL(location.href);
+if(current.searchParams.get('watch')!=='1'||current.searchParams.has('preview')||
+   current.searchParams.get('stable')==='1'||
+   !(current.searchParams.has('_flowFresh')||current.searchParams.get('latest')==='1'))return;
+// A wearable's navigator.onLine can disagree with real network reachability.
+// Check the current release directly and leave the fallback intact if unavailable.
+var target=new URL('checklist-v120.html',current);
+target.searchParams.set('watch','1');
+target.searchParams.set('v','120');
+target.searchParams.set('_flowFresh',String(Date.now()));
+target.hash=current.hash;
+var probe=new URL(target.href);probe.hash='';
+var settled=false,controller=typeof AbortController==='function'?new AbortController():null;
+function unavailable(){
+ if(settled)return;settled=true;clearTimeout(timeout);
+ if(controller)controller.abort();
+ function show(){
+  var button=document.getElementById('watchLatest');
+  if(button){button.textContent='Update unavailable · retry';button.setAttribute('aria-label','Could not reach latest Flow build. Retry update.');}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show,{once:true});else show();
+}
+var timeout=setTimeout(unavailable,8000);
+if(typeof fetch!=='function'){unavailable();return;}
+var options={method:'HEAD',cache:'no-store',credentials:'same-origin'};
+if(controller)options.signal=controller.signal;
+fetch(probe.href,options).then(function(response){
+ if(settled)return;if(!response.ok){unavailable();return;}
+ settled=true;clearTimeout(timeout);location.replace(target.href);
+},unavailable);
+})();
+</script>
 <meta name="theme-color" content="#080b0f">
 <title>Flow Checklist</title>
 <link rel="icon" href="icon.png">
@@ -2085,23 +2120,9 @@ html.phone-mode .phone #extraEffortPhone{width:24px;min-width:24px}
 <script>
 (function(){
 "use strict";
-// Only explicit watch updates follow the newest published build.
-// The worker adds _flowFresh on network requests, never to location.search.
+// The explicit watch update check runs at the top of the document.
+// The stable fallback below remains available if the update cannot be reached.
 var launchURL=new URL(location.href);
-if(launchURL.searchParams.get('watch')==='1'&&!launchURL.searchParams.has('preview')&&
-   (launchURL.searchParams.has('_flowFresh')||launchURL.searchParams.get('latest')==='1')){
- var target=new URL('checklist-v120.html',location.href);
- target.searchParams.set('watch','1');
- target.searchParams.set('v','120');
- target.searchParams.set('_flowFresh',String(Date.now()));
- target.hash=location.hash;
- if(navigator.onLine!==false){location.replace(target.href);return;}
- window.addEventListener('load',function(){
-  var label=document.getElementById('watchLatest');
-  if(label)label.textContent='Offline · retry latest';
-  window.alert('Offline. Still on v90. Reconnect and tap Reload latest again.');
- },{once:true});
-}
 var PROJECT_URL="https://kpqwkrxntneysggrpdwv.supabase.co";
 var PUBLIC_KEY="sb_publishable_bbGjSflkJlu_-oWvzsZNWQ_ctPGUdow";
 var previewMode=/(?:\?|&)preview=1(?:&|$)/.test(location.search)||/checklist-preview-v31\.html$/.test(location.pathname);
