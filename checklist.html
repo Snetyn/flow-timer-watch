@@ -2090,9 +2090,9 @@ html.phone-mode .phone #extraEffortPhone{width:24px;min-width:24px}
 var launchURL=new URL(location.href);
 if(launchURL.searchParams.get('watch')==='1'&&!launchURL.searchParams.has('preview')&&
    (launchURL.searchParams.has('_flowFresh')||launchURL.searchParams.get('latest')==='1')){
- var target=new URL('checklist-v119.html',location.href);
+ var target=new URL('checklist-v120.html',location.href);
  target.searchParams.set('watch','1');
- target.searchParams.set('v','119');
+ target.searchParams.set('v','120');
  target.searchParams.set('_flowFresh',String(Date.now()));
  target.hash=location.hash;
  if(navigator.onLine!==false){location.replace(target.href);return;}
@@ -2123,8 +2123,8 @@ if(phone){
   preferLatest=localStorage.getItem('flowPhoneLatestChoice')==='1';
  }catch(e){}
  if(!stableRequest&&(latestRequest||preferLatest||launchURL.searchParams.get('hub')==='1')&&navigator.onLine!==false){
-  var nextPhone=new URL('checklist-v119.html',location.href);
-  nextPhone.searchParams.set('phone','1');nextPhone.searchParams.set('v','119');if(launchURL.searchParams.get('hub')==='1')nextPhone.searchParams.set('hub','1');else nextPhone.searchParams.set('follow','1');
+  var nextPhone=new URL('checklist-v120.html',location.href);
+  nextPhone.searchParams.set('phone','1');nextPhone.searchParams.set('v','120');if(launchURL.searchParams.get('hub')==='1')nextPhone.searchParams.set('hub','1');else nextPhone.searchParams.set('follow','1');
   nextPhone.searchParams.set('_flowFresh',String(Date.now()));nextPhone.hash=location.hash;
   location.replace(nextPhone.href);return;
  }
