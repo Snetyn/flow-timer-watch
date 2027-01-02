@@ -12,9 +12,9 @@ if(current.searchParams.get('watch')!=='1'||current.searchParams.has('preview')|
    !(current.searchParams.has('_flowFresh')||current.searchParams.get('latest')==='1'))return;
 // A wearable's navigator.onLine can disagree with real network reachability.
 // Check the current release directly and leave the fallback intact if unavailable.
-var target=new URL('checklist-v120.html',current);
+var target=new URL('checklist-v121.html',current);
 target.searchParams.set('watch','1');
-target.searchParams.set('v','120');
+target.searchParams.set('v','121');
 target.searchParams.set('_flowFresh',String(Date.now()));
 target.hash=current.hash;
 var probe=new URL(target.href);probe.hash='';
@@ -2144,8 +2144,8 @@ if(phone){
   preferLatest=localStorage.getItem('flowPhoneLatestChoice')==='1';
  }catch(e){}
  if(!stableRequest&&(latestRequest||preferLatest||launchURL.searchParams.get('hub')==='1')&&navigator.onLine!==false){
-  var nextPhone=new URL('checklist-v120.html',location.href);
-  nextPhone.searchParams.set('phone','1');nextPhone.searchParams.set('v','120');if(launchURL.searchParams.get('hub')==='1')nextPhone.searchParams.set('hub','1');else nextPhone.searchParams.set('follow','1');
+  var nextPhone=new URL('checklist-v121.html',location.href);
+  nextPhone.searchParams.set('phone','1');nextPhone.searchParams.set('v','121');if(launchURL.searchParams.get('hub')==='1')nextPhone.searchParams.set('hub','1');else nextPhone.searchParams.set('follow','1');
   nextPhone.searchParams.set('_flowFresh',String(Date.now()));nextPhone.hash=location.hash;
   location.replace(nextPhone.href);return;
  }
